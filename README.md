@@ -26,3 +26,7 @@ Un petit logiciel pour le synthé **Novation Nova II** : une seule page web, san
 `source/src.html` est le code, `source/make.py` fabrique `index.html`. `looper/looper.s` est le looper (assembleur H8S).
 
 Auteur : Simon (komakgame), suite de son éditeur « Komak Nova Edit » fait avec Max/MSP en 2011.
+
+## Licence
+
+[CC0 1.0](LICENSE) : chacun en fait ce qu’il veut. Elle couvre notre travail, pas l’OS de Novation.
