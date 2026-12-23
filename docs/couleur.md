@@ -18,12 +18,16 @@ Bouton **Harden**, puis **Page ▲** : la page Couleur. Encore Page ▲ : Overdr
 
 Data du haut : le choix. Data du bas : la dose, 0 = son d'origine. « all » : le réglage vaut pour tout le synthé. Rien n'est gardé à l'extinction.
 
-Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (la courbe reçue de l'application), Bloom et Settle (elles suivent la note). Overdrive et Distortion : Normal, Fold 1, Fold 2, Fold 3. Notch filter : Normal, Peak, Vowel, Phaser, dès la note suivante.
+Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (la courbe reçue de l'application), Bloom et Settle (elles suivent la note). Overdrive et Distortion : Normal, Fold 1, Fold 2, Fold 3, Broken, Holes. Notch filter : Normal, Peak, Vowel, Phaser, dès la note suivante.
 
 ## Le pliage
 La saturation du Nova lit une table de 512 mots. On la multiplie par un cosinus qui fait 1, 2 ou 3 tours : au lieu de s'écraser, l'onde se replie. **La puce ne fait pas une opération de plus**, et tout reste réglable son par son :
 - le bouton **Overdrive** de la façade devient le bouton de pliage ; à 0, le son ne change pas ;
 - plus l'oscillateur est fort, plus il se plie : une enveloppe ou un LFO sur le niveau de l'oscillateur fait bouger le pli.
+
+Deux autres façons, au même endroit et au même prix : au lieu d'un cosinus, huit marches.
+- **Broken** (« Cassé ») : des marches qui sautent du positif au négatif. Un son numérique en miettes.
+- **Holes** (« Troué ») : deux marches sur quatre tombent au quart. L'onde est hachée, le grave reste. À zéro, le bouton coupait le son vers 30.
 
 ## Les matières essayées
 `i` va de 0 à 1011. Toutes partent de 0, et finissent à 0,822 comme l'original : le grave et le volume bougent peu.
@@ -45,7 +49,7 @@ Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Un
 
 ## Plus loin
 - **Extrême** : une courbe qui ne se calme jamais, `0,05 + 0,55 c(330) + 0,4 c(97)`, sans fondu.
-- **Bloom** (« S'ouvre ») : la courbe voyage tant que la note est tenue, de Métal à Voix, Verre, Extrême, en trois secondes, puis elle reste au bout. Relâcher la ramène au début. Une note courte reste simple, une note longue s'ouvre.
+- **Bloom** (« S'ouvre ») : la courbe voyage tant que la note est tenue, de Métal à Voix, Verre, Extrême, en trois secondes, puis elle reste au bout. Relâcher la touche la ramène au début, même avec la pédale. Une note courte reste simple, une note longue s'ouvre.
 - **Settle** (« Se calme ») : le même chemin à l'envers, en une seconde et demie. Sauvage à l'attaque, calme ensuite, même après le relâcher.
 - Pour ces deux-là, le voyage appartient à une puce, donc à quatre voix : dans un accord, une nouvelle note relance celles de sa puce. Dans l'application, chaque note a le sien. Un premier essai tournait tout seul comme un LFO lent : fatigant, retiré (avis de Simon). Pour un mouvement vraiment note par note : Harden, ou le niveau de l'oscillateur avec un pliage, par l'enveloppe 2 ou 3.
 - **Pliée, façon « Net »** : un pli en triangle, douze instructions à ajouter au programme de la puce. On l'entend dans l'application seulement : la puce est déjà presque pleine.
@@ -78,7 +82,7 @@ Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont en
 - Method: the real OS runs in our simulator, its writes to chip 1 are logged for one note, then replayed into the chip's own program running in `dsp56kEmu` (GPL v3, github.com/dsp56300/dsp56300). Pitch was set so that note 69 = 440 Hz; the real sample rate is not known. No effects, one note at a time, mixed afterwards.
 - To get a plain waveform from a blank sound, set for each oscillator: pitch level, harden and formant width = 127, and sustain time = 127 for the envelopes.
 - Code: `looper/bend.s` (curve, fold, pages, MIDI), `looper/shapes.js` makes `shapes.s` from `source/bend.js`. Checked by `simulateur/bend.cpp` and `tests/bend_nova.js`.
-- Bloom (9) and Settle (10): `alive_step` in `bend.s` reads bit 6 of 0x39C4A + 24 per voice (key held; the sustain pedal was not checked), moves each chip's place in ms, and gives one moved chip its curve: about 55 ms. Voices fill chip 1 first, then chip 2. `my_filt2`, which runs at each voice start with er5 = 0x80000 + chip, restarts the travel.
+- Bloom (9) and Settle (10): `alive_step` in `bend.s` reads bit 6 of 0x39C4A + 24 per voice (key held). The sustain pedal does not count: the OS clears that bit when the key goes up, and only keeps the pedal of the parts played by MIDI (0x3A290 + 128 per channel + 64), not the keyboard's, moves each chip's place in ms, and gives one moved chip its curve: about 55 ms. Voices fill chip 1 first, then chip 2. `my_filt2`, which runs at each voice start with er5 = 0x80000 + chip, restarts the travel.
 - MIDI, type 60 after the usual header: `0` and `1` = half a curve (127 points of 14 bits, one in four, then the 7-bit sum); `2 colour amount`; `4 fold amount`; `5 distortion-fold amount`; `6 filter`; `3` asks, the answer is `3 colour amount busy fold amount distortion-fold amount filter`. The official OS ignores all of it.
 - Overdrive: a = 1 - d(1-|s|), d = 1 - ((127-knob)/128)²; a is doubled until it reaches 0.5 to 1, that picks a word of Y:$600-$7FF, Novation's being 1/(4a). m6 wraps the address in 512 words.
 - Load: the voice program takes 2857 cycles a sample whatever it plays (emulator's count, stalls ignored). With the master tune centred, A = 440 gives about 40650 samples a second: at 120 MHz, 2950 cycles. Clock and margin are guesses, so prefer changing tables to adding code.

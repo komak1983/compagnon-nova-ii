@@ -96,7 +96,7 @@ my_sysex:
 	jmp	@OS_SYXDONE:24
 ; 4: overdrive, kind and amount
 8:	mov.b	@SYX+9:24,r6l
-	cmp.b	#3,r6l
+	cmp.b	#5,r6l
 	bhi	9b:16
 	mov.b	r6l,@dtype:24
 	mov.b	@SYX+10:24,r6l
@@ -107,7 +107,7 @@ my_sysex:
 	jmp	@OS_SYXDONE:24
 ; 5: distortion effect, kind and amount
 10:	mov.b	@SYX+9:24,r6l
-	cmp.b	#3,r6l
+	cmp.b	#5,r6l
 	bhi	9b:16
 	mov.b	r6l,@xtype:24
 	mov.b	@SYX+10:24,r6l
@@ -662,12 +662,26 @@ fold_words:
 	mov.b	#64,r0l
 	mov.b	r0l,@dcnt:24
 2:	mov.w	e3,r0
-	mulxu.w	r2,er0
+	cmp.b	#4,r2l
+	bcs	21f:16
+	shll.w	r0			; 4 and 5: eight steps instead of turns
+	shll.w	r0
+	mov.b	r0h,r0l
+	mov.b	r2l,r0h
+	and.b	#1,r0h
+	beq	22f:16
+	add.b	#8,r0l
+22:	extu.w	r0
+	extu.l	er0
+	shll.l	er0
+	add.l	#steps,er0
+	bra	23f:16
+21:	mulxu.w	r2,er0
 	and.w	#511,r0
 	extu.l	er0
 	shll.l	er0
 	add.l	#turn,er0
-	mov.w	@er0,r1
+23:	mov.w	@er0,r1
 	mov.w	#32767,r0
 	sub.w	r1,r0
 	shlr.w	r0			; half of 1 - cos
@@ -841,17 +855,19 @@ s_ft:	mov.b	r1l,@ftype:24
 g_nil:	sub.b	r0l,r0l
 	rts
 	.balign 4
+steps:	.word	32767,-22937,11468,-32767,26214,-6553,19660,32767	; broken; both ends whole, so that it comes in with the knob
+	.word	32767,8192,8192,32767,32767,8192,8192,32767			; holes
 filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 16384 = as loud as the input
 	.word	0, 0,22938,16384,16384, 0,11469,8192,8192		; peak: everything passes, the cutoff stands out
 	.word	1, 0,29491,16384,3932,  0,14746,8192,1966		; vowel: two peaks, the width sets them apart
 	.word	3, 0,-16384,16384,16384, 0,-16384,16384,16384		; phaser: two holes
-i_xt:	ITEM	l_xt,g_xt,s_xt,n_drv,4
+i_xt:	ITEM	l_xt,g_xt,s_xt,n_drv,6
 i_xa:	ITEM	l_dose,g_xa,s_xa,0,128
 i_ft:	ITEM	l_ft,g_ft,s_ft,n_ft,4
 i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 	.balign 4
 bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_ft,i_ft2
-i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,4
+i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,6
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
 i_col:	ITEM	l_col,g_col,s_col,n_col,11
 i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
@@ -863,7 +879,7 @@ l_ft2:	.asciz	"From the"
 n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
 n_ft2:	.ascii	"next note\0"
 l_drv:	.asciz	"Overdrive all"
-n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0"
+n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"
 n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0"
 	.include "shapes.s"
 	.balign 4

@@ -21,7 +21,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 **Dans le Nova, avec l'OS modifié** (expérimental, essayé seulement sur le Nova simulé) :
 
 - **Couleur** : une autre matière pour les oscillateurs (Métal, Verre, Voix…), ta propre courbe, ou une matière qui suit la note : elle s'ouvre tant que tu tiens la touche, ou part sauvage et se calme.
-- **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM. L'effet Distorsion peut plier tout l'accord.
+- **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM, ou la casse en morceaux. L'effet Distorsion peut plier tout l'accord.
 - **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
 
 Rien n'est gardé : éteins le Nova, le son d'origine revient. Comment ça marche et ce qu'on a essayé : [docs/couleur.md](docs/couleur.md).
@@ -77,7 +77,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 **In the Nova, with the modified OS** (experimental, only tried on the simulated Nova):
 
 - **Colour**: another material for the oscillators (Metal, Glass, Voice…), your own curve, or a material that follows the note: it opens as long as you hold the key, or starts wild and settles.
-- **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM. The Distortion effect can fold the whole chord.
+- **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM, or breaks it to pieces. The Distortion effect can fold the whole chord.
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.
 
 Nothing is kept: switch the Nova off and the original sound comes back. How it works and what was tried: [docs/couleur.md](docs/couleur.md) (partly in French).
