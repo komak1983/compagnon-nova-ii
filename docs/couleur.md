@@ -50,7 +50,17 @@ Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Un
 - **Court-circuit** : les oscillateurs lisent la mémoire de travail de la puce au lieu de leur courbe (Y:$17 = $060).
 - **Gamme en cinq** : la table des hauteurs en marches, cinq notes égales par octave (Y:$400).
 
+## Le multi-effet (essais du 23 décembre 2026, rien de programmé)
+Les puces d'effets (8 et 9) servent trois parts chacune, et il leur reste environ 30 % de temps libre : on peut y ajouter du programme, pas seulement changer des valeurs.
+- **Distorsion pliée** : la distorsion lit la même table que l'overdrive des voix. Le pli agit sur toute la part mélangée : les notes d'un accord se mordent entre elles.
+- **Réverbe boîte** : longueurs des lignes très courtes, résonance métallique.
+- **Réverbe longue** : gain de boucle presque à 1.
+Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont enchaînées, pas parallèles.
+
 ## For whoever continues (technical)
+- Effects chip, part 1 (parts 2 and 3: +$67): X:$141/142 levels, X:$143 inputs (bit 0 = the part), X:$144 distortion, X:$146/147 its gain, X:$14C-14F EQ and comb boost, X:$155 comb frequency, X:$15B chorus speed, X:$166-168 depth, X:$169 feedback, X:$170 reverb loop gain, X:$171 damping, X:$173-178 line lengths, X:$179-17E diffusers, X:$17F delay time, X:$184 its feedback, X:$190/192/194 chorus, reverb and delay sends. Same overdrive table at Y:$600. Its busiest path takes 2015 cycles a sample.
+- For the OS to work out a part's effects, the part needs a sound: pointers at 0x39BA0 (sound + 254) and 0x39BA4, bit 6 of 0x5C708 = use the sound's own effects.
+- Filter: its type is five numbers per stage in X (flags, input, band, low, ...), so other mixes are possible. Raising the resonance limits (Y:$4, Y:$5) changed nothing.
 - How the chip reads the curve: phase p goes from -1 to 1 over a period, output = p × curve(x), x = (1-|p|)/2 × K, clamped at the end of the curve. K = 61 × (2^(harden/16+1) - 1) points per period, at most about 30 points per sample. Square = edge(p) - edge(p + width), double saw = the sum. `source/bend.js` does exactly this. Against the simulated chip, sawtooth, three curves: mostly under 1 dB by octave, 2 to 3 dB brighter in the top octave; more only where the level is very low.
 - Wave folder: replace the instruction at P:$6EA by a short jsr to free program memory after $75A. There, with b = signal before the filter: gain by shifts, b = (b+1)/2 wrapped, then 1 - 2|b|; reload y1 from Y:$0 before returning. Time left in the chip with four voices: not measured.
 - Audio chips are DSP563xx, uploaded by the OS at each boot. Host port at 0x8r000s: `s` = chip, `r` = register (0 ICR, 2 ISR, 5/6/7 data high/mid/low). Chips 1 to 6 = voices (4 each), 8 and 9 = effects, 0 = mix, audio inputs and vocoder.
