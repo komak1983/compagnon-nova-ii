@@ -20,8 +20,11 @@
 	.equ OS_DSPWORD, 0x00499A	; word e1:r1h to address r4 of the current chip
 	.equ OS_DSPNEXT, 0x004A0A	; word e1:r1h to the next address
 	.equ NSHAPE,     254		; points kept, one in four
-	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 never still
-	.equ COL_ALIVE,  9
+	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 and 10 follow the keys
+	.equ COL_BLOOM,  9
+	.equ COL_SETTLE, 10
+	.equ TOURMS,     3072		; from one end of the tour to the other
+	.equ VKEY,       0x039C4A	; bit 6: the key of voice 1 is held; 24 bytes a voice
 
 ; jumped to by the OS for SysEx types it does not know
 my_sysex:
@@ -82,7 +85,7 @@ my_sysex:
 	bra	7f:16
 ; 2: colour and amount
 5:	mov.b	@SYX+9:24,r6l
-	cmp.b	#COL_ALIVE,r6l
+	cmp.b	#COL_SETTLE,r6l
 	bhi	9b:16
 	mov.b	r6l,@cmat:24
 	mov.b	@SYX+10:24,r6l
@@ -172,11 +175,16 @@ bend_run:
 	bne	6f:16
 	mov.b	@xleft:24,r6l
 	bne	2f:16
-	mov.b	@cmat:24,r6l		; nothing left to write: the living colour takes its next step
-	cmp.b	#COL_ALIVE,r6l
-	bne	7f:16
+	mov.b	@aleft:24,r6l
+	bne	2f:16
+	mov.b	@cmat:24,r6l		; nothing left to write: the colours that follow the keys take a step
+	cmp.b	#COL_BLOOM,r6l
+	bcs	7f:16
 	mov.b	@cdose:24,r6l
-	bne	1f:16
+	beq	7f:16
+	SAVEALL
+	jsr	@alive_step:24
+	RESTALL
 7:	rts
 6:	push.w	r0
 	sub.b	r0l,r0l
@@ -196,6 +204,15 @@ bend_run:
 1:	SAVEALL
 	sub.b	r0l,r0l
 	mov.b	r0l,@cdirty:24
+	mov.b	r0l,@aleft:24
+	sub.w	r0,r0			; every chip starts at the beginning of the travel
+	mov.l	#apos,er1
+	mov.b	#12,r2l
+11:	mov.w	r0,@er1
+	adds	#2,er1
+	dec.b	r2l
+	bne	11b:16
+	jsr	@place:24
 	jsr	@bend_mix:24
 	mov.b	@VOICES:24,r0l		; the whole curve again, from where we are
 	shll.b	r0l
@@ -219,10 +236,22 @@ bend_run:
 	jsr	@fold_push:24
 	bra	32f:16
 33:	mov.b	@xleft:24,r0h
-	beq	4f:16
+	beq	34f:16
 	dec.b	r0h
 	mov.b	r0h,@xleft:24
 	jsr	@dist_push:24
+	bra	32f:16
+34:	mov.b	@aleft:24,r0h
+	beq	4f:16
+	dec.b	r0h
+	mov.b	r0h,@aleft:24
+	mov.b	#16,r0l			; from the front of the curve to its end
+	sub.b	r0h,r0l
+	dec.b	r0l
+	mov.b	r0l,@pslice:24
+	mov.b	@achip:24,r0l
+	mov.b	r0l,@pchip:24
+	jsr	@push1:24
 32:
 	mov.b	@cseg+1:24,r0l
 	dec.b	r0l
@@ -244,16 +273,15 @@ bend_mix:
 	cmp.b	#127,r1l
 	bne	1f:16
 	inc.b	r1l
-1:	cmp.b	#COL_ALIVE,r2l
-	bne	11f:16
+1:	cmp.b	#COL_BLOOM,r2l
+	bcs	11f:16
 	push.w	r1
 	jsr	@alive:24
 	pop.w	r1
-	mov.b	#COL_ALIVE,r2l
+	mov.w	r1,e1
 	mov.l	#calive,er3
+	bra	2f:16
 11:	mov.w	r1,e1			; 1 to 128
-	cmp.b	#COL_ALIVE,r2l
-	beq	2f:16
 	mov.l	#cuser,er3
 	cmp.b	#COL_USER,r2l
 	beq	2f:16
@@ -292,25 +320,18 @@ bend_mix:
 	bne	4b:16
 9:	rts
 
-; calive = where the living colour is now: four seconds from one shape of the tour to the next
-alive:	mov.l	@MSNOW:24,er0
-	mov.l	er0,er1
-	shlr.l	er1
-	shlr.l	er1
-	shlr.l	er1
-	shlr.l	er1
-	shlr.l	er1
+; calive = the shape at place aq of the tour: 0 the first, 1024 the second, 2048, 3072
+alive:	mov.w	@aq:24,r1
 	mov.w	r1,r2
+	shlr.w	r1
+	shlr.w	r1
+	shlr.w	r1
 	and.w	#127,r1
 	mov.w	r1,e1			; 0 to 127, how far
-	shlr.w	r2
-	shlr.w	r2
-	shlr.w	r2
-	shlr.w	r2
-	shlr.w	r2
-	shlr.w	r2
-	shlr.w	r2
-	and.w	#7,r2
+	mov.b	r2h,r2l
+	shlr.b	r2l
+	shlr.b	r2l
+	extu.w	r2
 	extu.l	er2
 	shll.l	er2
 	shll.l	er2
@@ -338,6 +359,102 @@ alive:	mov.l	@MSNOW:24,er0
 	dec.b	r1l
 	bne	1b:16
 	rts
+
+; place r0 of the travel -> aq. Settle goes the other way, twice as fast
+place:	mov.b	@cmat:24,r1l
+	cmp.b	#COL_BLOOM,r1l
+	beq	1f:16
+	shll.w	r0
+	mov.w	#TOURMS,r1
+	sub.w	r0,r1
+	mov.w	r1,r0
+1:	mov.w	r0,@aq:24
+	rts
+; each voice chip travels while one of its keys is held; one of those that moved gets its curve
+alive_step:
+	mov.w	@MSNOW+2:24,r0
+	mov.w	@alast:24,r1
+	mov.w	r0,@alast:24
+	sub.w	r1,r0
+	cmp.w	#2000,r0
+	bls	1f:16
+	mov.w	#2000,r0
+1:	mov.w	r0,e0			; milliseconds since last time
+	mov.l	#VKEY,er2
+	mov.l	#apos,er3
+	mov.b	@VOICES:24,r1l
+	shlr.b	r1l
+	shlr.b	r1l			; chips
+2:	mov.b	#4,r1h
+	sub.b	r4l,r4l
+3:	mov.b	@er2,r4h
+	or.b	r4h,r4l
+	add.l	#24,er2
+	dec.b	r1h
+	bne	3b:16
+	mov.w	@er3,r5
+	mov.b	@cmat:24,r4h
+	btst	#6,r4l
+	beq	5f:16
+	sub.w	r6,r6			; held: forward, then it stays there
+	mov.w	r6,@(24,er3)
+	mov.w	#TOURMS,r6
+	cmp.b	#COL_BLOOM,r4h
+	beq	4f:16
+	shlr.w	r6
+4:	add.w	e0,r5
+	cmp.w	r6,r5
+	bls	7f:16
+	mov.w	r6,r5
+	bra	7f:16
+5:	cmp.b	#COL_BLOOM,r4h
+	bne	6f:16
+	mov.w	e0,r6			; let go: bloom closes, four times faster
+	shll.w	r6
+	shll.w	r6
+	sub.w	r6,r5
+	bcc	7f:16
+	sub.w	r5,r5
+	bra	7f:16
+6:	mov.w	@(24,er3),r6		; settle stays, and is ready again after a second and a half
+	add.w	e0,r6
+	cmp.w	#1500,r6
+	bcs	61f:16
+	mov.w	#1500,r6
+	sub.w	r5,r5
+61:	mov.w	r6,@(24,er3)
+7:	mov.w	r5,@er3
+	adds	#2,er3
+	dec.b	r1l
+	bne	2b:16
+	mov.b	@VOICES:24,r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	mov.b	r1l,r1h
+	mov.b	@achip:24,r2l
+1:	inc.b	r2l			; the next one that moved
+	cmp.b	r1h,r2l
+	bcs	2f:16
+	sub.b	r2l,r2l
+2:	mov.b	r2l,r0l
+	extu.w	r0
+	extu.l	er0
+	shll.l	er0
+	add.l	#apos,er0
+	mov.w	@er0,r5
+	mov.w	@(12,er0),r6
+	cmp.w	r5,r6
+	bne	3f:16
+	dec.b	r1l
+	bne	1b:16
+	rts
+3:	mov.w	r5,@(12,er0)
+	mov.b	r2l,@achip:24
+	mov.w	r5,r0
+	jsr	@place:24
+	mov.b	#16,r0l
+	mov.b	r0l,@aleft:24
+	jmp	@bend_mix:24
 
 ; wait until the chip takes a word, give up after a while
 	.macro READY out
@@ -397,13 +514,33 @@ times64: sub.b	r4h,r4h
 	rts
 ; 64 words of the curve to one chip
 bend_push:
-	mov.b	@cslice:24,r4l
+	mov.b	@cslice:24,r0l
+	mov.b	r0l,@pslice:24
+	mov.b	@cchip:24,r0l
+	mov.b	r0l,@pchip:24
+	jsr	@push1:24
+	mov.b	@VOICES:24,r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	mov.b	@cchip:24,r0l
+	inc.b	r0l
+	cmp.b	r1l,r0l
+	bcs	5f:16
+	mov.b	@cslice:24,r0l
+	inc.b	r0l
+	and.b	#15,r0l
+	mov.b	r0l,@cslice:24
+	sub.b	r0l,r0l
+5:	mov.b	r0l,@cchip:24
+	rts
+; piece pslice of the curve to chip pchip
+push1:	mov.b	@pslice:24,r4l
 	jsr	@times64:24
 	add.w	#0x8800,r4
-	mov.b	@cchip:24,r0l
+	mov.b	@pchip:24,r0l
 	jsr	@aim:24
 	sub.l	er6,er6
-	mov.b	@cslice:24,r6l
+	mov.b	@pslice:24,r6l
 	mov.b	@corg:24,r5l
 	bne	3f:16
 	shll.l	er6			; 16 points of two bytes, 4 words each
@@ -441,20 +578,7 @@ bend_push:
 	mulxu.b	r5l,r6
 	add.l	#ORGCURVE,er6
 	jsr	@send64:24
-bp_end:	mov.b	@VOICES:24,r1l
-	shlr.b	r1l
-	shlr.b	r1l
-	mov.b	@cchip:24,r0l
-	inc.b	r0l
-	cmp.b	r1l,r0l
-	bcs	5f:16
-	mov.b	@cslice:24,r0l
-	inc.b	r0l
-	and.b	#15,r0l
-	mov.b	r0l,@cslice:24
-	sub.b	r0l,r0l
-5:	mov.b	r0l,@cchip:24
-	rts
+bp_end:	rts
 
 ; 64 words from er6, after aim
 send64:	mov.b	#64,r0l
@@ -617,7 +741,18 @@ filt_ptr: dec.b	r0l
 	rts
 ; inside the OS routine that starts a note: it sends the same nine words in a row
 my_filt2:
-	mov.b	@ftype:24,r0l
+	mov.b	r5l,r0l			; er5 = 80000s, s = the chip: its travel starts again
+	and.b	#15,r0l
+	dec.b	r0l
+	cmp.b	#6,r0l
+	bcc	7f:16
+	extu.w	r0
+	extu.l	er0
+	shll.l	er0
+	add.l	#apos,er0
+	sub.w	e1,e1
+	mov.w	e1,@er0
+7:	mov.b	@ftype:24,r0l
 	beq	8f:16
 	mov.b	@(0xCF,er6),r0h
 	cmp.b	#9,r0h
@@ -718,7 +853,7 @@ i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,4
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
-i_col:	ITEM	l_col,g_col,s_col,n_col,10
+i_col:	ITEM	l_col,g_col,s_col,n_col,11
 i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
 l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
@@ -729,6 +864,6 @@ n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
 n_ft2:	.ascii	"next note\0"
 l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0"
-n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Alive\0"
+n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0"
 	.include "shapes.s"
 	.balign 4

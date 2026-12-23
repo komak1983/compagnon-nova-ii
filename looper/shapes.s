@@ -120,8 +120,8 @@ shapes:
 	.word	-21755,-24875,-27290,-28857,-29481,-29126,-27815,-25626,-22691,-19187,-15320,-11316,-7403,-3800,-697,1752
 	.word	3443,4326,4410,3759,2492,768,-1216,-3249,-5112,-6597,-7522,-7742,-7158,-5728,-3467,-447
 	.word	3207,7323,11697,16102,20308,24092,27252,29627,31100,31610,31154,29787,27620,25563
-; the tour of the living colour, back at its start
-tour:	.long	shapes+0,shapes+1016,shapes+3048,shapes+508,shapes+1524,shapes+1016,shapes+3048,shapes+508,shapes+0
+; the shapes that Bloom goes through, its last one twice
+tour:	.long	shapes+0,shapes+1016,shapes+508,shapes+3048,shapes+3048
 ; one turn of cosine: how the overdrive folds
 turn:
 	.word	32767,32765,32757,32745,32728,32705,32678,32646,32609,32567,32521,32469,32412,32351,32285,32213

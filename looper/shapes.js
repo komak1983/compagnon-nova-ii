@@ -4,6 +4,6 @@ const BEND=new Function(fs.readFileSync(path.join(__dirname,'../source/bend.js')
 let s='; made by shapes.js from source/bend.js, do not edit\n\t.balign 4\nshapes:\n';
 for(const k of['metal','verre','voix','creux','rauque','sale','extreme']){const a=[];for(let i=0;i<254;i++)a.push(Math.max(-32767,Math.min(32767,Math.round(BEND.M[k][Math.min(1011,i*4)]*32768))));
  s+=`; ${k}\n`;for(let i=0;i<254;i+=16)s+='\t.word\t'+a.slice(i,i+16).join(',')+'\n'}
-s+='; the tour of the living colour, back at its start\ntour:\t.long\t'+[...BEND.TOUR,BEND.TOUR[0]].map(k=>'shapes+'+508*['metal','verre','voix','creux','rauque','sale','extreme'].indexOf(k)).join(',')+'\n';
+s+='; the shapes that Bloom goes through, its last one twice\ntour:\t.long\t'+[...BEND.TOUR,BEND.TOUR[3]].map(k=>'shapes+'+508*['metal','verre','voix','creux','rauque','sale','extreme'].indexOf(k)).join(',')+'\n';
 s+='; one turn of cosine: how the overdrive folds\nturn:\n';for(let i=0;i<512;i+=16)s+='\t.word\t'+Array.from({length:16},(_,k)=>Math.round(32767*Math.cos((i+k)*Math.PI/256))).join(',')+'\n';
 fs.writeFileSync(path.join(__dirname,'shapes.s'),s);

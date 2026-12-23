@@ -401,6 +401,8 @@
 "Choisis le type Notch dans un son, et tourne la fréquence.": "Choose the Notch type in a sound, and turn the frequency.",
 "Le filtre Notch du Nova change à la prochaine note.": "The Nova's Notch filter changes on the next note.",
 "Ce filtre s’entend seulement sur le Nova, quand il suit.": "This filter is only heard on the Nova, when it follows.",
-"Vivante": "Alive",
-"La courbe voyage toute seule d’une matière à l’autre. Tiens une note. Enregistrer garde la forme du moment.": "The curve travels by itself from one material to the next. Hold a note. Saving keeps the shape of the moment."
+"S’ouvre": "Bloom",
+"Se calme": "Settle",
+"Simple au départ. Tiens la note : le son s’ouvre en trois secondes, et se referme quand tu lâches.": "Plain at first. Hold the note: the sound opens in three seconds, and closes when you let go.",
+"Sauvage à l’attaque, puis le son se calme en une seconde et demie.": "Wild at the start, then the sound settles in a second and a half."
 }
