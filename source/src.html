@@ -55,9 +55,13 @@ main.wide{max-width:1560px;padding:14px}
 .nova :focus-visible{outline:2px solid #15203a;outline-offset:1px}
 .dim{opacity:.16!important}.hit{outline:3px solid #ffb400;outline-offset:2px;border-radius:4px}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s6,.s7,.s8{grid-column:span 12}}@media(max-width:700px){.nova>.sec,.nova>.col,.col>.h{grid-column:span 12}}
+.scope{display:block;width:100%;background:var(--lcd);border-radius:6px;box-shadow:inset 0 2px 7px #0004}#bcurve{height:260px;cursor:crosshair;touch-action:none}#bwave{height:110px}
+.b[aria-pressed=true]{background:var(--panel)!important;color:#fff!important}.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 26px;margin:14px 0}.sl label{display:block}.sl span{float:right;font:600 15px ui-monospace,Menlo,monospace}.sl input{width:100%;accent-color:var(--led);display:block;height:26px}
+#bkeys{position:relative;height:120px;user-select:none;touch-action:none;cursor:pointer}#bkeys i{position:absolute;top:0;height:100%;background:#fff;border:1px solid #9aa4bb;border-radius:0 0 5px 5px}#bkeys i.bk{height:62%;background:#26304a;z-index:1}#bkeys i.on{background:#e2687b}
+.pair{display:flex;gap:10px 26px;flex-wrap:wrap;margin-bottom:4px}
 </style></head><body>
 <header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn"></button><button class="b alt" id="blang"></button></div>
-<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
+<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
 <main>
 <section id="t-sons">
  <div class="card"><h2>Sauvegarder le Nova</h2><p>Copie tout ce qui est dans le synthé : sons, performances, batteries, patterns et réglages. Compte environ 6 minutes.</p>
@@ -68,6 +72,23 @@ main.wide{max-width:1560px;padding:14px}
 <section id="t-live" hidden>
  <div class="bar"><button class="b" id="bread" data-need>Lire le son du Nova</button><button class="b alt" id="brev" disabled>Revenir au son lu</button><button class="b alt" id="bstore" data-need>Ranger dans le Nova…</button><button class="b alt" id="bcut" data-need>Couper les notes</button><label>Canal <select id="chan"></select></label><input type="search" id="q" placeholder="Trouver un réglage" aria-label="Trouver un réglage"><p class="soft" id="liveinfo">Tourne un bouton à la souris, de haut en bas, ou tape sa valeur. Rien n’est écrit dans le Nova tant que tu ne ranges pas le son.</p></div>
  <div class="nova" id="params"></div>
+</section>
+<section id="t-bend" hidden>
+ <div class="card"><h2>Tordre le son à la source</h2><p>Le Nova dessine chaque saut de l’onde avec cette petite courbe. Change la courbe, et la matière du son change, avant même le filtre.</p>
+  <p class="soft">Ça s’écoute dans l’ordinateur, même sans Nova. C’est notre imitation de l’oscillateur, sans filtre ni effets. L’envoi dans le Nova viendra plus tard.</p>
+  <div class="row" id="bmats"><button class="b alt" data-m="origine">Origine</button><button class="b alt" data-m="metal">Métal</button><button class="b alt" data-m="verre">Verre</button><button class="b alt" data-m="voix">Voix</button><button class="b alt" data-m="creux">Creux</button><button class="b alt" data-m="rauque">Rauque</button><button class="b alt" data-m="sale">Sale</button><button class="b alt" data-m="extreme">Extrême</button><button class="b alt" data-m="pliee">Pliée</button><button class="b red" id="bluck">Au hasard</button></div>
+  <div class="row" style="margin-top:14px"><button class="b" id="bplay">Jouer une phrase</button><label class="row">Volume <input type="range" min="0" max="100" id="bvol" style="accent-color:var(--led)"></label></div>
+  <p class="soft" id="binfo" role="status" style="margin:12px 0 8px;min-height:1.5em"></p>
+  <canvas class="scope" id="bcurve" role="img"></canvas>
+  <div class="row sp" style="margin-top:10px"><small>Dessine dessus à la souris. À gauche, le saut lui-même ; à droite, ce qui suit.</small><button class="b alt" id="bsmooth">Adoucir la courbe</button></div>
+  <div class="sl"><label><span id="bdosev"></span>Dose<input type="range" min="0" max="127" id="bdose"></label><label><span id="bhardenv"></span>Harden<input type="range" min="0" max="127" id="bharden"></label><label><span id="bfoldv"></span>Pliage<input type="range" min="0" max="127" id="bfold"></label></div>
+ </div>
+ <div class="card">
+  <div id="bkeys" role="group"></div><p class="soft" style="margin:8px 0 14px"><small>Le clavier de l’ordinateur joue aussi : la rangée du milieu fait les notes blanches.</small></p>
+  <div class="pair"><div class="row"><b>Onde</b><button class="b alt" data-w="0">Dent de scie</button><button class="b alt" data-w="1">Carré</button><button class="b alt" data-w="2">Double dent de scie</button></div>
+  <div class="row"><b>Harden bouge</b><button class="b alt" data-v="0">Non</button><button class="b alt" data-v="1">À chaque note</button><button class="b alt" data-v="2">En vagues</button></div></div>
+  <h3 style="margin-top:14px">L’onde obtenue</h3><canvas class="scope" id="bwave" role="img"></canvas></div>
+ <div class="card"><h3>Garder et partager</h3><p>La courbe et ses réglages tiennent dans un petit fichier.</p><div class="row"><button class="b" id="bkeepc">Enregistrer la courbe</button><label class="b alt">Ouvrir une courbe<input type="file" id="bopen" accept=".json" hidden></label></div></div>
 </section>
 <section id="t-fw" hidden>
  <div class="note warn"><b>L’alimentation doit être fiable avant de changer d’OS.</b> Une coupure pendant l’écriture peut bloquer le synthé.</div>
@@ -281,9 +302,10 @@ function setLang(l){lang=l;document.documentElement.lang=l;document.title=tr('Co
  const old=rowsOf.splice(0);byCmd.clear();used.clear();drawParams();if(old.length)rowsOf.forEach((x,i)=>{if(cur)x.set(cur.d);if(!old[i].el.classList.contains('unk'))x.mirror(old[i].get())});if(q.value)q.oninput({target:q});
  const s=said;idle();if(s&&nova)lcd(s);info(told);draw();drawFw()}
 $('#blang').onclick=()=>{const l=lang==='fr'?'en':'fr';pref.set('lang',l);setLang(l)};
+/*BEND*/
 /* ---- start ---- */
 for(let i=0;i<16;i++)$('#chan').append(el('option',{value:i},i+1));$('#chan').onchange=()=>{$('#chan').dataset.touched=1;chanOk=true};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);for(const x of[$('main'),document.body])x.classList.toggle('wide',b.dataset.t==='live');if(b.dataset.t==='live'&&nova&&!busy&&!cur)$('#bread').click()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);for(const x of[$('main'),document.body])x.classList.toggle('wide',b.dataset.t==='live');if(b.dataset.t!=='bend')BEND.stop();if(b.dataset.t==='live'&&nova&&!busy&&!cur)$('#bread').click()});
 $('#bconn').onclick=()=>connect();$('#bsave').onclick=()=>backup();$('#fimp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 $('#bport').onclick=async()=>{try{await openMidi()}catch(e){return fail(e)}out=access.outputs.get($('#pout').value);inp=access.inputs.get($('#pin').value);if(!out||!inp)return;nova={os:'Ports choisis à la main',chan:0};setBusy(false);drawFw()};
 window.addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});

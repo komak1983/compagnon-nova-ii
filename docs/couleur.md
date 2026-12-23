@@ -1,6 +1,6 @@
 # Une « couleur » pour les oscillateurs
 
-État : **idée écoutée en simulation** (23 décembre 2026). Rien n'est encore ajouté au looper ni à l'application, rien n'a tourné sur un vrai Nova.
+État : **idée écoutée en simulation** (23 décembre 2026). Dans l'application, l'onglet « Circuit bending » permet de dessiner la courbe et de l'entendre dans l'ordinateur. Rien n'est encore ajouté au système du Nova, rien n'a tourné sur un vrai synthé.
 
 ## L'idée
 Le Nova n'a pas d'onde enregistrée. La puce de voix dessine chaque front de l'onde avec une courbe d'environ 1000 points, commune aux trois oscillateurs. Le carré, c'est deux fronts décalés ; la double dent de scie aussi. Changer cette courbe change la matière de tout le synthé, avant le filtre.
@@ -18,7 +18,7 @@ Une seule page dans le menu des oscillateurs, à côté de « Harden level » et
 
 Data du haut : la matière. Data du bas : la dose, 0 = son d'origine, 127 = tout. Le réglage vaut pour tout le synthé, pas pour un seul son : l'écran doit le dire. Il doit survivre à l'extinction.
 
-Plus tard, peut-être : dessiner sa courbe dans l'application, l'envoyer dans des emplacements « User », et bouger la dose par MIDI.
+Ensuite : envoyer sa courbe depuis l'application dans des emplacements « User », et bouger la dose par MIDI. Simon y tient beaucoup.
 
 ## Les matières essayées
 `i` va de 0 à 1011. Toutes partent de 0, et finissent à 0,822 comme l'original : le grave et le volume bougent peu.
@@ -38,7 +38,14 @@ Plus tard, peut-être : dessiner sa courbe dans l'application, l'envoyer dans de
 
 Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Une courbe simplement douce fait double emploi avec Harden.
 
+## Plus loin
+- **Extrême** : une courbe qui ne se calme jamais, `0,05 + 0,55 c(330) + 0,4 c(97)`, sans fondu.
+- **Vivante** : la courbe voyage toute seule entre plusieurs formes. Demande environ un quart du processeur principal, en continu. Pas encore dans l'application.
+- **Pliée** : l'onde se replie sur elle-même au lieu de saturer. Ce n'est plus la courbe, mais douze petites instructions ajoutées au programme de la puce de voix.
+
 ## For whoever continues (technical)
+- How the chip reads the curve: phase p goes from -1 to 1 over a period, output = p × curve(x), x = (1-|p|)/2 × K, clamped at the end of the curve. K = 61 × (2^(harden/16+1) - 1) points per period, at most about 30 points per sample. Square = edge(p) - edge(p + width), double saw = the sum. `source/bend.js` does exactly this. Against the simulated chip, sawtooth, three curves: mostly under 1 dB by octave, 2 to 3 dB brighter in the top octave; more only where the level is very low.
+- Wave folder: replace the instruction at P:$6EA by a short jsr to free program memory after $75A. There, with b = signal before the filter: gain by shifts, b = (b+1)/2 wrapped, then 1 - 2|b|; reload y1 from Y:$0 before returning. Time left in the chip with four voices: not measured.
 - Audio chips are DSP563xx, uploaded by the OS at each boot. Host port at 0x8r000s: `s` = chip, `r` = register (0 ICR, 2 ISR, 5/6/7 data high/mid/low). Chips 1 to 6 = voices (4 each), 8 and 9 = effects, 0 = mix, audio inputs and vocoder.
 - Writing to a chip: wait ISR bit 2, ICR = 8, wait ISR bit 4, ICR = 0, send the address word, wait for ISR bit 4 to clear, then the data words (ISR bit 1 before each). Address word: bits 0-14 address, bit 15 = Y memory, bit 23 = read. The OS routines are 48E8 (address), 4A0A (next word), 499A (address if needed, then word); er5 = the chip's base.
 - The edge curve is at Y:$800 in each voice chip, last index used $3EF plus one for interpolation. The audio program itself needs no change.

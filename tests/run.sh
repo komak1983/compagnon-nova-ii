@@ -4,5 +4,6 @@ cd "$(dirname "$0")/../build"; bad=0
 for t in v3 suite menu; do echo "== $t"; ./$t looper_os.bin || bad=1; done
 echo "== upd"; ./upd os.bin looper.mid 0 looper_os.bin
 if [ "$1" = all ]; then echo "== mod"; ./mod looper_os.bin; echo "== cut"; ./cut os.bin looper.mid 200; echo "== rescue"; ./rescue os.bin n2kos2.mid 0 2 || bad=1; echo "== soak2"; ./soak2 looper_os.bin 20 5; fi
+echo "== bend"; node ../tests/bend.js || bad=1
 echo "== page"; node ../tests/$([ "$1" = all ] && echo e2e || echo e2l).js || bad=1
 exit $bad

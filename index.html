@@ -55,9 +55,13 @@ main.wide{max-width:1560px;padding:14px}
 .nova :focus-visible{outline:2px solid #15203a;outline-offset:1px}
 .dim{opacity:.16!important}.hit{outline:3px solid #ffb400;outline-offset:2px;border-radius:4px}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s6,.s7,.s8{grid-column:span 12}}@media(max-width:700px){.nova>.sec,.nova>.col,.col>.h{grid-column:span 12}}
+.scope{display:block;width:100%;background:var(--lcd);border-radius:6px;box-shadow:inset 0 2px 7px #0004}#bcurve{height:260px;cursor:crosshair;touch-action:none}#bwave{height:110px}
+.b[aria-pressed=true]{background:var(--panel)!important;color:#fff!important}.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 26px;margin:14px 0}.sl label{display:block}.sl span{float:right;font:600 15px ui-monospace,Menlo,monospace}.sl input{width:100%;accent-color:var(--led);display:block;height:26px}
+#bkeys{position:relative;height:120px;user-select:none;touch-action:none;cursor:pointer}#bkeys i{position:absolute;top:0;height:100%;background:#fff;border:1px solid #9aa4bb;border-radius:0 0 5px 5px}#bkeys i.bk{height:62%;background:#26304a;z-index:1}#bkeys i.on{background:#e2687b}
+.pair{display:flex;gap:10px 26px;flex-wrap:wrap;margin-bottom:4px}
 </style></head><body>
 <header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn"></button><button class="b alt" id="blang"></button></div>
-<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
+<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
 <main>
 <section id="t-sons">
  <div class="card"><h2>Sauvegarder le Nova</h2><p>Copie tout ce qui est dans le synthé : sons, performances, batteries, patterns et réglages. Compte environ 6 minutes.</p>
@@ -68,6 +72,23 @@ main.wide{max-width:1560px;padding:14px}
 <section id="t-live" hidden>
  <div class="bar"><button class="b" id="bread" data-need>Lire le son du Nova</button><button class="b alt" id="brev" disabled>Revenir au son lu</button><button class="b alt" id="bstore" data-need>Ranger dans le Nova…</button><button class="b alt" id="bcut" data-need>Couper les notes</button><label>Canal <select id="chan"></select></label><input type="search" id="q" placeholder="Trouver un réglage" aria-label="Trouver un réglage"><p class="soft" id="liveinfo">Tourne un bouton à la souris, de haut en bas, ou tape sa valeur. Rien n’est écrit dans le Nova tant que tu ne ranges pas le son.</p></div>
  <div class="nova" id="params"></div>
+</section>
+<section id="t-bend" hidden>
+ <div class="card"><h2>Tordre le son à la source</h2><p>Le Nova dessine chaque saut de l’onde avec cette petite courbe. Change la courbe, et la matière du son change, avant même le filtre.</p>
+  <p class="soft">Ça s’écoute dans l’ordinateur, même sans Nova. C’est notre imitation de l’oscillateur, sans filtre ni effets. L’envoi dans le Nova viendra plus tard.</p>
+  <div class="row" id="bmats"><button class="b alt" data-m="origine">Origine</button><button class="b alt" data-m="metal">Métal</button><button class="b alt" data-m="verre">Verre</button><button class="b alt" data-m="voix">Voix</button><button class="b alt" data-m="creux">Creux</button><button class="b alt" data-m="rauque">Rauque</button><button class="b alt" data-m="sale">Sale</button><button class="b alt" data-m="extreme">Extrême</button><button class="b alt" data-m="pliee">Pliée</button><button class="b red" id="bluck">Au hasard</button></div>
+  <div class="row" style="margin-top:14px"><button class="b" id="bplay">Jouer une phrase</button><label class="row">Volume <input type="range" min="0" max="100" id="bvol" style="accent-color:var(--led)"></label></div>
+  <p class="soft" id="binfo" role="status" style="margin:12px 0 8px;min-height:1.5em"></p>
+  <canvas class="scope" id="bcurve" role="img"></canvas>
+  <div class="row sp" style="margin-top:10px"><small>Dessine dessus à la souris. À gauche, le saut lui-même ; à droite, ce qui suit.</small><button class="b alt" id="bsmooth">Adoucir la courbe</button></div>
+  <div class="sl"><label><span id="bdosev"></span>Dose<input type="range" min="0" max="127" id="bdose"></label><label><span id="bhardenv"></span>Harden<input type="range" min="0" max="127" id="bharden"></label><label><span id="bfoldv"></span>Pliage<input type="range" min="0" max="127" id="bfold"></label></div>
+ </div>
+ <div class="card">
+  <div id="bkeys" role="group"></div><p class="soft" style="margin:8px 0 14px"><small>Le clavier de l’ordinateur joue aussi : la rangée du milieu fait les notes blanches.</small></p>
+  <div class="pair"><div class="row"><b>Onde</b><button class="b alt" data-w="0">Dent de scie</button><button class="b alt" data-w="1">Carré</button><button class="b alt" data-w="2">Double dent de scie</button></div>
+  <div class="row"><b>Harden bouge</b><button class="b alt" data-v="0">Non</button><button class="b alt" data-v="1">À chaque note</button><button class="b alt" data-v="2">En vagues</button></div></div>
+  <h3 style="margin-top:14px">L’onde obtenue</h3><canvas class="scope" id="bwave" role="img"></canvas></div>
+ <div class="card"><h3>Garder et partager</h3><p>La courbe et ses réglages tiennent dans un petit fichier.</p><div class="row"><button class="b" id="bkeepc">Enregistrer la courbe</button><label class="b alt">Ouvrir une courbe<input type="file" id="bopen" accept=".json" hidden></label></div></div>
 </section>
 <section id="t-fw" hidden>
  <div class="note warn"><b>L’alimentation doit être fiable avant de changer d’OS.</b> Une coupure pendant l’écriture peut bloquer le synthé.</div>
@@ -424,7 +445,54 @@ const EN={
 "Rapide": "Fast",
 "À chaque note": "Every note",
 "Compagnon Nova II : éditeur pour Novation Nova II": "Compagnon Nova II: editor for the Novation Nova II",
-"Site de Novation": "Novation's website"
+"Site de Novation": "Novation's website",
+"Tordre le son à la source": "Bend the sound at its source",
+"Le Nova dessine chaque saut de l’onde avec cette petite courbe. Change la courbe, et la matière du son change, avant même le filtre.": "The Nova draws every jump of the wave with this small curve. Change the curve and the material of the sound changes, before the filter even starts.",
+"Ça s’écoute dans l’ordinateur, même sans Nova. C’est notre imitation de l’oscillateur, sans filtre ni effets. L’envoi dans le Nova viendra plus tard.": "You hear it in the computer, even without a Nova. It is our imitation of the oscillator, with no filter and no effects. Sending it to the Nova will come later.",
+"Origine": "Original",
+"Métal": "Metal",
+"Verre": "Glass",
+"Voix": "Voice",
+"Creux": "Hollow",
+"Rauque": "Hoarse",
+"Sale": "Dirty",
+"Extrême": "Extreme",
+"Pliée": "Folded",
+"Au hasard": "Random",
+"Dessine dessus à la souris. À gauche, le saut lui-même ; à droite, ce qui suit.": "Draw on it with the mouse. On the left, the jump itself; on the right, what follows.",
+"Adoucir la courbe": "Smooth the curve",
+"Dose": "Amount",
+"Pliage": "Fold",
+"Jouer une phrase": "Play a phrase",
+"Volume": "Volume",
+"Le clavier de l’ordinateur joue aussi : la rangée du milieu fait les notes blanches.": "The computer keyboard plays too: the middle row is the white notes.",
+"Onde": "Wave",
+"Harden bouge": "Hardness moves",
+"En vagues": "In waves",
+"L’onde obtenue": "The resulting wave",
+"Garder et partager": "Keep and share",
+"La courbe et ses réglages tiennent dans un petit fichier.": "The curve and its settings fit in a small file.",
+"Enregistrer la courbe": "Save the curve",
+"Ouvrir une courbe": "Open a curve",
+"Le son ne marche pas dans ce navigateur. Essaie avec Chrome ou Edge.": "Sound does not work in this browser. Try Chrome or Edge.",
+"Le son du Nova tel qu’il est.": "The Nova's sound as it is.",
+"Une résonance discrète, assez proche de l’origine.": "A discreet resonance, fairly close to the original.",
+"Une résonance plus haute, plus marquée.": "A higher, stronger resonance.",
+"Deux résonances qui bougent ensemble.": "Two resonances moving together.",
+"Une grosse bosse dans les bas-médiums.": "A big bump in the low mids.",
+"De petites dents dans le front : des aigus râpeux.": "Small teeth in the edge: raspy highs.",
+"Des marches au hasard.": "Random steps.",
+"De grandes vagues qui ne se calment jamais.": "Big waves that never settle.",
+"L’onde se replie sur elle-même. Le réglage Pliage fait tout le travail.": "The wave folds back on itself. The Fold setting does all the work.",
+"Tirage au hasard. S’il te plaît, enregistre-le : il ne reviendra pas.": "A random draw. If you like it, save it: it will not come back.",
+"Courbe adoucie.": "Curve smoothed.",
+"Ta courbe à toi. Le trait pointillé est l’origine.": "Your own curve. The dotted line is the original.",
+"Courbe à dessiner à la souris": "Curve to draw with the mouse",
+"Forme de l’onde obtenue": "Shape of the resulting wave",
+"Clavier": "Keyboard",
+"Courbe enregistrée dans tes Téléchargements.": "Curve saved in your Downloads.",
+"Courbe ouverte.": "Curve opened.",
+"Ce fichier n’est pas une courbe du Compagnon.": "This file is not a Companion curve."
 };let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
 function tr(s){if(lang==='fr'||typeof s!=='string')return s;if(Object.hasOwn(EN,s))return EN[s];if(s.includes('\n'))return s.split('\n').map(tr).join('\n');for(const[r,v]of forms){const m=r.exec(s);if(m)return v.replace(/\{(\d)\}/g,(_,i)=>tr(m[+i+1]))}return s}
@@ -614,9 +682,84 @@ function setLang(l){lang=l;document.documentElement.lang=l;document.title=tr('Co
  const old=rowsOf.splice(0);byCmd.clear();used.clear();drawParams();if(old.length)rowsOf.forEach((x,i)=>{if(cur)x.set(cur.d);if(!old[i].el.classList.contains('unk'))x.mirror(old[i].get())});if(q.value)q.oninput({target:q});
  const s=said;idle();if(s&&nova)lcd(s);info(told);draw();drawFw()}
 $('#blang').onclick=()=>{const l=lang==='fr'?'en':'fr';pref.set('lang',l);setLang(l)};
+/* ---- circuit bending: the curve that draws every edge of the wave, heard in the browser ----
+   Our own imitation of the Nova's oscillator, checked against the simulated voice chip (docs/couleur.md). */
+function bendCore(rate){
+ const N=1012,cur=new Float32Array(N),tgt=new Float32Array(N),V=[],cap=30*42050; // cap: points per second, the fastest the chip runs along the curve
+ let H=64,h=64,F=0,g=1,wave=0,move=2,vol=.8,lfo=0,w=0,seq=null,pos=0,first=true;
+ const edge=(p,K)=>{const x=Math.min(N-2,(1-Math.abs(p))/2*K),i=x|0;return p*(cur[i]+(cur[i+1]-cur[i])*(x-i))};
+ const fold=x=>{let v=(x*g+1)/2;v-=2*Math.floor((v+1)/2);return 2*Math.abs(v)-1};
+ const start=(n,len)=>{if(V.length>15)V.shift();V.push({n,f:440*2**((n-69)/12),p:Math.random()*2-1,e:0,on:true,t:0,len})};
+ return{set(m){if(m.curve){tgt.set(m.curve);if(first){cur.set(tgt);first=false}}if(m.harden!=null)H=m.harden;if(m.fold!=null)F=m.fold;if(m.wave!=null)wave=m.wave;if(m.move!=null)move=m.move;if(m.vol!=null)vol=m.vol;
+   if(m.on!=null)start(m.on,1e9);if(m.off!=null)for(const v of V)if(v.n===m.off&&v.len===1e9)v.on=false;if(m.seq!==undefined){seq=m.seq;pos=0;for(const v of V)v.on=false}},
+  render(out){const n=out.length,s=1-Math.exp(-n/rate/.03);out.fill(0);
+   for(let i=0;i<N;i++)cur[i]+=(tgt[i]-cur[i])*s;h+=(H-h)*s;g+=(2**(F/127*4)-g)*s;lfo+=n/rate*.5;w=.5+.3*Math.sin(lfo*2.1);
+   if(seq){const a=pos/rate,b=(pos+n)/rate;for(const[k,t,d]of seq.notes)if(t>=a&&t<b)start(k,d);pos+=n;if(pos/rate>=seq.length)pos=0}
+   for(const v of V){const k=move===1?h*(.12+.88*Math.exp(-v.t/.35)):move===2?h*(.62-.38*Math.cos(lfo*Math.PI*2)):h,K=Math.min(61*(2**(k/16+1)-1),cap/v.f),dp=2*v.f/rate;
+    const a=1-Math.exp(-1/rate/.004),r=1-Math.exp(-1/rate/.09);if(v.t>v.len)v.on=false;v.t+=n/rate;
+    for(let i=0;i<n;i++){v.p+=dp;if(v.p>=1)v.p-=2;let x=edge(v.p,K);if(wave){let q=v.p+(wave===1?1:2*w);if(q>=1)q-=2;x=wave===1?x-edge(q,K):(x+edge(q,K))*.7}
+     v.e+=v.on?(1-v.e)*a:-v.e*r;out[i]+=(g>1.001?fold(x):x)*v.e}}
+   for(let i=V.length-1;i>=0;i--)if(!V[i].on&&V[i].e<1e-4)V.splice(i,1);
+   for(let i=0;i<n;i++)out[i]=Math.tanh(out[i]*.22)*vol;return V.length}}}
+const BEND=(()=>{const N=1012,L=.822,E=(i,t)=>Math.exp(-i/t),C=(i,p)=>Math.cos(2*Math.PI*(i-24)/p),clip=x=>Math.max(-.98,Math.min(.98,x));
+ const R=[.08,.78,.44,.72,.98,.54,.5,.07,.27,.5,.68,.8,.38,.07,.29,.91,.21,.45,.93,.02,.6,.95,.23];
+ const make=(f,free)=>Float32Array.from({length:N},(_,i)=>clip(Math.min(1,i/(free?16:24))*(free?f(i):L+f(i)*Math.max(0,Math.min(1,(952-i)/250)))));
+ const M={origine:Float32Array.from({length:N},(_,i)=>clip(L*(1-Math.cos(Math.PI*i/30)*E(i,18)))),
+  metal:make(i=>.16-.31*(1-C(i,250))*E(i,500)-.16*(1-E(i,500))),verre:make(i=>-.375*(1-C(i,92))*E(i,700)+.1*E(i,300)),
+  voix:make(i=>-.225*(1-C(i,330))*E(i,650)-.25*(1-C(i,118))*E(i,420)+.1*E(i,300)),creux:make(i=>-1.5*Math.exp(-(((i-330)/130)**2))),
+  rauque:make(i=>-1.1*(((i+146)%170)/170)*E(i,900)),sale:make(i=>-R[Math.min(i/45|0,22)]*E(i,700)),extreme:make(i=>.05+.55*C(i,330)+.4*C(i,97),true)};
+ const chance=(r=Math.random)=>{const k=1+(r()*3|0),a=Array.from({length:k},()=>[50*2**(r()*3.2),(.15+.6*r())/k**.6,250+900*r()]),teeth=r()<.25?60+r()*200:0,steps=r()<.25?25+r()*90:0;
+  return make(i=>{const j=steps?Math.floor(i/steps)*steps+24:i;let y=.1*E(j,300);for(const[p,d,t]of a)y-=d*(1-C(j,p))*E(j,t);if(teeth)y-=.6*((j%teeth)/teeth)*E(j,700);return y})};
+ return{N,M,chance}})();
+if(typeof document!=='undefined'){
+ const N=BEND.N,cv=$('#bcurve'),wv=$('#bwave'),S={m:'metal',mat:BEND.M.metal.slice(),dose:100,harden:64,fold:0,wave:0,move:2,vol:80};let ctx=null,node=null,playing=false,told2='',msgs=0;
+ const say=t=>$('#binfo').textContent=tr(told2=t),q3=a=>Array.from(a,x=>Math.round(x*1000)/1000);
+ const curve=()=>{const d=S.dose/127,o=BEND.M.origine;return S.mat.map((x,i)=>o[i]+(x-o[i])*d)};
+ const post=m=>{if(node){node.port.postMessage(m);msgs++}};
+ const wake=async()=>{if(node){if(ctx.state!=='running')await ctx.resume();return true}if(ctx)return false;
+  try{ctx=new AudioContext();const src=`${bendCore}\nregisterProcessor('bend',class extends AudioWorkletProcessor{constructor(){super();this.c=bendCore(sampleRate);this.port.onmessage=e=>this.c.set(e.data)}process(_,o){this.c.render(o[0][0]);for(let k=1;k<o[0].length;k++)o[0][k].set(o[0][0]);return true}})`;
+   await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));node=new AudioWorkletNode(ctx,'bend',{numberOfInputs:0,outputChannelCount:[2]});node.connect(ctx.destination);
+   post({curve:curve(),harden:S.harden,fold:S.fold,wave:S.wave,move:S.move,vol:S.vol/100});await ctx.resume();return true}catch(e){ctx=null;say('Le son ne marche pas dans ce navigateur. Essaie avec Chrome ou Edge.');return false}};
+ const plot=(c,f)=>{const r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W)return;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);x.lineJoin='round';f(x,W,H)};
+ const line=(x,W,H,a,st,w,dash=[])=>{x.beginPath();x.strokeStyle=st;x.lineWidth=w;x.setLineDash(dash);const n=a.length;for(let i=0;i<n;i++){const X=i/(n-1)*W,Y=H/2-a[i]*(H/2-8);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.setLineDash([])};
+ const paint=()=>{const k=curve();plot(cv,(x,W,H)=>{x.strokeStyle='#1a240833';x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();line(x,W,H,BEND.M.origine,'#1a240877',1.5,[5,5]);line(x,W,H,k,'#1a2408',3)});
+  plot(wv,(x,W,H)=>{const c=bendCore(48000);c.set({curve:k,harden:S.harden,fold:S.fold,wave:S.wave,move:0,vol:1,on:45});const b=new Float32Array(128),a=[];for(let i=0;i<120;i++){c.render(b);if(i>111)a.push(...b)}
+   let m=0,z=1;for(const v of a)m=Math.max(m,Math.abs(v));while(z<430&&!(a[z-1]-a[z]>m*.35))z++;line(x,W,H,a.slice(z,z+436).map(v=>v/(m||1)*.92),'#1a2408',2)})};
+ let wait=0;const later=()=>{if(!wait)wait=requestAnimationFrame(()=>{wait=0;paint();post({curve:curve()})})};
+ const show=()=>{document.querySelectorAll('#bmats [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));document.querySelectorAll('#t-bend [data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===S.wave));document.querySelectorAll('#t-bend [data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.move));
+  for(const k of['dose','harden','fold','vol']){$('#b'+k).value=S[k];const o=$('#b'+k+'v');if(o)o.textContent=S[k]}pref.set('bend',JSON.stringify({...S,mat:S.m?null:q3(S.mat)}));later()};
+ const pick=m=>{S.m=m;S.fold=0;S.dose=127;if(m==='pliee'){S.mat=BEND.M.origine.slice();S.fold=72;S.harden=110}else S.mat=BEND.M[m].slice();post({fold:S.fold,harden:S.harden});show()};
+ document.querySelectorAll('#bmats [data-m]').forEach(b=>b.onclick=()=>{pick(b.dataset.m);say(m2[b.dataset.m])});
+ const m2={origine:'Le son du Nova tel qu’il est.',metal:'Une résonance discrète, assez proche de l’origine.',verre:'Une résonance plus haute, plus marquée.',voix:'Deux résonances qui bougent ensemble.',creux:'Une grosse bosse dans les bas-médiums.',rauque:'De petites dents dans le front : des aigus râpeux.',sale:'Des marches au hasard.',extreme:'De grandes vagues qui ne se calment jamais.',pliee:'L’onde se replie sur elle-même. Le réglage Pliage fait tout le travail.'};
+ $('#bluck').onclick=()=>{S.m='';S.mat=BEND.chance();S.dose=127;S.fold=Math.random()<.3?20+Math.random()*70|0:0;post({fold:S.fold});show();say('Tirage au hasard. S’il te plaît, enregistre-le : il ne reviendra pas.')};
+ $('#bsmooth').onclick=()=>{const a=S.mat,o=a.slice();for(let i=1;i<N-1;i++){let s=0,n=0;for(let j=i-12;j<=Math.min(N-1,i+12);j++){s+=j<0?-a[-j]:a[j];n++}o[i]=s/n}S.mat=o;S.m='';show();say('Courbe adoucie.')};
+ for(const k of['dose','harden','fold','vol'])$('#b'+k).oninput=e=>{S[k]=+e.target.value;if(k!=='dose')post({[k]:k==='vol'?S.vol/100:S[k]});show()};
+ document.querySelectorAll('#t-bend [data-w]').forEach(b=>b.onclick=()=>{S.wave=+b.dataset.w;post({wave:S.wave});show()});document.querySelectorAll('#t-bend [data-v]').forEach(b=>b.onclick=()=>{S.move=+b.dataset.v;post({move:S.move});show()});
+ // draw on the curve
+ let last=null;const at=e=>{const r=cv.getBoundingClientRect();return[Math.max(1,Math.min(N-1,Math.round((e.clientX-r.left)/r.width*(N-1)))),Math.max(-.98,Math.min(.98,(r.height/2-(e.clientY-r.top))/(r.height/2-8)))]};
+ const ink=p=>{const[a,b]=last[0]<p[0]?[last,p]:[p,last];for(let i=a[0];i<=b[0];i++)S.mat[i]=(b[0]===a[0]?p[1]:a[1]+(b[1]-a[1])*(i-a[0])/(b[0]-a[0]))*Math.min(1,i/12);last=p;later()};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);S.mat=curve();S.dose=127;S.m='';last=at(e);ink(last);show();say('Ta courbe à toi. Le trait pointillé est l’origine.')};cv.onpointermove=e=>{if(last)for(const x of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])ink(at(x))};cv.onpointerup=cv.onpointercancel=()=>{if(last){last=null;show()}};
+ // phrase, keyboard
+ const T=60/104,seq={length:T*16,notes:[]};[33,45,33,57,45,33,60,52,29,41,29,53,41,48,45,36].forEach((n,i)=>seq.notes.push([n,i*T/2,T*.42],[n,(i+16)*T/2,T*.42]));[[57,60,64],[53,57,60],[57,60,64],[55,59,62]].forEach((c,i)=>c.forEach(n=>seq.notes.push([n,i*4*T,3.8*T])));
+ const stop=()=>{playing=false;post({seq:null});$('#bplay').firstChild.data=tr('Jouer une phrase')};
+ $('#bplay').onclick=async()=>{if(playing)return stop();if(await wake()){playing=true;post({seq});$('#bplay').firstChild.data=tr('Arrêter')}};still.push(()=>$('#bplay').firstChild.data=tr(playing?'Arrêter':'Jouer une phrase'),()=>say(told2),()=>cv.setAttribute('aria-label',tr('Courbe à dessiner à la souris')),()=>wv.setAttribute('aria-label',tr('Forme de l’onde obtenue')),()=>$('#bkeys').setAttribute('aria-label',tr('Clavier')));
+ const held=new Map(),keyEl=n=>$(`#bkeys [data-n="${n}"]`),down=async(id,n)=>{if(held.has(id))return;held.set(id,n);keyEl(n)?.classList.add('on');if(await wake()&&held.get(id)===n)post({on:n})},up=id=>{const n=held.get(id);if(n==null)return;held.delete(id);keyEl(n)?.classList.remove('on');post({off:n})};
+ for(let n=36,w=0;n<=72;n++){const b=[1,3,6,8,10].includes(n%12),k=el('i',{'data-n':n,class:b?'bk':'','style':`left:${(b?w-.32:w)/22*100}%;width:${(b?.64:1)/22*100}%`});if(!b)w++;$('#bkeys').append(k)}
+ $('#bkeys').onpointerdown=e=>{const n=e.target.dataset.n;if(n){e.preventDefault();$('#bkeys').setPointerCapture(e.pointerId);down('p'+e.pointerId,+n)}};
+ $('#bkeys').onpointermove=e=>{const id='p'+e.pointerId;if(!held.has(id))return;const n=+document.elementFromPoint(e.clientX,e.clientY)?.dataset?.n;if(n&&n!==held.get(id)){up(id);down(id,n)}};$('#bkeys').onpointerup=$('#bkeys').onpointercancel=e=>up('p'+e.pointerId);
+ const KEYS=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK'];
+ addEventListener('keydown',e=>{const i=KEYS.indexOf(e.code);if(i<0||e.repeat||e.metaKey||e.ctrlKey||e.altKey||$('#t-bend').hidden||$('#dlg').open)return;down(e.code,48+i)});addEventListener('keyup',e=>up(e.code));addEventListener('blur',()=>{for(const id of[...held.keys()])up(id)});
+ // files
+ $('#bkeepc').onclick=()=>{download('NovaII_courbe_'+fstamp(new Date())+'.json',JSON.stringify({nova2curve:1,curve:q3(curve()),harden:S.harden,fold:S.fold,wave:S.wave,move:S.move}));say('Courbe enregistrée dans tes Téléchargements.')};
+ $('#bopen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),lim=(v,m,d)=>Number.isFinite(v)?Math.max(0,Math.min(m,Math.round(v))):d;if(o.nova2curve!==1||!Array.isArray(o.curve)||o.curve.length!==N||!o.curve.every(Number.isFinite))throw 0;
+  Object.assign(S,{m:'',mat:Float32Array.from(o.curve,x=>Math.max(-.98,Math.min(.98,x))),dose:127,harden:lim(o.harden,127,64),fold:lim(o.fold,127,0),wave:lim(o.wave,2,0),move:lim(o.move,2,0)});post({harden:S.harden,fold:S.fold,wave:S.wave,move:S.move});show();say('Courbe ouverte.')}catch(_){say('Ce fichier n’est pas une courbe du Compagnon.')}};
+ try{const o=JSON.parse(pref.get('bend')||'null');if(o){for(const k of['dose','harden','fold','wave','move','vol'])if(Number.isFinite(o[k]))S[k]=o[k];if(o.m&&(BEND.M[o.m]||o.m==='pliee')){S.m=o.m;S.mat=(BEND.M[o.m]||BEND.M.origine).slice()}else if(Array.isArray(o.mat)&&o.mat.length===N){S.m='';S.mat=Float32Array.from(o.mat)}}}catch(_){}
+ new ResizeObserver(later).observe(cv);show();if(S.m)say(m2[S.m]);BEND.S=S;BEND.stop=stop;BEND.probe=()=>({ctx,node,msgs,playing});
+}
+
 /* ---- start ---- */
 for(let i=0;i<16;i++)$('#chan').append(el('option',{value:i},i+1));$('#chan').onchange=()=>{$('#chan').dataset.touched=1;chanOk=true};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);for(const x of[$('main'),document.body])x.classList.toggle('wide',b.dataset.t==='live');if(b.dataset.t==='live'&&nova&&!busy&&!cur)$('#bread').click()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);for(const x of[$('main'),document.body])x.classList.toggle('wide',b.dataset.t==='live');if(b.dataset.t!=='bend')BEND.stop();if(b.dataset.t==='live'&&nova&&!busy&&!cur)$('#bread').click()});
 $('#bconn').onclick=()=>connect();$('#bsave').onclick=()=>backup();$('#fimp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 $('#bport').onclick=async()=>{try{await openMidi()}catch(e){return fail(e)}out=access.outputs.get($('#pout').value);inp=access.inputs.get($('#pin').value);if(!out||!inp)return;nova={os:'Ports choisis à la main',chan:0};setBusy(false);drawFw()};
 window.addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
