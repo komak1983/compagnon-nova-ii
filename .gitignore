@@ -1,0 +1,9 @@
+build/
+node_modules/
+*.mid
+*.bin
+*.o
+*.elf
+sym.h
+shot_*.png
+__pycache__/

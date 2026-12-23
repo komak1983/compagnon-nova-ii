@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Adds the looper to an official Nova II Keyboard OS 2.0 MIDI file supplied by its owner."""
 import sys,subprocess,hashlib,os
-B='h8300-elf-';BASE=0x6BF40
+B=os.environ.get('H8','h8300-elf-');BASE=0x6BF40
 def unpack(mid):
     d=open(mid,'rb').read();i=0;pk={}
     H=bytes([0,0x20,0x29,1,0x23,0x7f,0x7e])

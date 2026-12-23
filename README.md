@@ -23,7 +23,7 @@ Un petit logiciel pour le synthé **Novation Nova II** : une seule page web, san
 
 ## Pour les développeurs
 
-`source/src.html` est le code, `source/make.py` fabrique `index.html`. `looper/looper.s` est le looper (assembleur H8S).
+Le code est dans `source/`, le looper (assembleur H8/300H) dans `looper/`, le Nova simulé dans `simulateur/`. Tout est expliqué dans [CLAUDE.md](CLAUDE.md). Le simulateur utilise le processeur émulé de [Gearmulator](https://github.com/dsp56300/gearmulator) (GPL v3), téléchargé à part.
 
 Auteur : Simon (komakgame), suite de son éditeur « Komak Nova Edit » fait avec Max/MSP en 2011.
 

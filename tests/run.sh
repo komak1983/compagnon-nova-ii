@@ -1,0 +1,8 @@
+#!/bin/bash
+# All quick checks, after simulateur/setup.sh. "run.sh all" adds the 7-minute page test and the long soak.
+cd "$(dirname "$0")/../build"; bad=0
+for t in v3 suite; do echo "== $t"; ./$t looper_os.bin || bad=1; done
+echo "== upd"; ./upd os.bin looper.mid 0 looper_os.bin
+if [ "$1" = all ]; then echo "== mod"; ./mod looper_os.bin; echo "== soak2"; ./soak2 looper_os.bin; fi
+echo "== page"; node ../tests/$([ "$1" = all ] && echo e2e || echo e2l).js || bad=1
+exit $bad
