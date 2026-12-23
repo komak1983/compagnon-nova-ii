@@ -2669,7 +2669,7 @@ xslice:	.byte 0
 ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
-	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser
+	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF
@@ -2693,6 +2693,7 @@ tmp:	.space MAXT
 	.balign 4
 cuser:	.space 2*NSHAPE
 ceff:	.space 2*257
+calive:	.space 2*NSHAPE
 	.balign 4
 dbuf:	.space 3*64
 	.balign 4

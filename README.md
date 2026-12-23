@@ -1,4 +1,4 @@
-# Compagnon Nova II : éditeur de sons pour le synthé Novation Nova II
+# Compagnon Nova II : éditeur de sons et circuit bending pour le synthé Novation Nova II
 
 **Français** · [English](#english)
 
@@ -9,8 +9,22 @@ Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à cla
 
 - **Régler le son** : tout sur une façade rangée comme celle du Nova, sans sous-menus. Elle suit aussi les vrais boutons du synthé.
 - **Garder ses sons** : sauvegarder toute la mémoire dans un fichier, la remettre, revenir aux sons d'usine.
-- **Circuit bending** : tordre la forme de l'onde à la souris et l'entendre tout de suite dans l'ordinateur, même sans Nova. Avec l'OS modifié, la courbe part aussi dans les puces du Nova, et son bouton Overdrive peut [replier l'onde](docs/couleur.md) comme de la FM, l'effet Distorsion aussi, et le filtre Notch peut devenir Peak, Vowel ou Phaser (expérimental).
+- **Faire du circuit bending** : tordre le son à la source, sans fer à souder. [Voir plus bas](#circuit-bending).
 - **Changer d'OS** : renvoyer l'OS officiel, ou une version avec un looper et un [menu d’arpégiateur refait](docs/menu-arp.md) (expérimental).
+
+## Circuit bending
+
+Le Nova II est entièrement numérique. On peut donc le détourner par le logiciel : on change les courbes que lisent ses puces audio, sans ouvrir le synthé.
+
+**Dans l'ordinateur, même sans Nova** : ouvre `index.html`, onglet « Circuit bending ». Choisis une matière ou dessine la courbe à la souris, joue au clavier, plie l'onde, enregistre et partage ta courbe.
+
+**Dans le Nova, avec l'OS modifié** (expérimental, essayé seulement sur le Nova simulé) :
+
+- **Couleur** : une autre matière pour les oscillateurs (Métal, Verre, Voix…), ta propre courbe, ou **Vivante**, qui voyage toute seule d'une matière à l'autre.
+- **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM. L'effet Distorsion peut plier tout l'accord.
+- **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
+
+Rien n'est gardé : éteins le Nova, le son d'origine revient. Comment ça marche et ce qu'on a essayé : [docs/couleur.md](docs/couleur.md).
 
 ![L’onglet circuit bending : la courbe à dessiner, les matières et le clavier](docs/img/bending.png)
 
@@ -42,7 +56,7 @@ Auteur : Simon (komakgame), suite de son éditeur « Komak Nova Edit » fait ave
 ---
 
 <a id="english"></a>
-# English: patch editor for the Novation Nova II synthesizer
+# English: patch editor and circuit bending for the Novation Nova II synthesizer
 
 [Français](#readme) · **English**
 
@@ -50,8 +64,23 @@ A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesize
 
 - **Edit sounds**: every setting on one panel, laid out like the Nova's, with no submenus. It also follows the synth's real knobs.
 - **Keep your sounds**: save the whole memory to a file, put it back, return to the factory sounds.
-- **Circuit bending**: bend the shape of the wave with the mouse and hear it at once in the computer, even without a Nova. With the modified OS, the curve also goes into the Nova's chips, and its Overdrive knob can [fold the wave](docs/couleur.md), close to FM, the Distortion effect too, and the Notch filter can become Peak, Vowel or Phaser (page in French, experimental).
+- **Do circuit bending**: twist the sound at its source, no soldering iron needed. [See below](#circuit-bending-in-english).
 - **Change the OS**: send the official OS again, or a custom version with a MIDI looper and a [redesigned arpeggiator menu](docs/menu-arp.md) (page in French), still experimental.
+
+<a id="circuit-bending-in-english"></a>
+## Circuit bending
+
+The Nova II is entirely digital, so it can be bent in software: we change the curves its audio chips read, without opening the synth.
+
+**In the computer, even without a Nova**: open `index.html`, "Circuit bending" tab. Pick a material or draw the curve with the mouse, play the keyboard, fold the wave, save and share your curve.
+
+**In the Nova, with the modified OS** (experimental, only tried on the simulated Nova):
+
+- **Colour**: another material for the oscillators (Metal, Glass, Voice…), your own curve, or **Alive**, which travels by itself from one material to the next.
+- **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM. The Distortion effect can fold the whole chord.
+- **Filters**: the Notch type can become Peak, Vowel or Phaser.
+
+Nothing is kept: switch the Nova off and the original sound comes back. How it works and what was tried: [docs/couleur.md](docs/couleur.md) (partly in French).
 
 ## How to use it
 

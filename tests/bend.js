@@ -12,7 +12,8 @@ const pp=require('puppeteer-core'),fs=require('fs'),path=require('path'),os=requ
  const listen=()=>page.evaluate(async()=>{const{ctx,node}=BEND.probe();if(!node)return 0;const a=window.__an||(window.__an=ctx.createAnalyser());a.fftSize=8192;node.connect(a);let p=0;const b=new Float32Array(8192);for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,90));a.getFloatTimeDomainData(b);p=Math.max(p,...b.map(Math.abs))}return p});
  const has=t=>page.$eval('#t-bend',(e,t)=>e.innerText.includes(t),t),val=k=>page.evaluate(k=>BEND.S[k],k);
  await page.click('#bplay');await sleep(500);let p=await listen();ck(p>.02&&p<=1,'la phrase sonne : '+p.toFixed(3));ck(await has('Arrêter'),'le bouton devient Arrêter');
- for(const m of['origine','verre','voix','creux','rauque','sale','extreme','pliee','metal']){await page.click(`#bmats [data-m=${m}]`);if(await val('m')!==m||await page.$$eval('#bmats [aria-pressed=true]',e=>e.length)!==1)ck(false,'bouton '+m)}
+ for(const m of['origine','verre','voix','creux','rauque','sale','extreme','vivante','pliee','metal']){await page.click(`#bmats [data-m=${m}]`);if(await val('m')!==m||await page.$$eval('#bmats [aria-pressed=true]',e=>e.length)!==1)ck(false,'bouton '+m)}
+ {await page.click('#bmats [data-m=vivante]');const g=()=>page.evaluate(()=>Array.from(BEND.S.mat));const a=await g();await sleep(1500);const b=await g();ck(a.some((x,i)=>Math.abs(x-b[i])>.03),'vivante : la courbe bouge seule');await page.click('#bmats [data-m=metal]');await sleep(300);const c=await g();await sleep(400);ck((await g()).every((x,i)=>x===c[i]),'une autre matiere : elle s\'arrete')}
  await page.click('#bplay');await sleep(900);ck(await listen()<1e-3,'arret : silence');
  // draw with the mouse
  const b=await(await page.$('#bcurve')).boundingBox();await page.mouse.move(b.x+200,b.y+40);await page.mouse.down();await page.mouse.move(b.x+500,b.y+200,{steps:3});await page.mouse.up();await sleep(200);

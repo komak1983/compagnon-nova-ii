@@ -20,7 +20,8 @@
 	.equ OS_DSPWORD, 0x00499A	; word e1:r1h to address r4 of the current chip
 	.equ OS_DSPNEXT, 0x004A0A	; word e1:r1h to the next address
 	.equ NSHAPE,     254		; points kept, one in four
-	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received
+	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 never still
+	.equ COL_ALIVE,  9
 
 ; jumped to by the OS for SysEx types it does not know
 my_sysex:
@@ -81,7 +82,7 @@ my_sysex:
 	bra	7f:16
 ; 2: colour and amount
 5:	mov.b	@SYX+9:24,r6l
-	cmp.b	#COL_USER,r6l
+	cmp.b	#COL_ALIVE,r6l
 	bhi	9b:16
 	mov.b	r6l,@cmat:24
 	mov.b	@SYX+10:24,r6l
@@ -171,7 +172,12 @@ bend_run:
 	bne	6f:16
 	mov.b	@xleft:24,r6l
 	bne	2f:16
-	rts
+	mov.b	@cmat:24,r6l		; nothing left to write: the living colour takes its next step
+	cmp.b	#COL_ALIVE,r6l
+	bne	7f:16
+	mov.b	@cdose:24,r6l
+	bne	1f:16
+7:	rts
 6:	push.w	r0
 	sub.b	r0l,r0l
 	mov.b	r0l,@xdirty:24
@@ -238,7 +244,16 @@ bend_mix:
 	cmp.b	#127,r1l
 	bne	1f:16
 	inc.b	r1l
-1:	mov.w	r1,e1			; 1 to 128
+1:	cmp.b	#COL_ALIVE,r2l
+	bne	11f:16
+	push.w	r1
+	jsr	@alive:24
+	pop.w	r1
+	mov.b	#COL_ALIVE,r2l
+	mov.l	#calive,er3
+11:	mov.w	r1,e1			; 1 to 128
+	cmp.b	#COL_ALIVE,r2l
+	beq	2f:16
 	mov.l	#cuser,er3
 	cmp.b	#COL_USER,r2l
 	beq	2f:16
@@ -276,6 +291,53 @@ bend_mix:
 	dec.b	r1l
 	bne	4b:16
 9:	rts
+
+; calive = where the living colour is now: four seconds from one shape of the tour to the next
+alive:	mov.l	@MSNOW:24,er0
+	mov.l	er0,er1
+	shlr.l	er1
+	shlr.l	er1
+	shlr.l	er1
+	shlr.l	er1
+	shlr.l	er1
+	mov.w	r1,r2
+	and.w	#127,r1
+	mov.w	r1,e1			; 0 to 127, how far
+	shlr.w	r2
+	shlr.w	r2
+	shlr.w	r2
+	shlr.w	r2
+	shlr.w	r2
+	shlr.w	r2
+	shlr.w	r2
+	and.w	#7,r2
+	extu.l	er2
+	shll.l	er2
+	shll.l	er2
+	add.l	#tour,er2
+	mov.l	@er2+,er3
+	mov.l	@er2,er4
+	mov.l	#calive,er5
+	mov.b	#NSHAPE,r1l
+1:	mov.w	@er3+,r0
+	mov.w	@er4+,r2
+	mov.w	r0,e0
+	shar.w	r2
+	shar.w	r0
+	sub.w	r0,r2
+	mulxs.w	e1,er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	add.w	e0,r2
+	mov.w	r2,@er5
+	adds	#2,er5
+	dec.b	r1l
+	bne	1b:16
+	rts
 
 ; wait until the chip takes a word, give up after a while
 	.macro READY out
@@ -656,7 +718,7 @@ i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,4
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
-i_col:	ITEM	l_col,g_col,s_col,n_col,9
+i_col:	ITEM	l_col,g_col,s_col,n_col,10
 i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
 l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
@@ -667,6 +729,6 @@ n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
 n_ft2:	.ascii	"next note\0"
 l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0"
-n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0"
+n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Alive\0"
 	.include "shapes.s"
 	.balign 4

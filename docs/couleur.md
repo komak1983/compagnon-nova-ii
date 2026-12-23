@@ -18,7 +18,7 @@ Bouton **Harden**, puis **Page ▲** : la page Couleur. Encore Page ▲ : Overdr
 
 Data du haut : le choix. Data du bas : la dose, 0 = son d'origine. « all » : le réglage vaut pour tout le synthé. Rien n'est gardé à l'extinction.
 
-Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (la courbe reçue de l'application). Overdrive et Distortion : Normal, Fold 1, Fold 2, Fold 3. Notch filter : Normal, Peak, Vowel, Phaser, dès la note suivante.
+Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (la courbe reçue de l'application), Alive (elle voyage toute seule). Overdrive et Distortion : Normal, Fold 1, Fold 2, Fold 3. Notch filter : Normal, Peak, Vowel, Phaser, dès la note suivante.
 
 ## Le pliage
 La saturation du Nova lit une table de 512 mots. On la multiplie par un cosinus qui fait 1, 2 ou 3 tours : au lieu de s'écraser, l'onde se replie. **La puce ne fait pas une opération de plus**, et tout reste réglable son par son :
@@ -45,7 +45,7 @@ Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Un
 
 ## Plus loin
 - **Extrême** : une courbe qui ne se calme jamais, `0,05 + 0,55 c(330) + 0,4 c(97)`, sans fondu.
-- **Vivante** : la courbe voyage toute seule entre plusieurs formes. Demande environ un quart du processeur principal, en continu. Pas encore dans l'application.
+- **Vivante** (Alive, programmée) : la courbe voyage toute seule de Métal à Voix, Extrême, Verre, Creux, puis recommence, quatre secondes entre deux formes. Même une note tenue, sans LFO ni enveloppe, bouge. La puce de son ne fait rien de plus : c'est le processeur principal qui réécrit la courbe, trois fois par seconde.
 - **Pliée, façon « Net »** : un pli en triangle, douze instructions à ajouter au programme de la puce. On l'entend dans l'application seulement : la puce est déjà presque pleine.
 - **Court-circuit** : les oscillateurs lisent la mémoire de travail de la puce au lieu de leur courbe (Y:$17 = $060).
 - **Gamme en cinq** : la table des hauteurs en marches, cinq notes égales par octave (Y:$400).
@@ -76,6 +76,7 @@ Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont en
 - Method: the real OS runs in our simulator, its writes to chip 1 are logged for one note, then replayed into the chip's own program running in `dsp56kEmu` (GPL v3, github.com/dsp56300/dsp56300). Pitch was set so that note 69 = 440 Hz; the real sample rate is not known. No effects, one note at a time, mixed afterwards.
 - To get a plain waveform from a blank sound, set for each oscillator: pitch level, harden and formant width = 127, and sustain time = 127 for the envelopes.
 - Code: `looper/bend.s` (curve, fold, pages, MIDI), `looper/shapes.js` makes `shapes.s` from `source/bend.js`. Checked by `simulateur/bend.cpp` and `tests/bend_nova.js`.
+- Living colour (9): `alive` in `bend.s` mixes two shapes of `tour` by the millisecond clock, each time the previous writing is finished. Overdrive and distortion tables still go first.
 - MIDI, type 60 after the usual header: `0` and `1` = half a curve (127 points of 14 bits, one in four, then the 7-bit sum); `2 colour amount`; `4 fold amount`; `5 distortion-fold amount`; `6 filter`; `3` asks, the answer is `3 colour amount busy fold amount distortion-fold amount filter`. The official OS ignores all of it.
 - Overdrive: a = 1 - d(1-|s|), d = 1 - ((127-knob)/128)²; a is doubled until it reaches 0.5 to 1, that picks a word of Y:$600-$7FF, Novation's being 1/(4a). m6 wraps the address in 512 words.
 - Load: the voice program takes 2857 cycles a sample whatever it plays (emulator's count, stalls ignored). With the master tune centred, A = 440 gives about 40650 samples a second: at 120 MHz, 2950 cycles. Clock and margin are guesses, so prefer changing tables to adding code.
