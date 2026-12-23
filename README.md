@@ -26,6 +26,8 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 
 Rien n'est gardé : éteins le Nova, le son d'origine revient. Comment ça marche et ce qu'on a essayé : [docs/couleur.md](docs/couleur.md).
 
+**Tu as trouvé un son qui te plaît ?** Enregistre ta courbe et partage-la [ici](https://github.com/komak1983/compagnon-nova-ii/issues), en disant ce que tu préfères ou ce qui ne sert à rien. Si GitHub refuse le fichier `.json`, mets-la dans un `.zip`.
+
 ![L’onglet circuit bending : la courbe à dessiner, les matières et le clavier](docs/img/bending.png)
 
 ## Utiliser
@@ -81,6 +83,8 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.
 
 Nothing is kept: switch the Nova off and the original sound comes back. How it works and what was tried: [docs/couleur.md](docs/couleur.md) (partly in French).
+
+**Found a sound you like?** Save your curve and share it [here](https://github.com/komak1983/compagnon-nova-ii/issues), and tell us what you prefer or what is useless. GitHub may refuse `.json` files: put it in a `.zip`.
 
 ## How to use it
 
