@@ -24,6 +24,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ck=(c,n)=>{cons
  const lib=()=>page.evaluate(async()=>(await all()).map(x=>({id:x.id,name:x.name,kind:x.kind,ok:x.ok,n:x.data.length}))),data=async id=>Buffer.from(await page.evaluate(async id=>Array.from((await get(id)).data),id));
  await shot('0');
  await click('Connecter');await sleep(1500);ck((await text('#lcd')).includes('OS 2.0 officiel'),'connexion et reconnaissance : '+(await text('#lcd')).replace('\n',' / '));
+ await tab('bend');await click('Suivre sur le Nova');await sleep(1500);ck((await text('#binfo')).startsWith('Ce Nova ne sait pas'),'OS officiel : la page dit qu\'il ne recoit pas de courbe');await tab('sons');
  let d;
  // current sound and live values
  await cmd('K 101');await sleep(300);await tab('live');await click('Lire le son du Nova');for(let t=0;t<80&&!(await text('#liveinfo')).startsWith('Son lu');t++)await sleep(100);ck((await text('#liveinfo')).startsWith('Son lu'),'lecture du son en cours');

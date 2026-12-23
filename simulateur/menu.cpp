@@ -7,7 +7,8 @@ struct T:Rig{T(const char*f):Rig(f){static const u8 D[]={0x4C,0,0x56,0x4B,0x7A,0
  void ev(int k,int x){u16 w=b->r16(0x39438);b->w8(0x3943C+w,x);b->w8(0x3943D+w,k);w=(w+2)&0x1fe;b->w8(0x39438,w>>8);b->w8(0x39439,w);run(12);}
  // a real turn: the knob passes through the places between
  int at[2]={128,128};void turn(int k,int x){int&a=at[k];while(a!=x){int d=std::clamp(x-a,-9,9);a+=d;ev(32+k,a);}run(200);}
- std::string l(int n){std::string s;for(int i=0;i<20;i++){u8 x=b->r8(0x7f084+n*22+i);s+=x>=32&&x<127?(char)x:'.';}return s;}
+ std::string l(int n){auto x=l1(n);for(int i=0;i<9;i++){run(2);auto y=l1(n);if(y==x)break;x=y;}return x;} // not in the middle of a drawing
+ std::string l1(int n){std::string s;for(int i=0;i<20;i++){u8 x=b->r8(0x7f084+n*22+i);s+=x>=32&&x<127?(char)x:'.';}return s;}
  std::string scr(){return l(0)+"|"+l(1);}
  u8 A(int p,int o){return b->r8(0x5CB46+0x11E*p+o);} bool on(int p){return b->r8(0x5C708+0x2C*p)>>4&1;}
  bool led(int k){return b->r8(0x39700+k/8)>>(k%8)&1;}

@@ -65,7 +65,7 @@
 	pop.l	er6
 	.endm
 
-	.global my_getkey, my_event, my_tick, my_knob, my_wheel, my_pot, my_lcd
+	.global my_getkey, my_event, my_tick, my_knob, my_wheel, my_pot, my_lcd, my_sysex
 ; ------------------------------------------------------------- keyboard
 my_getkey:
 	mov.b	@npend:24,r4l		; knob values waiting?
@@ -353,6 +353,7 @@ hush:
 
 ; ------------------------------------------------------------- buttons
 my_event:
+	jsr	@bend_run:24
 	jsr	@holding:24
 	jsr	@paging:24
 	mov.b	@pend:24,r6l
@@ -497,8 +498,10 @@ paging:
 9:	RESTALL
 	rts
 5:	mov.b	@menu:24,r0l
-	beq	9b:16
-	mov.b	@mdirty:24,r0l
+	bne	51f:16
+	jsr	@bend_hint:24
+	bra	9b:16
+51:	mov.b	@mdirty:24,r0l
 	bne	6f:16
 	mov.l	@MSNOW:24,er1
 	mov.l	@paget:24,er2
@@ -1503,23 +1506,47 @@ menu_btn:
 	bne	9b:16
 	mov.b	@menu:24,r1l
 	bne	3f:16
-	cmp.b	#BTN_ARPM,r6l
+	cmp.b	#BTN_NEXT,r6l
+	bne	11f:16
+	jsr	@on_harden:24
+	bne	9b:16
+	mov.b	#2,r1l			; the colour page, behind Harden
+	bra	12f:16
+11:	cmp.b	#BTN_ARPM,r6l
 	bne	9b:16
 	mov.b	@OSMENU:24,r1l		; the OS menu is open (it leads to Range, Tune and Assign): let it close
 	beq	2f:16
 	mov.b	@OSMENU+6:24,r1l
 	cmp.b	#0x81,r1l
 	beq	9b:16
-2:	mov.b	@LEDS+10:24,r1l
+2:	mov.b	#1,r1l
+12:	mov.b	r1l,@menu:24
+	mov.b	@LEDS+10:24,r1l
 	mov.b	r1l,@msave:24
 	mov.b	@LEDS+15:24,r1l
 	mov.b	r1l,@msave+1:24
 	sub.b	r1l,r1l
 	mov.b	r1l,@mpg:24
-	mov.b	#1,r1l
-	mov.b	r1l,@menu:24
 	bra	turned:16
-3:	cmp.b	#BTN_ARPM,r6l
+3:	cmp.b	#2,r1l
+	bne	31f:16
+	cmp.b	#BTN_NEXT,r6l
+	bne	32f:16
+	mov.b	@mpg:24,r1l
+	bne	swpr:16
+	inc.b	r1l			; the overdrive
+	mov.b	r1l,@mpg:24
+	bra	turned:16
+32:	cmp.b	#BTN_PREV,r6l
+	bne	10f:16
+	mov.b	@mpg:24,r1l
+	beq	33f:16
+	dec.b	r1l
+	mov.b	r1l,@mpg:24
+	bra	turned:16
+33:	jsr	@menu_close:24		; back to Harden
+	bra	swpr:16
+31:	cmp.b	#BTN_ARPM,r6l
 	bne	4f:16
 	jsr	@menu_close:24
 	bra	swpr:16
@@ -1639,7 +1666,22 @@ menu_close:
 
 ; Menu button lit, page buttons lit when there is a page that way
 menu_leds:
-	jsr	@npages:24
+	mov.b	@menu:24,r1l
+	cmp.b	#2,r1l
+	bne	3f:16
+	mov.b	@LEDS+10:24,r1h		; colour, then overdrive
+	bset	#7,r1h
+	mov.b	@mpg:24,r1l
+	beq	4f:16
+	bclr	#7,r1h
+4:
+	mov.b	#10,r1l
+	jsr	@row:24
+	mov.b	@LEDS+15:24,r1h
+	bset	#7,r1h
+	mov.b	#15,r1l
+	jmp	@row:24
+3:	jsr	@npages:24
 	mov.b	@mpg:24,r1l
 	mov.b	@LEDS+10:24,r1h
 	and.b	#0x7F,r1h
@@ -1679,7 +1721,22 @@ npages:	jsr	@g_mode:24
 2:	rts
 
 ; er3 = item of line r2l (0 or 1), 0 when that line has none
-item:	push.w	r2
+item:	mov.b	@menu:24,r1l
+	cmp.b	#2,r1l
+	bne	10f:16
+	mov.b	@mpg:24,r1l
+	bne	12f:16
+	mov.l	#i_col,er3
+	mov.b	r2l,r2l
+	beq	11f:16
+	mov.l	#i_dose,er3
+11:	rts
+12:	mov.l	#i_drv,er3
+	mov.b	r2l,r2l
+	beq	11b:16
+	mov.l	#i_damt,er3
+	rts
+10:	push.w	r2
 	jsr	@npages:24
 	pop.w	r2
 	mov.b	@mpg:24,r1l
@@ -1773,6 +1830,9 @@ menu_draw:
 	adds	#1,er6
 	dec.b	r0l
 	bne	1b:16
+	mov.b	@menu:24,r0l
+	cmp.b	#2,r0l
+	beq	5f:16
 	jsr	@npages:24
 	mov.b	@mpg:24,r0l
 	bne	3f:16
@@ -2520,6 +2580,7 @@ text:	.ascii	"Part 1 Quantise 1/16  "
 t_free:	.ascii	" Off"
 t_16:	.ascii	"1/16"
 t_8:	.ascii	" 1/8"
+	.include "bend.s"
 	.balign 1024		; variables away from the code (emulator requirement)
 state:	.byte 0		; 0 idle, 1 armed, 2 recording, 3 adding a layer
 rpart:	.byte 0
@@ -2586,6 +2647,24 @@ t_how:	.asciz	"Latch + Part 1 = rec"
 	.balign 4
 ulabel:	.long 0
 	.global menu, mpg, lsel, arpw
+cmat:	.byte 0		; colour of the oscillators, 0 = Novation's
+cdose:	.byte 127
+cdirty:	.byte 0		; 1 = the curve must be worked out again
+cleft:	.byte 0		; pieces still to write
+cchip:	.byte 0		; next chip and next sixteenth of the curve
+cslice:	.byte 0
+corg:	.byte 1		; 1 = write Novation's curve
+cseg:	.byte 0,0
+dtype:	.byte 0		; overdrive: 0 = Novation's, 1-3 = folds, that many turns
+damt:	.byte 127
+ddirty:	.byte 0
+dleft:	.byte 0
+dchip:	.byte 0
+dslice:	.byte 0
+dcnt:	.byte 0
+	.balign 4
+csrc:	.long 0
+	.global turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF
@@ -2606,4 +2685,10 @@ lanes:	.space 6*NLANE*MAXT
 ulanes:	.space NLANE*MAXT
 ucode:	.space NLANE*2
 tmp:	.space MAXT
+	.balign 4
+cuser:	.space 2*NSHAPE
+ceff:	.space 2*257
+	.balign 4
+dbuf:	.space 3*64
+	.balign 4
 bssend:	.global bssend

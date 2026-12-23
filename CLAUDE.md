@@ -17,11 +17,12 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - `source/params.json`: `P` = [group, name, NRPN msb (-1 = CC), lsb or CC, offset in the sound, signed]; `O` = [group, name, packed lsb, offset, [[value, label]...], value base]. Offsets were measured, and agree with Simon's own 2011 Max editor made on the real synth.
 - `source/en.json`: the page's English. The French text in `src.html` is the key, `{0}` `{1}` stand for what varies; `el`, `lcd` and `info` translate through `tr`. Any new French text needs its line here (`tests/e2l.js` looks for forgotten ones).
 - `source/looper.json`: the looper as a patch (changed bytes + our code), made by `make_patch.py`.
+- `looper/bend.s`: circuit bending in the synth, included by `looper.s`.
 - `looper/looper.s`: the looper (H8/300H assembly); hooks are listed in `looper/build.py`.
 - `simulateur/`: `board.hpp` the machine, `rig.hpp` helpers, `srv.cpp` a Nova on stdin/stdout (commands in its first line), and the looper's tests.
-- `tests/`: `bend.js` circuit bending (needs Chrome only, no simulator), `e2l.js` short page test, `e2e.js` everything (about 7 min), `sane.syx` a full dump of random but valid data, no real sound in it.
+- `tests/`: `bend.js` circuit bending (needs Chrome only, no simulator), `bend_nova.js` the same page driving a simulated Nova, `e2l.js` short page test, `e2e.js` everything (about 7 min), `sane.syx` a full dump of random but valid data, no real sound in it.
 - `docs/menu-arp.md`: the arpeggiator menu, page by page.
-- `docs/couleur.md`: a "colour" for the oscillators: heard in the app, not in the synth yet. How the audio chips work, what was tried, what Simon decided.
+- `docs/couleur.md`: the "colour" of the oscillators and the folding overdrive. How the audio chips work, what was tried, what Simon decided.
 
 ## Commands
 - `simulateur/setup.sh path/to/n2kos2.mid` once, then `simulateur/build.sh` after any change to the looper or the page.
@@ -38,7 +39,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - Keys held at power-up: Part 5 version and RAM test; Part 6 put the ROM's OS back (Page up = yes); SOLO send the ROM's OS (about 1.5 s); MUTE wait for an OS; Octave - calibrate the wheels. Only MUTE is in Novation's notes. The ROM of a real unit may be older than the one simulated.
 
 ## Firmware facts
-- H8/300H, probably an H8/3002, 16 MHz. The OS is copied from flash to RAM and runs there. About 78 KB were free after it, the looper and its menu take under 12.
+- H8/300H, probably an H8/3002, 16 MHz. The OS is copied from flash to RAM and runs there. About 78 KB were free after it, the looper and its menu take about 18, plus 36 of variables.
 - The file is received whole and checked before flash is touched; a damaged OS falls back to the ROM's. An intact but buggy OS does not: MUTE is the way back. Checked in simulation by `cut` (power cut at every page of the write) and `rescue` (damaged, empty and hanging OS); depends on a real unit's boot ROM, which may be older.
 - The main processor is slow: six dense loops with eight moving knobs each make the tempo waver. Measure with `mod` after any change in the tick.
 - Variables must not share a page with code in the simulator.

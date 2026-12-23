@@ -1,6 +1,6 @@
 # Une « couleur » pour les oscillateurs
 
-État : **idée écoutée en simulation** (23 décembre 2026). Dans l'application, l'onglet « Circuit bending » permet de dessiner la courbe et de l'entendre dans l'ordinateur. Rien n'est encore ajouté au système du Nova, rien n'a tourné sur un vrai synthé.
+État : **programmé et testé sur le Nova simulé** (23 décembre 2026), jamais essayé sur un vrai synthé. Dans l'application, l'onglet « Circuit bending » dessine la courbe, la fait entendre dans l'ordinateur et l'envoie au Nova.
 
 ## L'idée
 Le Nova n'a pas d'onde enregistrée. La puce de voix dessine chaque front de l'onde avec une courbe d'environ 1000 points, commune aux trois oscillateurs. Le carré, c'est deux fronts décalés ; la double dent de scie aussi. Changer cette courbe change la matière de tout le synthé, avant le filtre.
@@ -10,15 +10,20 @@ Le Nova n'a pas d'onde enregistrée. La puce de voix dessine chaque front de l'o
 
 Les deux se combinent. On ne remplace pas Harden : les sons existants changeraient, et on perdrait ses modulations.
 
-## L'écran prévu
-Une seule page dans le menu des oscillateurs, à côté de « Harden level » et « Harden mod. » :
+## Sur le Nova
+Bouton **Harden**, puis **Page ▲** : la page Couleur. Encore Page ▲ : la page Overdrive. Page ▼ revient en arrière, n'importe quel autre bouton quitte.
 
-    Edge colour     METAL
-    Amount            085
+    Colour (all)   Metal        Overdrive all Fold 1
+    Amount           085        Amount           127
 
-Data du haut : la matière. Data du bas : la dose, 0 = son d'origine, 127 = tout. Le réglage vaut pour tout le synthé, pas pour un seul son : l'écran doit le dire. Il doit survivre à l'extinction.
+Data du haut : le choix. Data du bas : la dose, 0 = son d'origine. « all » : le réglage vaut pour tout le synthé. Rien n'est gardé à l'extinction.
 
-Ensuite : envoyer sa courbe depuis l'application dans des emplacements « User », et bouger la dose par MIDI. Simon y tient beaucoup.
+Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (la courbe reçue de l'application). Overdrive : Normal, Fold 1, Fold 2, Fold 3.
+
+## Le pliage
+La saturation du Nova lit une table de 512 mots. On la multiplie par un cosinus qui fait 1, 2 ou 3 tours : au lieu de s'écraser, l'onde se replie. **La puce ne fait pas une opération de plus**, et tout reste réglable son par son :
+- le bouton **Overdrive** de la façade devient le bouton de pliage ; à 0, le son ne change pas ;
+- plus l'oscillateur est fort, plus il se plie : une enveloppe ou un LFO sur le niveau de l'oscillateur fait bouger le pli.
 
 ## Les matières essayées
 `i` va de 0 à 1011. Toutes partent de 0, et finissent à 0,822 comme l'original : le grave et le volume bougent peu.
@@ -41,7 +46,9 @@ Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Un
 ## Plus loin
 - **Extrême** : une courbe qui ne se calme jamais, `0,05 + 0,55 c(330) + 0,4 c(97)`, sans fondu.
 - **Vivante** : la courbe voyage toute seule entre plusieurs formes. Demande environ un quart du processeur principal, en continu. Pas encore dans l'application.
-- **Pliée** : l'onde se replie sur elle-même au lieu de saturer. Ce n'est plus la courbe, mais douze petites instructions ajoutées au programme de la puce de voix.
+- **Pliée, façon « Net »** : un pli en triangle, douze instructions à ajouter au programme de la puce. On l'entend dans l'application seulement : la puce est déjà presque pleine.
+- **Court-circuit** : les oscillateurs lisent la mémoire de travail de la puce au lieu de leur courbe (Y:$17 = $060).
+- **Gamme en cinq** : la table des hauteurs en marches, cinq notes égales par octave (Y:$400).
 
 ## For whoever continues (technical)
 - How the chip reads the curve: phase p goes from -1 to 1 over a period, output = p × curve(x), x = (1-|p|)/2 × K, clamped at the end of the curve. K = 61 × (2^(harden/16+1) - 1) points per period, at most about 30 points per sample. Square = edge(p) - edge(p + width), double saw = the sum. `source/bend.js` does exactly this. Against the simulated chip, sawtooth, three curves: mostly under 1 dB by octave, 2 to 3 dB brighter in the top octave; more only where the level is very low.
@@ -52,10 +59,13 @@ Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Un
 - A whole curve is 1012 words: about 9 ms per chip and 53 ms for the six, from the word rate seen in the simulator. Rewriting it point by point every 250 ms while notes play gave no click in simulation; that is about a fifth of the main processor.
 - Method: the real OS runs in our simulator, its writes to chip 1 are logged for one note, then replayed into the chip's own program running in `dsp56kEmu` (GPL v3, github.com/dsp56300/dsp56300). Pitch was set so that note 69 = 440 Hz; the real sample rate is not known. No effects, one note at a time, mixed afterwards.
 - To get a plain waveform from a blank sound, set for each oscillator: pitch level, harden and formant width = 127, and sustain time = 127 for the envelopes.
+- Code: `looper/bend.s` (curve, fold, pages, MIDI), `looper/shapes.js` makes `shapes.s` from `source/bend.js`. Checked by `simulateur/bend.cpp` and `tests/bend_nova.js`.
+- MIDI, type 60 after the usual header: `0` and `1` = half a curve (127 points of 14 bits, one in four, then the 7-bit sum); `2 colour amount`; `4 fold amount`; `3` asks, the answer is `3 colour amount busy fold amount`. The official OS ignores all of it.
+- Overdrive: a = 1 - d(1-|s|), d = 1 - ((127-knob)/128)²; a is doubled until it reaches 0.5 to 1, that picks a word of Y:$600-$7FF, Novation's being 1/(4a). m6 wraps the address in 512 words.
+- Load: the voice program takes 2857 cycles a sample whatever it plays (emulator's count, stalls ignored). With the master tune centred, A = 440 gives about 40650 samples a second: at 120 MHz, 2950 cycles. Clock and margin are guesses, so prefer changing tables to adding code.
 - Never commit the dumped chip programs, the original curve or the logs: they are Novation's.
 
 ## Reste à vérifier
-- Le processeur suit-il quand on tourne la dose avec le looper en marche ? (mesurer avec `mod`)
-- L'écriture de la courbe ne doit pas couper celle d'une note : même port, même adresse courante.
+- Sur un vrai Nova : tout. En simulation, réécrire la courbe sans arrêt avec six boucles retarde l'horloge de 1,5 ms au pire.
 - Où ranger le réglage pour qu'il survive à l'extinction, sans gêner la sauvegarde.
 - Quelles matières garder : c'est Simon qui choisit à l'oreille.

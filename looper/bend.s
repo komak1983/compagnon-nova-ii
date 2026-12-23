@@ -1,0 +1,501 @@
+; Colour of the oscillators: another curve in the voice chips (docs/couleur.md).
+; Fold: another overdrive table (Y:$600-$7FF), so that the overdrive folds the wave instead of squashing it.
+; The curve is Y:$800-$BFF of every voice chip. Written 64 words at a time from the main loop, so that notes come first.
+	.equ SYX,        0x05FCEE	; SysEx message just received, F0 first
+	.equ SYXLEN,     0x041DC6	; its length, F0 and F7 included
+	.equ SYXOUT,     0x05FEEE	; where answers are written
+	.equ OS_SYXDONE, 0x02095E	; end of the OS SysEx routine
+	.equ OS_SENDSYX, 0x02FD2E	; send er6 bytes from er5
+	.equ OS_DSPADDR, 0x0048E8	; chip er5: next words go to address r4 (bit 15 = Y)
+	.equ DSPCUR,     0x27F8C6	; address the OS believes the current chip is at, FFFF = none
+	.equ VOICES,     0x039B6C	; voices found at power-up, 4 per chip
+	.equ VOFFS,      0x27F8CB	; first of them in the table below
+	.equ VCHIP,      0x0308DA	; voice -> entry of the chip table
+	.equ CHIPS,      0x0307AE	; 20 bytes per chip, address at +8
+	.equ ORGDRIVE,   0x03531C	; Novation's overdrive table, 512 words: 1/(2(1+i/512))
+	.equ ORGCURVE,   0x03591C	; Novation's curve in the OS, 3 bytes a word
+	.equ OSPAGE,     0x05F990	; page on the display, its number at +16h
+	.equ PG_HARDEN,  0x72
+	.equ NSHAPE,     254		; points kept, one in four
+	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received
+
+; jumped to by the OS for SysEx types it does not know
+my_sysex:
+	mov.b	@SYX+7:24,r6l
+	cmp.b	#0x60,r6l
+	bne	9f:16
+	mov.b	@SYX+8:24,r6l
+	cmp.b	#2,r6l
+	bcs	1f:16
+	beq	5f:16
+	cmp.b	#3,r6l
+	beq	6f:16
+	cmp.b	#4,r6l
+	beq	8f:16
+9:	jmp	@OS_SYXDONE:24
+; 0 and 1: half a curve, 127 points of 14 bits, then the sum
+1:	mov.w	@SYXLEN:24,r5
+	cmp.w	#265,r5
+	bne	9b:16
+	mov.l	#(SYX+9),er5
+	mov.w	#254,r4
+	sub.b	r0l,r0l
+2:	mov.b	@er5+,r0h
+	add.b	r0h,r0l
+	dec.w	#1,r4
+	bne	2b:16
+	and.b	#0x7F,r0l
+	mov.b	@er5,r0h
+	cmp.b	r0h,r0l
+	bne	9b:16
+	mov.l	#(SYX+9),er5
+	mov.l	#cuser,er4
+	mov.b	r6l,r6l
+	beq	3f:16
+	add.l	#254,er4
+3:	mov.b	#127,r0l
+4:	mov.b	@er5+,r6h		; 7 high bits, 7 low bits, 8192 = nothing
+	mov.b	@er5+,r6l
+	shll.b	r6l
+	shll.w	r6
+	xor.b	#0x80,r6h
+	mov.w	r6,@er4
+	adds	#2,er4
+	dec.b	r0l
+	bne	4b:16
+	mov.b	@SYX+8:24,r6l
+	beq	9b:16			; the first half waits for the other
+	mov.b	#COL_USER,r6l
+	mov.b	r6l,@cmat:24
+	mov.b	@cdose:24,r6l
+	bne	7f:16
+	mov.b	#127,r6l		; so that something is heard
+	mov.b	r6l,@cdose:24
+	bra	7f:16
+; 2: colour and amount
+5:	mov.b	@SYX+9:24,r6l
+	cmp.b	#COL_USER,r6l
+	bhi	9b:16
+	mov.b	r6l,@cmat:24
+	mov.b	@SYX+10:24,r6l
+	mov.b	r6l,@cdose:24
+7:	mov.b	#1,r6l
+	mov.b	r6l,@cdirty:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 4: overdrive, kind and amount
+8:	mov.b	@SYX+9:24,r6l
+	cmp.b	#3,r6l
+	bhi	9b:16
+	mov.b	r6l,@dtype:24
+	mov.b	@SYX+10:24,r6l
+	mov.b	r6l,@damt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@ddirty:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 3: which colour, which amount, still being written or not
+6:	mov.l	@SYX:24,er6
+	mov.l	er6,@SYXOUT:24
+	mov.l	@SYX+4:24,er6
+	mov.l	er6,@SYXOUT+4:24
+	mov.b	#3,r6h
+	mov.b	@cmat:24,r6l
+	mov.w	r6,@SYXOUT+8:24
+	mov.b	@cdose:24,r6h
+	mov.b	@cleft:24,r6l
+	mov.b	@cdirty:24,r5l
+	or.b	r5l,r6l
+	mov.b	@ddirty:24,r5l
+	or.b	r5l,r6l
+	mov.b	@dleft:24,r5l
+	or.b	r5l,r6l
+	beq	61f:16
+	mov.b	#1,r6l
+61:	mov.w	r6,@SYXOUT+10:24
+	mov.b	@dtype:24,r6h
+	mov.b	@damt:24,r6l
+	mov.w	r6,@SYXOUT+12:24
+	mov.b	#0xF7,r6l
+	mov.b	r6l,@SYXOUT+14:24
+	mov.l	#SYXOUT,er5
+	mov.l	#15,er6
+	jsr	@OS_SENDSYX:24
+	jmp	@OS_SYXDONE:24
+
+; once per turn of the main loop: a little of the work, if there is any
+bend_run:
+	mov.b	@cdirty:24,r6l
+	bne	1f:16
+	mov.b	@ddirty:24,r6l
+	bne	5f:16
+	mov.b	@cleft:24,r6l
+	bne	2f:16
+	mov.b	@dleft:24,r6l
+	bne	2f:16
+	rts
+5:	push.w	r0
+	sub.b	r0l,r0l
+	mov.b	r0l,@ddirty:24
+	mov.b	@VOICES:24,r0l		; 8 pieces a chip
+	shll.b	r0l
+	mov.b	r0l,@dleft:24
+	pop.w	r0
+	rts
+1:	SAVEALL
+	sub.b	r0l,r0l
+	mov.b	r0l,@cdirty:24
+	jsr	@bend_mix:24
+	mov.b	@VOICES:24,r0l		; the whole curve again, from where we are
+	shll.b	r0l
+	shll.b	r0l
+	mov.b	r0l,@cleft:24
+	RESTALL
+	rts
+2:	SAVEALL
+	mov.b	#3,r0l			; the main loop turns about 100 times a second: three pieces a turn, 1.5 ms
+3:	mov.b	r0l,@cseg+1:24
+	mov.b	@cleft:24,r0h
+	beq	31f:16
+	dec.b	r0h
+	mov.b	r0h,@cleft:24
+	jsr	@bend_push:24
+	bra	32f:16
+31:	mov.b	@dleft:24,r0h
+	beq	4f:16
+	dec.b	r0h
+	mov.b	r0h,@dleft:24
+	jsr	@fold_push:24
+32:
+	mov.b	@cseg+1:24,r0l
+	dec.b	r0l
+	bne	3b:16
+4:	RESTALL
+	rts
+
+; ceff = original + (colour - original) * amount
+bend_mix:
+	mov.b	#1,r0l
+	mov.b	r0l,@corg:24
+	mov.b	@cdose:24,r1l
+	beq	9f:16
+	mov.b	@cmat:24,r2l
+	beq	9f:16
+	sub.b	r0l,r0l
+	mov.b	r0l,@corg:24
+	sub.b	r1h,r1h
+	cmp.b	#127,r1l
+	bne	1f:16
+	inc.b	r1l
+1:	mov.w	r1,e1			; 1 to 128
+	mov.l	#cuser,er3
+	cmp.b	#COL_USER,r2l
+	beq	2f:16
+	dec.b	r2l
+	sub.b	r2h,r2h
+	mov.w	#(2*NSHAPE),e2
+	mulxu.w	e2,er2
+	add.l	#shapes,er2
+	mov.l	er2,er3
+2:	mov.l	#ORGCURVE,er4
+	mov.l	#ceff,er5
+	mov.b	#253,r1l
+3:	mov.w	@er4,r0
+	mov.w	@er3+,r2
+	mov.w	r0,e0
+	shar.w	r2
+	shar.w	r0
+	sub.w	r0,r2
+	mulxs.w	e1,er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	add.w	e0,r2
+	mov.w	r2,@er5
+	adds	#2,er5
+	add.l	#12,er4
+	dec.b	r1l
+	bne	3b:16
+	mov.b	#4,r1l			; the end stays level
+4:	mov.w	r2,@er5
+	adds	#2,er5
+	dec.b	r1l
+	bne	4b:16
+9:	rts
+
+; wait until the chip takes a word, give up after a while
+	.macro READY out
+77:	mov.b	@er4,r5l
+	btst	#1,r5l
+	bne	78f:8
+	dec.w	#1,e5
+	bne	77b:8
+	bra	\out:16
+78:
+	.endm
+	.macro WORD
+	READY	bp_end
+	mov.w	e0,r5
+	mov.b	r5h,@er1
+	mov.b	r5l,@er2
+	mov.b	r0h,@er3
+	add.l	er6,er0
+	.endm
+; chip r0l: ready for words at address r4. er1, er2, er3 = where the three bytes go, er4 = its state
+aim:	sub.b	r0h,r0h
+	shll.b	r0l
+	shll.b	r0l
+	mov.b	@VOFFS:24,r1l
+	add.b	r1l,r0l
+	extu.l	er0
+	add.l	#VCHIP,er0
+	mov.b	@er0,r1l
+	sub.b	r1h,r1h
+	mov.w	#20,e1
+	mulxu.w	e1,er1
+	add.l	#(CHIPS+8),er1
+	mov.l	@er1,er5
+	push.l	er5
+	jsr	@OS_DSPADDR:24
+	mov.w	#0xFFFF,r0
+	mov.w	r0,@DSPCUR:24
+	pop.l	er5
+	mov.l	er5,er1
+	add.l	#0x50000,er1
+	mov.l	er5,er2
+	add.l	#0x60000,er2
+	mov.l	er5,er3
+	add.l	#0x70000,er3
+	mov.l	er5,er4
+	add.l	#0x20000,er4
+	rts
+; r4l * 64
+times64: sub.b	r4h,r4h
+	shll.w	r4
+	shll.w	r4
+	shll.w	r4
+	shll.w	r4
+	shll.w	r4
+	shll.w	r4
+	rts
+; 64 words of the curve to one chip
+bend_push:
+	mov.b	@cslice:24,r4l
+	jsr	@times64:24
+	add.w	#0x8800,r4
+	mov.b	@cchip:24,r0l
+	jsr	@aim:24
+	sub.l	er6,er6
+	mov.b	@cslice:24,r6l
+	mov.b	@corg:24,r5l
+	bne	3f:16
+	shll.l	er6			; 16 points of two bytes, 4 words each
+	shll.l	er6
+	shll.l	er6
+	shll.l	er6
+	shll.l	er6
+	add.l	#ceff,er6
+	mov.l	er6,@csrc:24
+	mov.b	#16,r5l
+	mov.b	r5l,@cseg:24
+2:	mov.l	@csrc:24,er5
+	mov.w	@er5+,e0
+	sub.w	r0,r0
+	mov.l	er5,@csrc:24
+	mov.w	@er5,e6
+	sub.w	r6,r6
+	shar.l	er6
+	shar.l	er6
+	mov.l	er0,er5
+	shar.l	er5
+	shar.l	er5
+	sub.l	er5,er6			; a quarter of the way to the next point
+	mov.w	#2000,e5
+	WORD
+	WORD
+	WORD
+	WORD
+	mov.b	@cseg:24,r5l
+	dec.b	r5l
+	mov.b	r5l,@cseg:24
+	bne	2b:16
+	bra	bp_end:16
+3:	mov.b	#192,r5l		; Novation's own words
+	mulxu.b	r5l,r6
+	add.l	#ORGCURVE,er6
+	jsr	@send64:24
+bp_end:	mov.b	@VOICES:24,r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	mov.b	@cchip:24,r0l
+	inc.b	r0l
+	cmp.b	r1l,r0l
+	bcs	5f:16
+	mov.b	@cslice:24,r0l
+	inc.b	r0l
+	and.b	#15,r0l
+	mov.b	r0l,@cslice:24
+	sub.b	r0l,r0l
+5:	mov.b	r0l,@cchip:24
+	rts
+
+; 64 words from er6, after aim
+send64:	mov.b	#64,r0l
+	mov.w	#2000,e5
+4:	READY	9f
+	mov.b	@er6+,r5l
+	mov.b	r5l,@er1
+	mov.b	@er6+,r5l
+	mov.b	r5l,@er2
+	mov.b	@er6+,r5l
+	mov.b	r5l,@er3
+	dec.b	r0l
+	bne	4b:16
+9:	rts
+
+; 64 words of the overdrive table to one chip: Novation's value times 1 - amount * (1 - cos)
+fold_push:
+	mov.b	@dslice:24,r4l
+	jsr	@times64:24
+	mov.w	r4,r0
+	extu.l	er0
+	mov.l	er0,er6
+	shll.l	er6
+	add.l	er0,er6
+	add.l	#ORGDRIVE,er6
+	mov.b	@dtype:24,r2l
+	beq	5f:16
+	mov.b	@damt:24,r3l
+	beq	5f:16
+	sub.b	r3h,r3h
+	cmp.b	#127,r3l
+	bne	1f:16
+	inc.b	r3l
+1:	sub.b	r2h,r2h			; r2 turns, r3 amount, e3 place in the table
+	push.w	r4
+	mov.l	#dbuf,er5
+	mov.w	r0,e3
+	mov.b	#64,r0l
+	mov.b	r0l,@dcnt:24
+2:	mov.w	e3,r0
+	mulxu.w	r2,er0
+	and.w	#511,r0
+	extu.l	er0
+	shll.l	er0
+	add.l	#turn,er0
+	mov.w	@er0,r1
+	mov.w	#32767,r0
+	sub.w	r1,r0
+	shlr.w	r0			; half of 1 - cos
+	mulxu.w	r3,er0
+	shlr.l	er0
+	shlr.l	er0
+	shlr.l	er0
+	shlr.l	er0
+	shlr.l	er0
+	shlr.l	er0
+	mov.w	#32767,r1
+	sub.w	r0,r1
+	mov.b	@er6+,r0h
+	mov.b	@er6+,r0l
+	adds	#1,er6
+	mulxs.w	r1,er0
+	shll.l	er0
+	mov.w	e0,r1
+	mov.b	r1h,@er5
+	mov.b	r1l,@(1,er5)
+	mov.b	r0h,@(2,er5)
+	adds	#2,er5
+	adds	#1,er5
+	inc.w	#1,e3
+	mov.b	@dcnt:24,r0l
+	dec.b	r0l
+	mov.b	r0l,@dcnt:24
+	bne	2b:16
+	pop.w	r4
+	mov.l	#dbuf,er6
+5:	push.l	er6
+	add.w	#0x8600,r4
+	mov.b	@dchip:24,r0l
+	jsr	@aim:24
+	pop.l	er6
+	jsr	@send64:24
+	mov.b	@VOICES:24,r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	mov.b	@dchip:24,r0l
+	inc.b	r0l
+	cmp.b	r1l,r0l
+	bcs	6f:16
+	mov.b	@dslice:24,r0l
+	inc.b	r0l
+	and.b	#7,r0l
+	mov.b	r0l,@dslice:24
+	sub.b	r0l,r0l
+6:	mov.b	r0l,@dchip:24
+	rts
+
+; ---- the page behind Harden
+; Page up is lit on the Harden page: something comes after it
+bend_hint:
+	mov.l	@OSPAGE:24,er1
+	beq	9f:16
+	mov.b	@(0x16,er1),r0l
+	cmp.b	#PG_HARDEN,r0l
+	bne	9f:16
+	mov.b	@LEDS+10:24,r1h
+	btst	#7,r1h
+	bne	9f:16
+	bset	#7,r1h
+	mov.b	#10,r1l
+	jmp	@row:24
+9:	rts
+; Z set when the Harden page is on the display. Keeps r6
+on_harden:
+	push.l	er1
+	mov.l	@OSPAGE:24,er1
+	beq	1f:16
+	mov.b	@(0x16,er1),r1l
+	cmp.b	#PG_HARDEN,r1l
+	bne	1f:16
+	pop.l	er1
+	cmp.b	r6l,r6l
+	rts
+1:	pop.l	er1
+	cmp.b	#0xFF,r6l
+	rts
+g_col:	mov.b	@cmat:24,r0l
+	rts
+s_col:	mov.b	r1l,@cmat:24
+	bra	1f:16
+g_dose:	mov.b	@cdose:24,r0l
+	rts
+s_dose:	mov.b	r1l,@cdose:24
+1:	mov.b	#1,r0l
+	mov.b	r0l,@cdirty:24
+	rts
+g_drv:	mov.b	@dtype:24,r0l
+	rts
+s_drv:	mov.b	r1l,@dtype:24
+	bra	2f:16
+g_damt:	mov.b	@damt:24,r0l
+	rts
+s_damt:	mov.b	r1l,@damt:24
+2:	mov.b	#1,r0l
+	mov.b	r0l,@ddirty:24
+	rts
+	.balign 4
+i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,4
+i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
+i_col:	ITEM	l_col,g_col,s_col,n_col,9
+i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
+l_col:	.asciz	"Colour (all)"
+l_dose:	.asciz	"Amount"
+l_drv:	.asciz	"Overdrive all"
+n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0"
+n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0"
+	.include "shapes.s"
+	.balign 4

@@ -9,7 +9,7 @@ Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à cla
 
 - **Régler le son** : tout sur une façade rangée comme celle du Nova, sans sous-menus. Elle suit aussi les vrais boutons du synthé.
 - **Garder ses sons** : sauvegarder toute la mémoire dans un fichier, la remettre, revenir aux sons d'usine.
-- **Circuit bending** : tordre la forme de l'onde à la souris et l'entendre tout de suite dans l'ordinateur, même sans Nova. Une imitation de l'oscillateur pour l'instant ; l'envoi dans le synthé viendra ensuite.
+- **Circuit bending** : tordre la forme de l'onde à la souris et l'entendre tout de suite dans l'ordinateur, même sans Nova. Avec l'OS modifié, la courbe part aussi dans les puces du Nova, et son bouton Overdrive peut [replier l'onde](docs/couleur.md) comme de la FM (expérimental).
 - **Changer d'OS** : renvoyer l'OS officiel, ou une version avec un looper et un [menu d’arpégiateur refait](docs/menu-arp.md) (expérimental).
 
 ![L’onglet circuit bending : la courbe à dessiner, les matières et le clavier](docs/img/bending.png)
@@ -50,7 +50,7 @@ A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesize
 
 - **Edit sounds**: every setting on one panel, laid out like the Nova's, with no submenus. It also follows the synth's real knobs.
 - **Keep your sounds**: save the whole memory to a file, put it back, return to the factory sounds.
-- **Circuit bending**: bend the shape of the wave with the mouse and hear it at once in the computer, even without a Nova. An imitation of the oscillator for now; sending it to the synth comes next.
+- **Circuit bending**: bend the shape of the wave with the mouse and hear it at once in the computer, even without a Nova. With the modified OS, the curve also goes into the Nova's chips, and its Overdrive knob can [fold the wave](docs/couleur.md), close to FM (page in French, experimental).
 - **Change the OS**: send the official OS again, or a custom version with a MIDI looper and a [redesigned arpeggiator menu](docs/menu-arp.md) (page in French), still experimental.
 
 ## How to use it
