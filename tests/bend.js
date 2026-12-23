@@ -1,7 +1,7 @@
 // the circuit bending page: runs alone, no simulator needed
 const pp=require('puppeteer-core'),fs=require('fs'),path=require('path'),os=require('os');let bad=0;const ck=(c,n)=>{console.log(c?'OK  ':'FAIL',n);if(!c)bad++},sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const br=await pp.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--allow-file-access-from-files']}),page=await br.newPage(),err=[];page.on('pageerror',e=>err.push(e.message));
+ const br=await pp.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']}),page=await br.newPage(),err=[];page.on('pageerror',e=>err.push(e.message));
  const dl=fs.mkdtempSync(path.join(os.tmpdir(),'bend'));const cdp=await page.createCDPSession();await cdp.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dl});
  await page.evaluateOnNewDocument(()=>{try{localStorage.getItem('nova2.lang')||localStorage.setItem('nova2.lang','fr')}catch(e){}});
  await page.setViewport({width:1100,height:900});await page.goto('file://'+path.resolve(__dirname,'../index.html'));await page.click('nav [data-t=bend]');await sleep(300);
@@ -31,4 +31,6 @@ const pp=require('puppeteer-core'),fs=require('fs'),path=require('path'),os=requ
  // English
  await page.click('#bluck');await page.click('#blang');await sleep(300);const fr=await page.evaluate(()=>{const f=/[àâçéèêëîïôûùœ’«»]|\b(le|la|les|du|de|un|une|sur|dans|pas|et|ou|pour)\b/i,o=[];for(const e of document.querySelectorAll('#t-bend *')){for(const n of e.childNodes)if(n.nodeType===3&&f.test(n.data))o.push(n.data.trim());const a=e.getAttribute('aria-label');if(a&&f.test(a))o.push(a)}return o});ck(!fr.length,'rien en francais dans la page anglaise '+fr.join(' | '));await shot('bend_en');
  for(const w of[1440,900,390]){await page.setViewport({width:w,height:900});await sleep(250);ck(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'rien ne deborde en '+w)}await shot('bend_mob');
+ // a browser without audio worklets: the older way must sound too
+ {const p2=await br.newPage();await p2.evaluateOnNewDocument(()=>{Object.defineProperty(BaseAudioContext.prototype,'audioWorklet',{get(){return{addModule:async()=>{throw Error('no')}}}})});await p2.setViewport({width:1100,height:900});await p2.goto('file://'+path.resolve(__dirname,'../index.html'));await p2.click('nav [data-t=bend]');await p2.click('#bplay');await sleep(600);const v=await p2.evaluate(async()=>{const{ctx,node}=BEND.probe(),a=ctx.createAnalyser();a.fftSize=8192;node.connect(a);let m=0;const b=new Float32Array(8192);for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,90));a.getFloatTimeDomainData(b);m=Math.max(m,...b.map(Math.abs))}return m});ck(v>.02,'sans worklet : la phrase sonne aussi '+v.toFixed(3));await p2.close()}
  ck(!err.length,'aucune erreur '+err.join(' | '));console.log(bad+' echec(s)');await br.close();process.exit(bad)})().catch(e=>{console.log('ERREUR',e.message);process.exit(1)});

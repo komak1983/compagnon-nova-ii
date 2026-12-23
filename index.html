@@ -718,7 +718,11 @@ if(typeof document!=='undefined'){
  const post=m=>{if(node){node.port.postMessage(m);msgs++}};
  const wake=async()=>{if(node){if(ctx.state!=='running')await ctx.resume();return true}if(ctx)return false;
   try{ctx=new AudioContext();const src=`${bendCore}\nregisterProcessor('bend',class extends AudioWorkletProcessor{constructor(){super();this.c=bendCore(sampleRate);this.port.onmessage=e=>this.c.set(e.data)}process(_,o){this.c.render(o[0][0]);for(let k=1;k<o[0].length;k++)o[0][k].set(o[0][0]);return true}})`;
-   await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));node=new AudioWorkletNode(ctx,'bend',{numberOfInputs:0,outputChannelCount:[2]});node.connect(ctx.destination);
+   try{await ctx.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(src)); // a blob is refused when the page is opened as a file
+     node=new AudioWorkletNode(ctx,'bend',{numberOfInputs:0,outputChannelCount:[2]})}
+   catch(e){const c=bendCore(ctx.sampleRate),b=new Float32Array(128);node=ctx.createScriptProcessor(1024,0,2);node.port={postMessage:m=>c.set(m)}; // older way, for browsers that refuse worklets
+     node.onaudioprocess=e=>{const l=e.outputBuffer.getChannelData(0);for(let i=0;i<1024;i+=128){c.render(b);l.set(b,i)}e.outputBuffer.getChannelData(1).set(l)}}
+   node.connect(ctx.destination);
    post({curve:curve(),harden:S.harden,fold:S.fold,wave:S.wave,move:S.move,vol:S.vol/100});await ctx.resume();return true}catch(e){ctx=null;say('Le son ne marche pas dans ce navigateur. Essaie avec Chrome ou Edge.');return false}};
  const plot=(c,f)=>{const r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W)return;c.width=W*r;c.height=H*r;const x=c.getContext('2d');x.scale(r,r);x.lineJoin='round';f(x,W,H)};
  const line=(x,W,H,a,st,w,dash=[])=>{x.beginPath();x.strokeStyle=st;x.lineWidth=w;x.setLineDash(dash);const n=a.length;for(let i=0;i<n;i++){const X=i/(n-1)*W,Y=H/2-a[i]*(H/2-8);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.setLineDash([])};
