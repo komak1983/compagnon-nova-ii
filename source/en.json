@@ -388,8 +388,17 @@
 "2. OS 2.0 + looper, menu Arp, couleurs et pliage": "2. OS 2.0 + looper, Arp menu, colours and folding",
 "Façon de plier": "Way of folding",
 "Net": "Sharp",
-"Fold 1 à 3 existent aussi sur le Nova : c’est son bouton Overdrive qui plie. Net ne s’entend qu’ici.": "Fold 1 to 3 also exist on the Nova: its Overdrive knob does the folding. Sharp is heard here only.",
 "Monte le réglage Pliage pour l’entendre.": "Turn up Fold to hear it.",
 "Le Nova joue cette courbe et ce pli. Tourne son bouton Overdrive pour plier.": "The Nova plays this curve and this fold. Turn its Overdrive knob to fold.",
-"Le Nova joue cette courbe et suit tes changements. Harden et Overdrive se règlent sur sa façade.": "The Nova plays this curve and follows your changes. Harden and Overdrive are set on its panel."
+"Le Nova joue cette courbe et suit tes changements. Harden et Overdrive se règlent sur sa façade.": "The Nova plays this curve and follows your changes. Harden and Overdrive are set on its panel.",
+"Fold 1 à 3 existent aussi sur le Nova : c’est son bouton Overdrive qui plie, et l’effet Distorsion pour tout l’accord. Net ne s’entend qu’ici.": "Fold 1 to 3 also exist on the Nova: its Overdrive knob folds, and the Distortion effect folds the whole chord. Sharp is heard here only.",
+"Distorsion pliée": "Folded distortion",
+"Le filtre Notch devient": "The Notch filter becomes",
+"Notch": "Notch",
+"Peak": "Peak",
+"Vowel": "Vowel",
+"Phaser": "Phaser",
+"Choisis le type Notch dans un son, et tourne la fréquence.": "Choose the Notch type in a sound, and turn the frequency.",
+"Le filtre Notch du Nova change à la prochaine note.": "The Nova's Notch filter changes on the next note.",
+"Ce filtre s’entend seulement sur le Nova, quand il suit.": "This filter is only heard on the Nova, when it follows."
 }

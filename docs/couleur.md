@@ -11,14 +11,14 @@ Le Nova n'a pas d'onde enregistrée. La puce de voix dessine chaque front de l'o
 Les deux se combinent. On ne remplace pas Harden : les sons existants changeraient, et on perdrait ses modulations.
 
 ## Sur le Nova
-Bouton **Harden**, puis **Page ▲** : la page Couleur. Encore Page ▲ : la page Overdrive. Page ▼ revient en arrière, n'importe quel autre bouton quitte.
+Bouton **Harden**, puis **Page ▲** : la page Couleur. Encore Page ▲ : Overdrive, puis Distortion, puis Notch filter. Page ▼ revient en arrière, n'importe quel autre bouton quitte.
 
     Colour (all)   Metal        Overdrive all Fold 1
     Amount           085        Amount           127
 
 Data du haut : le choix. Data du bas : la dose, 0 = son d'origine. « all » : le réglage vaut pour tout le synthé. Rien n'est gardé à l'extinction.
 
-Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (la courbe reçue de l'application). Overdrive : Normal, Fold 1, Fold 2, Fold 3.
+Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (la courbe reçue de l'application). Overdrive et Distortion : Normal, Fold 1, Fold 2, Fold 3. Notch filter : Normal, Peak, Vowel, Phaser, dès la note suivante.
 
 ## Le pliage
 La saturation du Nova lit une table de 512 mots. On la multiplie par un cosinus qui fait 1, 2 ou 3 tours : au lieu de s'écraser, l'onde se replie. **La puce ne fait pas une opération de plus**, et tout reste réglable son par son :
@@ -50,17 +50,23 @@ Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Un
 - **Court-circuit** : les oscillateurs lisent la mémoire de travail de la puce au lieu de leur courbe (Y:$17 = $060).
 - **Gamme en cinq** : la table des hauteurs en marches, cinq notes égales par octave (Y:$400).
 
-## Le multi-effet (essais du 23 décembre 2026, rien de programmé)
+## Les filtres ajoutés
+Un type de filtre, dans le Nova, c'est un dosage : combien de grave, de milieu et d'aigu sort de chacun de ses deux étages. D'autres dosages donnent d'autres filtres, sans rien coûter à la puce. Ils prennent la place du type **Notch**, dans tous les sons qui l'utilisent ; les autres types ne bougent pas.
+- **Peak** : une bosse qui se promène, le reste du son demeure.
+- **Vowel** : un passe-bas avec une bosse, le second étage décalé par Width. Tourne la fréquence : ça ouvre la bouche.
+- **Phaser** : deux creux qui se déplacent. Mets un LFO sur la fréquence.
+
+## Le multi-effet
 Les puces d'effets (8 et 9) servent trois parts chacune, et il leur reste environ 30 % de temps libre : on peut y ajouter du programme, pas seulement changer des valeurs.
-- **Distorsion pliée** : la distorsion lit la même table que l'overdrive des voix. Le pli agit sur toute la part mélangée : les notes d'un accord se mordent entre elles.
-- **Réverbe boîte** : longueurs des lignes très courtes, résonance métallique.
-- **Réverbe longue** : gain de boucle presque à 1.
+- **Distorsion pliée** : la distorsion lit la même table que l'overdrive des voix. Le pli agit sur toute la part mélangée : les notes d'un accord se mordent entre elles. Programmé : page Distortion, et dans l'application. C'est le bouton Distortion du son qui dose.
+- **Réverbe boîte** (pas programmée) : longueurs des lignes très courtes, résonance métallique.
+- **Réverbe longue** (pas programmée) : gain de boucle presque à 1.
 Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont enchaînées, pas parallèles.
 
 ## For whoever continues (technical)
 - Effects chip, part 1 (parts 2 and 3: +$67): X:$141/142 levels, X:$143 inputs (bit 0 = the part), X:$144 distortion, X:$146/147 its gain, X:$14C-14F EQ and comb boost, X:$155 comb frequency, X:$15B chorus speed, X:$166-168 depth, X:$169 feedback, X:$170 reverb loop gain, X:$171 damping, X:$173-178 line lengths, X:$179-17E diffusers, X:$17F delay time, X:$184 its feedback, X:$190/192/194 chorus, reverb and delay sends. Same overdrive table at Y:$600. Its busiest path takes 2015 cycles a sample.
 - For the OS to work out a part's effects, the part needs a sound: pointers at 0x39BA0 (sound + 254) and 0x39BA4, bit 6 of 0x5C708 = use the sound's own effects.
-- Filter: its type is five numbers per stage in X (flags, input, band, low, ...), so other mixes are possible. Raising the resonance limits (Y:$4, Y:$5) changed nothing.
+- Filter: a type is X:$CD (1 = second stage shifted by Width, 2 = stages in parallel), then two times four weights from X:$CE: input, band, low, high. The OS tables at 0x3063C and 0x30684 only hold 0 or ±0.5. The OS sends them from two places, both hooked: 0x3F64 (type changed) and 0x63F6 (each note start). Raising the resonance limits (Y:$4, Y:$5) changed nothing.
 - How the chip reads the curve: phase p goes from -1 to 1 over a period, output = p × curve(x), x = (1-|p|)/2 × K, clamped at the end of the curve. K = 61 × (2^(harden/16+1) - 1) points per period, at most about 30 points per sample. Square = edge(p) - edge(p + width), double saw = the sum. `source/bend.js` does exactly this. Against the simulated chip, sawtooth, three curves: mostly under 1 dB by octave, 2 to 3 dB brighter in the top octave; more only where the level is very low.
 - Wave folder: replace the instruction at P:$6EA by a short jsr to free program memory after $75A. There, with b = signal before the filter: gain by shifts, b = (b+1)/2 wrapped, then 1 - 2|b|; reload y1 from Y:$0 before returning. Time left in the chip with four voices: not measured.
 - Audio chips are DSP563xx, uploaded by the OS at each boot. Host port at 0x8r000s: `s` = chip, `r` = register (0 ICR, 2 ISR, 5/6/7 data high/mid/low). Chips 1 to 6 = voices (4 each), 8 and 9 = effects, 0 = mix, audio inputs and vocoder.
@@ -70,7 +76,7 @@ Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont en
 - Method: the real OS runs in our simulator, its writes to chip 1 are logged for one note, then replayed into the chip's own program running in `dsp56kEmu` (GPL v3, github.com/dsp56300/dsp56300). Pitch was set so that note 69 = 440 Hz; the real sample rate is not known. No effects, one note at a time, mixed afterwards.
 - To get a plain waveform from a blank sound, set for each oscillator: pitch level, harden and formant width = 127, and sustain time = 127 for the envelopes.
 - Code: `looper/bend.s` (curve, fold, pages, MIDI), `looper/shapes.js` makes `shapes.s` from `source/bend.js`. Checked by `simulateur/bend.cpp` and `tests/bend_nova.js`.
-- MIDI, type 60 after the usual header: `0` and `1` = half a curve (127 points of 14 bits, one in four, then the 7-bit sum); `2 colour amount`; `4 fold amount`; `3` asks, the answer is `3 colour amount busy fold amount`. The official OS ignores all of it.
+- MIDI, type 60 after the usual header: `0` and `1` = half a curve (127 points of 14 bits, one in four, then the 7-bit sum); `2 colour amount`; `4 fold amount`; `5 distortion-fold amount`; `6 filter`; `3` asks, the answer is `3 colour amount busy fold amount distortion-fold amount filter`. The official OS ignores all of it.
 - Overdrive: a = 1 - d(1-|s|), d = 1 - ((127-knob)/128)²; a is doubled until it reaches 0.5 to 1, that picks a word of Y:$600-$7FF, Novation's being 1/(4a). m6 wraps the address in 512 words.
 - Load: the voice program takes 2857 cycles a sample whatever it plays (emulator's count, stalls ignored). With the master tune centred, A = 440 gives about 40650 samples a second: at 120 MHz, 2950 cycles. Clock and margin are guesses, so prefer changing tables to adding code.
 - Never commit the dumped chip programs, the original curve or the logs: they are Novation's.

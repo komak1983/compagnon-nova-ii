@@ -1,4 +1,5 @@
 ; Colour of the oscillators: another curve in the voice chips (docs/couleur.md).
+; Distortion: the same table in the two effects chips. Filter: other weights for the Notch type.
 ; Fold: another overdrive table (Y:$600-$7FF), so that the overdrive folds the wave instead of squashing it.
 ; The curve is Y:$800-$BFF of every voice chip. Written 64 words at a time from the main loop, so that notes come first.
 	.equ SYX,        0x05FCEE	; SysEx message just received, F0 first
@@ -16,6 +17,8 @@
 	.equ ORGCURVE,   0x03591C	; Novation's curve in the OS, 3 bytes a word
 	.equ OSPAGE,     0x05F990	; page on the display, its number at +16h
 	.equ PG_HARDEN,  0x72
+	.equ OS_DSPWORD, 0x00499A	; word e1:r1h to address r4 of the current chip
+	.equ OS_DSPNEXT, 0x004A0A	; word e1:r1h to the next address
 	.equ NSHAPE,     254		; points kept, one in four
 	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received
 
@@ -32,6 +35,10 @@ my_sysex:
 	beq	6f:16
 	cmp.b	#4,r6l
 	beq	8f:16
+	cmp.b	#5,r6l
+	beq	10f:16
+	cmp.b	#6,r6l
+	beq	11f:16
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -94,6 +101,25 @@ my_sysex:
 	mov.b	r6l,@ddirty:24
 	mov.b	r6l,@mdirty:24
 	jmp	@OS_SYXDONE:24
+; 5: distortion effect, kind and amount
+10:	mov.b	@SYX+9:24,r6l
+	cmp.b	#3,r6l
+	bhi	9b:16
+	mov.b	r6l,@xtype:24
+	mov.b	@SYX+10:24,r6l
+	mov.b	r6l,@xamt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@xdirty:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 6: what the Notch filter becomes
+11:	mov.b	@SYX+9:24,r6l
+	cmp.b	#3,r6l
+	bhi	9b:16
+	mov.b	r6l,@ftype:24
+	mov.b	#1,r6l
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
 ; 3: which colour, which amount, still being written or not
 6:	mov.l	@SYX:24,er6
 	mov.l	er6,@SYXOUT:24
@@ -110,16 +136,24 @@ my_sysex:
 	or.b	r5l,r6l
 	mov.b	@dleft:24,r5l
 	or.b	r5l,r6l
+	mov.b	@xdirty:24,r5l
+	or.b	r5l,r6l
+	mov.b	@xleft:24,r5l
+	or.b	r5l,r6l
 	beq	61f:16
 	mov.b	#1,r6l
 61:	mov.w	r6,@SYXOUT+10:24
 	mov.b	@dtype:24,r6h
 	mov.b	@damt:24,r6l
 	mov.w	r6,@SYXOUT+12:24
+	mov.b	@xtype:24,r6h
+	mov.b	@xamt:24,r6l
+	mov.w	r6,@SYXOUT+14:24
+	mov.b	@ftype:24,r6h
 	mov.b	#0xF7,r6l
-	mov.b	r6l,@SYXOUT+14:24
+	mov.w	r6,@SYXOUT+16:24
 	mov.l	#SYXOUT,er5
-	mov.l	#15,er6
+	mov.l	#18,er6
 	jsr	@OS_SENDSYX:24
 	jmp	@OS_SYXDONE:24
 
@@ -133,6 +167,17 @@ bend_run:
 	bne	2f:16
 	mov.b	@dleft:24,r6l
 	bne	2f:16
+	mov.b	@xdirty:24,r6l
+	bne	6f:16
+	mov.b	@xleft:24,r6l
+	bne	2f:16
+	rts
+6:	push.w	r0
+	sub.b	r0l,r0l
+	mov.b	r0l,@xdirty:24
+	mov.b	#16,r0l			; two chips
+	mov.b	r0l,@xleft:24
+	pop.w	r0
 	rts
 5:	push.w	r0
 	sub.b	r0l,r0l
@@ -162,10 +207,16 @@ bend_run:
 	jsr	@bend_push:24
 	bra	32f:16
 31:	mov.b	@dleft:24,r0h
-	beq	4f:16
+	beq	33f:16
 	dec.b	r0h
 	mov.b	r0h,@dleft:24
 	jsr	@fold_push:24
+	bra	32f:16
+33:	mov.b	@xleft:24,r0h
+	beq	4f:16
+	dec.b	r0h
+	mov.b	r0h,@xleft:24
+	jsr	@dist_push:24
 32:
 	mov.b	@cseg+1:24,r0l
 	dec.b	r0l
@@ -253,7 +304,8 @@ aim:	sub.b	r0h,r0h
 	extu.l	er0
 	add.l	#VCHIP,er0
 	mov.b	@er0,r1l
-	sub.b	r1h,r1h
+; same, entry r1l of the chip table
+aim1:	sub.b	r1h,r1h
 	mov.w	#20,e1
 	mulxu.w	e1,er1
 	add.l	#(CHIPS+8),er1
@@ -359,6 +411,49 @@ send64:	mov.b	#64,r0l
 ; 64 words of the overdrive table to one chip: Novation's value times 1 - amount * (1 - cos)
 fold_push:
 	mov.b	@dslice:24,r4l
+	mov.b	@dtype:24,r2l
+	mov.b	@damt:24,r3l
+	jsr	@fold_words:24
+	push.l	er6
+	mov.b	@dchip:24,r0l
+	jsr	@aim:24
+	pop.l	er6
+	jsr	@send64:24
+	mov.b	@VOICES:24,r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	mov.b	@dchip:24,r0l
+	inc.b	r0l
+	cmp.b	r1l,r0l
+	bcs	6f:16
+	mov.b	@dslice:24,r0l
+	inc.b	r0l
+	and.b	#7,r0l
+	mov.b	r0l,@dslice:24
+	sub.b	r0l,r0l
+6:	mov.b	r0l,@dchip:24
+	rts
+; the same to the effects chips, entries 7 and 8
+dist_push:
+	mov.b	@xslice:24,r4l
+	shlr.b	r4l
+	mov.b	@xtype:24,r2l
+	mov.b	@xamt:24,r3l
+	jsr	@fold_words:24
+	push.l	er6
+	mov.b	@xslice:24,r1l
+	and.b	#1,r1l
+	add.b	#7,r1l
+	jsr	@aim1:24
+	pop.l	er6
+	jsr	@send64:24
+	mov.b	@xslice:24,r0l
+	inc.b	r0l
+	and.b	#15,r0l
+	mov.b	r0l,@xslice:24
+	rts
+; piece r4l, kind r2l, amount r3l -> er6 = its 64 words, r4 = where they go
+fold_words:
 	jsr	@times64:24
 	mov.w	r4,r0
 	extu.l	er0
@@ -366,9 +461,9 @@ fold_push:
 	shll.l	er6
 	add.l	er0,er6
 	add.l	#ORGDRIVE,er6
-	mov.b	@dtype:24,r2l
+	mov.b	r2l,r2l
 	beq	5f:16
-	mov.b	@damt:24,r3l
+	mov.b	r3l,r3l
 	beq	5f:16
 	sub.b	r3h,r3h
 	cmp.b	#127,r3l
@@ -417,26 +512,71 @@ fold_push:
 	bne	2b:16
 	pop.w	r4
 	mov.l	#dbuf,er6
-5:	push.l	er6
-	add.w	#0x8600,r4
-	mov.b	@dchip:24,r0l
-	jsr	@aim:24
-	pop.l	er6
-	jsr	@send64:24
-	mov.b	@VOICES:24,r1l
-	shlr.b	r1l
-	shlr.b	r1l
-	mov.b	@dchip:24,r0l
-	inc.b	r0l
-	cmp.b	r1l,r0l
-	bcs	6f:16
-	mov.b	@dslice:24,r0l
-	inc.b	r0l
-	and.b	#7,r0l
-	mov.b	r0l,@dslice:24
-	sub.b	r0l,r0l
-6:	mov.b	r0l,@dchip:24
+5:	add.w	#0x8600,r4
 	rts
+
+; ---- the Notch filter can become something else
+; end of the OS routine that changes the type of a sounding voice (er6 = sound)
+my_filt:
+	jsr	@OS_DSPWORD:24
+	mov.b	@ftype:24,r0l
+	beq	9f:16
+	mov.b	@(0xCF,er6),r0h
+	cmp.b	#9,r0h
+	bne	9f:16
+	push.l	er2
+	push.l	er3
+	jsr	@filt_ptr:24
+	mov.w	@er2+,r1		; how the two stages are joined
+	mov.b	r1l,r1h
+	sub.w	e1,e1
+	mov.w	#0xCD,r4
+	jsr	@OS_DSPWORD:24
+	mov.b	#8,r3l
+1:	mov.w	@er2+,e1		; input, band, low, high, twice
+	sub.w	r1,r1
+	mov.w	#0xD6,r4
+	mov.b	r3l,r0l
+	extu.w	r0
+	sub.w	r0,r4
+	jsr	@OS_DSPWORD:24
+	dec.b	r3l
+	bne	1b:16
+	pop.l	er3
+	pop.l	er2
+9:	rts
+; r0l kind 1-3 -> er2 = its nine words
+filt_ptr: dec.b	r0l
+	mov.b	#18,r0h
+	mulxu.b	r0h,r0
+	extu.l	er0
+	add.l	#filters,er0
+	mov.l	er0,er2
+	rts
+; inside the OS routine that starts a note: it sends the same nine words in a row
+my_filt2:
+	mov.b	@ftype:24,r0l
+	beq	8f:16
+	mov.b	@(0xCF,er6),r0h
+	cmp.b	#9,r0h
+	bne	8f:16
+	push.l	er3
+	jsr	@filt_ptr:24
+	mov.w	@er2+,r1
+	mov.b	r1l,r1h
+	sub.w	e1,e1
+	jsr	@OS_DSPNEXT:24
+	mov.b	#8,r3l
+1:	mov.w	@er2+,e1
+	sub.w	r1,r1
+	jsr	@OS_DSPNEXT:24
+	dec.b	r3l
+	bne	1b:16
+	pop.l	er3
+	jmp	@0x0064AC:24
+8:	sub.w	e1,e1			; the instructions the hook replaced
+	jsr	@OS_DSPNEXT:24
+	jmp	@0x0063FC:24
 
 ; ---- the page behind Harden
 ; Page up is lit on the Harden page: something comes after it
@@ -487,13 +627,44 @@ s_damt:	mov.b	r1l,@damt:24
 2:	mov.b	#1,r0l
 	mov.b	r0l,@ddirty:24
 	rts
+g_xt:	mov.b	@xtype:24,r0l
+	rts
+s_xt:	mov.b	r1l,@xtype:24
+	bra	3f:16
+g_xa:	mov.b	@xamt:24,r0l
+	rts
+s_xa:	mov.b	r1l,@xamt:24
+3:	mov.b	#1,r0l
+	mov.b	r0l,@xdirty:24
+	rts
+g_ft:	mov.b	@ftype:24,r0l
+	rts
+s_ft:	mov.b	r1l,@ftype:24
+	rts
+g_nil:	sub.b	r0l,r0l
+	rts
 	.balign 4
+filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 16384 = as loud as the input
+	.word	0, 0,22938,16384,16384, 0,11469,8192,8192		; peak: everything passes, the cutoff stands out
+	.word	1, 0,29491,16384,3932,  0,14746,8192,1966		; vowel: two peaks, the width sets them apart
+	.word	3, 0,-16384,16384,16384, 0,-16384,16384,16384		; phaser: two holes
+i_xt:	ITEM	l_xt,g_xt,s_xt,n_drv,4
+i_xa:	ITEM	l_dose,g_xa,s_xa,0,128
+i_ft:	ITEM	l_ft,g_ft,s_ft,n_ft,4
+i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
+	.balign 4
+bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,4
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
 i_col:	ITEM	l_col,g_col,s_col,n_col,9
 i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
 l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
+l_xt:	.asciz	"Distortion all"
+l_ft:	.asciz	"Notch filter"
+l_ft2:	.asciz	"From the"
+n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
+n_ft2:	.ascii	"next note\0"
 l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0"
 n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0"

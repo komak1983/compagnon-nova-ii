@@ -4,7 +4,7 @@
 #include <algorithm>
 int bad=0;void ck(bool c,const std::string&n){printf("%s %s\n",c?"OK  ":"FAIL",n.c_str());if(!c)bad++;}
 // every note-on has its note-off, per part
-bool balanced(const std::vector<Ev>&o){std::map<int,int> m;for(auto&e:o){int k=e.part*128+e.note;if(e.vel)m[k]++;else m[k]--;}for(auto&[k,n]:m)if(n>0){printf("   part %d note %d reste %d\n",k/128+1,k%128,n);return false;}return true;}
+bool balanced(const std::vector<Ev>&o){std::map<int,int> m;for(auto&e:o){int k=e.part*128+e.note;if(e.vel)m[k]++;else m[k]--;}for(auto&[k,n]:m)if(n>0){printf("   part %d note %d reste %d\n",k/128+1,k%128,n);for(auto&e:o)if(e.part*128+e.note==k)printf(" %.2f:%d",e.t,e.vel);puts("");return false;}return true;}
 std::vector<Ev> ons(const std::vector<Ev>&o,int p){std::vector<Ev> r;for(auto&e:o)if(e.part==p&&e.vel)r.push_back(e);return r;}
 int main(int c,char**v){const char*f=v[1];
  {Rig r(f);auto*b=r.b; // six parts chained

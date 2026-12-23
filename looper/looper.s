@@ -65,7 +65,7 @@
 	pop.l	er6
 	.endm
 
-	.global my_getkey, my_event, my_tick, my_knob, my_wheel, my_pot, my_lcd, my_sysex
+	.global my_getkey, my_event, my_tick, my_knob, my_wheel, my_pot, my_lcd, my_sysex, my_filt, my_filt2
 ; ------------------------------------------------------------- keyboard
 my_getkey:
 	mov.b	@npend:24,r4l		; knob values waiting?
@@ -1532,9 +1532,10 @@ menu_btn:
 	bne	31f:16
 	cmp.b	#BTN_NEXT,r6l
 	bne	32f:16
-	mov.b	@mpg:24,r1l
-	bne	swpr:16
-	inc.b	r1l			; the overdrive
+	mov.b	@mpg:24,r1l		; colour, overdrive, distortion, filter
+	cmp.b	#3,r1l
+	bcc	swpr:16
+	inc.b	r1l
 	mov.b	r1l,@mpg:24
 	bra	turned:16
 32:	cmp.b	#BTN_PREV,r6l
@@ -1669,10 +1670,11 @@ menu_leds:
 	mov.b	@menu:24,r1l
 	cmp.b	#2,r1l
 	bne	3f:16
-	mov.b	@LEDS+10:24,r1h		; colour, then overdrive
+	mov.b	@LEDS+10:24,r1h
 	bset	#7,r1h
 	mov.b	@mpg:24,r1l
-	beq	4f:16
+	cmp.b	#3,r1l
+	bcs	4f:16
 	bclr	#7,r1h
 4:
 	mov.b	#10,r1l
@@ -1724,17 +1726,14 @@ npages:	jsr	@g_mode:24
 item:	mov.b	@menu:24,r1l
 	cmp.b	#2,r1l
 	bne	10f:16
-	mov.b	@mpg:24,r1l
-	bne	12f:16
-	mov.l	#i_col,er3
-	mov.b	r2l,r2l
-	beq	11f:16
-	mov.l	#i_dose,er3
-11:	rts
-12:	mov.l	#i_drv,er3
-	mov.b	r2l,r2l
-	beq	11b:16
-	mov.l	#i_damt,er3
+	sub.l	er4,er4
+	mov.b	@mpg:24,r4l
+	shll.b	r4l
+	add.b	r2l,r4l
+	shll.b	r4l
+	shll.b	r4l
+	add.l	#bendpages,er4
+	mov.l	@er4,er3
 	rts
 10:	push.w	r2
 	jsr	@npages:24
@@ -2662,9 +2661,15 @@ dleft:	.byte 0
 dchip:	.byte 0
 dslice:	.byte 0
 dcnt:	.byte 0
+xtype:	.byte 0		; distortion effect, like dtype
+xamt:	.byte 127
+xdirty:	.byte 0
+xleft:	.byte 0
+xslice:	.byte 0
+ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
-	.global turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser
+	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF

@@ -51,6 +51,8 @@ def main(mid,out,s='looper.s'):
     patch(0x240B0,bytes.fromhex('5e009b20'),b'\x5e'+a3(sym['my_pot']))
     patch(0x9FEA,bytes.fromhex('6df401006df1'),b'\x5a'+a3(sym['my_lcd'])+b'\x00\x00')
     patch(0x1F200,bytes.fromhex('5800175a'),b'\x5a'+a3(sym['my_sysex']))
+    patch(0x3F64,bytes.fromhex('5c000a32'),b'\x5e'+a3(sym['my_filt']))
+    patch(0x63F6,bytes.fromhex('19995c00e60e'),b'\x5a'+a3(sym['my_filt2'])+b'\x00\x00')
     patch(0x30379,b'O/S version',b'Looper O/S ')
     new[0x41DC4]=0x4C  # last byte of the MIDI identity reply: 'L' tells the companion app the looper is running
     # identity reply above
