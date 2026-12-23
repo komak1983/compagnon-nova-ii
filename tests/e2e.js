@@ -1,8 +1,8 @@
-const B=require('path').resolve(__dirname,'../build');process.chdir(B);
+const BUILD=require('path').resolve(__dirname,'../build');process.chdir(BUILD);
 const pp=require('puppeteer-core'),{spawn}=require('child_process'),fs=require('fs');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ck=(c,n)=>{console.log(c?'OK  ':'FAIL',n);if(!c)bad++};
 (async()=>{
- const srv=spawn(B+'/srv',[B+'/os.bin',B+'/looper_os.bin']);let buf='',q=[],page;
+ const srv=spawn(BUILD+'/srv',[BUILD+'/os.bin',BUILD+'/looper_os.bin']);let buf='',q=[],page;
  srv.stdout.on('data',d=>{buf+=d;let i;while((i=('\n'+buf).indexOf('\n.\n'))>=0){const part=buf.slice(0,i);buf=buf.slice(i+2);const r=q.shift();r&&r(part)}});
  // '.' also ends lines of the screen text, so split on a line that is only a dot
  const raw=s=>new Promise(r=>{q.push(r);srv.stdin.write(s+'\n')});
@@ -16,7 +16,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ck=(c,n)=>{cons
   window.__rx=a=>{for(const h of a){const d=Uint8Array.from(h.match(/../g),x=>parseInt(x,16));i.onmidimessage&&i.onmidimessage({data:d})}};window.__idle=()=>ch;
   navigator.requestMIDIAccess=async()=>({inputs:new Map([['i2',i2],['i1',i]]),outputs:new Map([['o1',o],['o2',o2]])})});
  let run=true;(async()=>{while(run){await cmd('R 60');await sleep(q.length>3?20:2)}})();
- await page.goto('file://'+require('path').resolve(B,'../index.html'));
+ await page.goto('file://'+require('path').resolve(BUILD,'../index.html'));
  ck(await page.evaluate(()=>isSecureContext&&!!crypto.subtle),'contexte securise en ouvrant le fichier directement');
  const text=s=>page.$eval(s,e=>e.innerText),click=async(t,root='body')=>{const ok=await page.evaluate((t,root)=>{const b=[...document.querySelectorAll(root+' button,'+root+' label.b')].filter(x=>x.offsetParent&&x.innerText.trim()===t&&!x.disabled)[0];if(!b)return false;b.click();return true},t,root);if(!ok)throw Error('bouton introuvable: '+t+' / '+await page.evaluate(()=>document.querySelector('#dlg').open?document.querySelector('#dlg').innerText:document.querySelector('main').innerText.slice(0,300)))};
  const dlg=async(title,to=240000)=>{const t0=Date.now();while(Date.now()-t0<to){const d=await page.evaluate(()=>document.querySelector('#dlg').open?document.querySelector('#dlg').innerText:'');if(d.startsWith(title))return d;await sleep(100)}throw Error('attendu '+title+' / vu: '+await page.evaluate(()=>document.querySelector('#dlg').innerText))};
@@ -58,8 +58,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ck=(c,n)=>{cons
  // store a sound in a slot
  await click('Ranger dans le Nova…');await dlg('Ranger dans le Nova');await page.evaluate(()=>{const d=$('#dlg');d.querySelector('select').value=7;d.querySelector('input').value=42});await click('Ranger ici','#dlg');await sleep(1200);ck((await text('#lcd')).includes('C042'),'son range en C042');
  // firmware
- await tab('fw');const h=await page.$('#fwlist input[type=file]');await h.uploadFile(B+'/n2kos2.mid');d=await dlg('OS officiel reconnu',20000);ck(true,'n2kos2.mid reconnu');await click('OK','#dlg');await sleep(300);await shot('fw');
- const rebuilt=Buffer.from(await page.evaluate(async()=>{const o=(await get('os-official')).data;return Array.from(join(osMessages(o)))}));const mid=fs.readFileSync(B+'/n2kos2.mid');const orig=Buffer.from(await page.evaluate(a=>Array.from(join(messages(Uint8Array.from(a)))),[...mid]));ck(rebuilt.equals(orig),'fichier OS reconstruit identique a celui de Novation ('+rebuilt.length+' octets)');
+ await tab('fw');const h=await page.$('#fwlist input[type=file]');await h.uploadFile(BUILD+'/n2kos2.mid');d=await dlg('OS officiel reconnu',20000);ck(true,'n2kos2.mid reconnu');await click('OK','#dlg');await sleep(300);await shot('fw');
+ const rebuilt=Buffer.from(await page.evaluate(async()=>{const o=(await get('os-official')).data;return Array.from(join(osMessages(o)))}));const mid=fs.readFileSync(BUILD+'/n2kos2.mid');const orig=Buffer.from(await page.evaluate(a=>Array.from(join(messages(Uint8Array.from(a)))),[...mid]));ck(rebuilt.equals(orig),'fichier OS reconstruit identique a celui de Novation ('+rebuilt.length+' octets)');
  ck(await page.evaluate(()=>[...document.querySelectorAll('#fwlist button')].pop().disabled),'looper bloque tant que l\'OS officiel n\'est pas passe');
  const flash=async(btn,key=31)=>{await cmd('P '+key);await page.evaluate(i=>[...document.querySelectorAll('#fwlist .item')][i].querySelector('button').click(),btn);await dlg('Installer');await page.evaluate(()=>document.querySelectorAll('#dlg input[type=checkbox]').forEach(x=>x.checked=true));if(btn===0)await shot('flash');await click('Envoyer','#dlg')};
  await page.evaluate(()=>[...document.querySelectorAll('#fwlist .item')][0].querySelector('button').click());await dlg('Installer');await click('Envoyer','#dlg');await dlg('Pas encore');ck(true,'cases non cochees : envoi refuse');await click('OK','#dlg');

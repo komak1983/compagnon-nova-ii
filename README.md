@@ -6,7 +6,7 @@ Un petit logiciel pour le synthé **Novation Nova II** : une seule page web, san
 
 - **Régler le son** : tout sur une façade rangée comme celle du Nova, sans sous-menus. Elle suit aussi les vrais boutons du synthé.
 - **Garder ses sons** : sauvegarder toute la mémoire dans un fichier, la remettre, revenir aux sons d'usine.
-- **Changer d'OS** : renvoyer l'OS officiel, ou une version avec un looper à la place de l'arpégiateur (expérimental).
+- **Changer d'OS** : renvoyer l'OS officiel, ou une version avec un looper et un [menu d’arpégiateur refait](docs/menu-arp.md) (expérimental).
 
 ## Utiliser
 

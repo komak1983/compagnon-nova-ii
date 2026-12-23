@@ -18,11 +18,11 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - `looper/looper.s`: the looper (H8/300H assembly); hooks are listed in `looper/build.py`.
 - `simulateur/`: `board.hpp` the machine, `rig.hpp` helpers, `srv.cpp` a Nova on stdin/stdout (commands in its first line), and the looper's tests.
 - `tests/`: `e2l.js` short page test, `e2e.js` everything (about 7 min), `sane.syx` a full dump of random but valid data, no real sound in it.
-- `docs/plan-menus-arp.md`: the next piece of work.
+- `docs/menu-arp.md`: the arpeggiator menu, page by page.
 
 ## Commands
 - `simulateur/setup.sh path/to/n2kos2.mid` once, then `simulateur/build.sh` after any change to the looper or the page.
-- `tests/run.sh` (about 3 min), `tests/run.sh all` before publishing. Chrome's path: `CHROME=...`. First `npm i` in `tests/`.
+- `tests/run.sh` (about 5 min), `tests/run.sh all` before publishing. Chrome's path: `CHROME=...`. First `npm i` in `tests/`.
 - `H8=/path/h8300-elf-` skips building the assembler.
 
 ## MIDI facts
@@ -35,11 +35,19 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - Keys held at power-up: Part 5 version and RAM test; Part 6 put the ROM's OS back (Page up = yes); SOLO send the ROM's OS (about 1.5 s); MUTE wait for an OS; Octave - calibrate the wheels. Only MUTE is in Novation's notes. The ROM of a real unit may be older than the one simulated.
 
 ## Firmware facts
-- H8/300H, probably an H8/3002, 16 MHz. The OS is copied from flash to RAM and runs there. About 78 KB were free after it, the looper takes under 8.
+- H8/300H, probably an H8/3002, 16 MHz. The OS is copied from flash to RAM and runs there. About 78 KB were free after it, the looper and its menu take under 12.
 - The file is received whole and checked before flash is touched; a damaged OS falls back to the ROM's. An intact but buggy OS does not: MUTE is the way back.
 - The main processor is slow: six dense loops with eight moving knobs each make the tempo waver. Measure with `mod` after any change in the tick.
 - Variables must not share a page with code in the simulator.
 
-## The looper
-Performance mode. Latch held + a part's key: arm, close (rounded to 1, 2 or 4 bars), add a layer; held 1 s: erase. Latch + MUTE: mute the loop, held 1 s: erase all. Latch + SOLO: undo. Latch held 0.3 s: the page, Data knobs set the quantise.
+## The looper and the arpeggiator menu
+Performance mode. Latch held + a part's key: arm, close (rounded to 1, 2 or 4 bars), add a layer; held 1 s: erase. Latch + MUTE: mute the loop, held 1 s: erase all. Latch + SOLO: undo. Latch held 0.3 s: quick page, Data knobs set the quantise.
 Limits: 256 notes and 8 moving knobs a part, one undo, loops lost at power-off, sustain pedal not recorded.
+
+The arpeggiator's Menu button opens our menu (`docs/menu-arp.md`), drawn over the OS display in `my_lcd`. A part has one mode, OFF, ARP or LOOP: switching the arpeggio on mutes the loop (kept), bringing the loop back or arming stops the arpeggio (`one_mode`, `arp_off`).
+- Pages are data: `arppages`, `ITEM label,get,set,names,count`. A setting is changed through `knob`, the OS's own "knob moved" path, so MIDI out follows.
+- The OS drops a knob value equal to the last one sent: `fresh` clears that memory first.
+- Data knobs are absolute: after a page change one must move by 6 before it counts.
+- Range, Tune and Assign belong to the OS menu: `seq_next` presses Menu for the owner, then the button.
+- Arpeggiator settings of part p: 0x5CC36 + 0x11E p (7th = Program mode); on/off in Performance: bit 4 of 0x5C708 + 0x2C p; a part's own bank and pattern: 0x5DC39 + 0x28 p.
+- Data tables need `.balign 4` after them, or the code that follows sits at an odd address.

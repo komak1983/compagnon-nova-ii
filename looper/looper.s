@@ -1,4 +1,4 @@
-; Nova II looper, third prototype. H8/300H, OS 2.0 addresses.
+; Nova II looper and arpeggiator menu, fourth prototype. H8/300H, OS 2.0 addresses.
 ; Clock: 24 ticks per quarter note. 384 ticks = 4 bars = 64 sixteenth steps.
 	.h8300h
 	.section .text
@@ -33,6 +33,18 @@
 	.equ BTN_PART1,  24
 	.equ BTN_PMUTE,  31
 
+	.equ BTN_ARPM,   81		; the arpeggiator's Menu button
+	.equ BTN_NEXT,   87		; page buttons
+	.equ BTN_PREV,   127
+	.equ BTN_RANGE,  36
+	.equ BTN_TUNE,   32
+	.equ BTN_ASSIGN, 126
+	.equ PROGARP,    0x05CC36	; sound of part 1, byte 240: arpeggiator settings; next part 0x11E further, 7th = Program mode
+	.equ PARTARP,    0x05DC39	; part flags, bit 6: the part's own bank and pattern, in the next two bytes; next part 0x28 further
+	.equ PARTFLG,    0x05C708	; bit 4: arpeggiator on; next part 0x2C further
+	.equ ARPCHAN,    0x05E1C7	; arpeggiator MIDI channel; next part 0x58 further
+	.equ LASTKNOB,   0x03A6FA	; code of the last knob value sent (0 = none)
+	.equ OSMENU,     0x05F932	; not 0 while an OS menu is open, then +6 = its number
 	.equ MSNOW,      0x039816	; millisecond counter
 	.macro SAVEALL
 	push.l	er6
@@ -349,12 +361,17 @@ my_event:
 	mov.b	r6l,@pend:24
 	mov.w	#(0xFF00+BTN_LATCH),r6
 	rts
-1:	jsr	@OS_GETBTN:24
+1:	mov.b	@seqn:24,r6l		; presses played for the owner, to reach an OS page
+	bne	seq_next:16
+	jsr	@OS_GETBTN:24
 	mov.w	r6,r6
 	bne	2f:16
 	rts
 2:	SAVEALL		; stacked ER6 can be edited through er0
+	jsr	@menu_btn:24
 	mov.l	er7,er0
+	mov.b	@mswal:24,r1l
+	bne	swallow:16
 	mov.b	@MODE:24,r1l
 	cmp.b	#2,r1l
 	beq	3f:16
@@ -450,16 +467,17 @@ pass:	RESTALL
 ; the looper page lives as long as Latch is held
 paging:
 	SAVEALL
+	jsr	@one_mode:24
 	mov.b	@latch:24,r0l
 	mov.b	@page:24,r0h
 	bne	2f:16
 	mov.b	r0l,r0l
-	beq	9f:16
+	beq	5f:16
 	mov.l	@MSNOW:24,er1
 	mov.l	@latcht:24,er2
 	sub.l	er2,er1
 	cmp.l	#PAGEMS,er1
-	bcs	9f:16
+	bcs	5f:16
 	mov.b	#1,r0h			; looking is not tapping: Latch itself stays as it was
 	mov.b	r0h,@page:24
 	mov.b	r0h,@used:24
@@ -478,6 +496,19 @@ paging:
 	jsr	@OS_LCD:24
 9:	RESTALL
 	rts
+5:	mov.b	@menu:24,r0l
+	beq	9b:16
+	mov.b	@mdirty:24,r0l
+	bne	6f:16
+	mov.l	@MSNOW:24,er1
+	mov.l	@paget:24,er2
+	sub.l	er2,er1
+	cmp.l	#150,er1
+	bcs	9b:16
+6:	sub.b	r0l,r0l
+	mov.b	r0l,@mdirty:24
+	jsr	@menu_leds:24
+	bra	3b:16
 
 ; display refresh, in place of the OS routine when the looper page is on
 my_lcd:
@@ -486,7 +517,13 @@ my_lcd:
 	push.l	er0
 	mov.b	@page:24,r4l
 	bne	1f:16
+	mov.b	@menu:24,r4l
+	bne	0f:16
 	jmp	@(OS_LCD+10):24
+0:	push.l	er2
+	push.l	er3
+	jsr	@menu_draw:24
+	bra	9f:16
 1:	push.l	er2
 	push.l	er3
 	mov.l	#text,er5
@@ -514,7 +551,14 @@ my_lcd:
 	mov.l	#t_8,er5
 31:	mov.l	@er5,er0
 	mov.l	er0,@LCDBUF+16:24
-3:	mov.b	#5,r3l
+3:	jsr	@parts_line:24
+9:	pop.l	er3
+	pop.l	er2
+	jmp	@0x00A0E6:24
+
+; second line: what each part does
+parts_line:
+	mov.b	#5,r3l
 4:	jsr	@symbol:24
 	mov.b	r3l,r1l
 	shll.b	r1l
@@ -525,9 +569,7 @@ my_lcd:
 	mov.b	r0l,@er1
 	dec.b	r3l
 	bpl	4b:16
-	pop.l	er3
-	pop.l	er2
-	jmp	@0x00A0E6:24
+	rts
 
 ; r3l part -> r0l what its loop is doing
 symbol:
@@ -542,14 +584,20 @@ symbol:
 	mov.b	#'R',r0l
 9:	rts
 1:	jsr	@len_ptr:24
-	mov.b	#'-',r0l
 	mov.w	@er4,r1
-	beq	9b:16
+	beq	2f:16
 	jsr	@mute_ptr:24
-	mov.b	#'x',r0l
+	mov.b	#'L',r0l
 	mov.b	@er4,r1l
+	beq	9b:16
+2:	jsr	@arp_flag:24
+	mov.b	#'A',r0l
+	btst	#4,r0h
 	bne	9b:16
-	mov.b	#'>',r0l
+	mov.b	#'-',r0l
+	mov.w	r1,r1
+	beq	9b:16
+	mov.b	#'x',r0l
 	rts
 
 ; pots: while Latch is held, either data knob sets the grid of the selected part
@@ -559,12 +607,22 @@ my_pot:
 	bne	1f:16
 	rts
 1:	mov.b	@latch:24,r5l
-	beq	8f:16
+	beq	7f:16
 	cmp.b	#POT_DATA1,r6l
 	beq	2f:16
 	cmp.b	#POT_DATA2,r6l
 	beq	2f:16
 8:	rts
+7:	mov.b	@menu:24,r5l
+	beq	8b:16
+	cmp.b	#POT_DATA1,r6l
+	beq	71f:16
+	cmp.b	#POT_DATA2,r6l
+	bne	8b:16
+71:	SAVEALL
+	jsr	@menu_pot:24
+	RESTALL
+	bra	my_pot:16
 2:	SAVEALL
 	mov.b	#0,r1l
 	cmp.b	#85,r6h
@@ -640,7 +698,7 @@ toggle:
 	mov.b	@er4,r1l
 	xor.b	#1,r1l
 	mov.b	r1l,@er4
-	beq	9f:16
+	beq	arp_off:16		; the loop is back: no arpeggio on that part
 	jsr	@hands_off:24
 	jmp	@quiet:24
 9:	rts
@@ -698,6 +756,9 @@ combo:
 	beq	9f:16
 2:	mov.b	@tpart:24,r3l
 	mov.b	r3l,@rpart:24
+	push.w	r3
+	jsr	@arp_off:24
+	pop.w	r3
 	jsr	@len_ptr:24
 	mov.w	@er4,r1
 	bne	3f:16
@@ -1304,6 +1365,863 @@ param:
 	jmp	@OS_PARAM:24
 10:	rts
 
+
+; ------------------------------------------------------------- arpeggiator menu
+; r3l = part shown by the menu, 6 in Program mode
+cpart:	mov.b	@MODE:24,r3l
+	cmp.b	#2,r3l
+	bne	1f:16
+	mov.b	@SELPART:24,r3l
+	cmp.b	#6,r3l
+	bcs	2f:16
+1:	mov.b	#6,r3l
+2:	rts
+
+; er4 = arpeggiator settings of that part's sound
+aptr:	jsr	@cpart:24
+	sub.l	er4,er4
+	mov.b	r3l,r4l
+	mov.w	#0x11E,e4
+	mulxu.w	e4,er4
+	add.l	#PROGARP,er4
+	rts
+
+; er4 = bank and pattern in use: the sound's, or the part's own (bown = 1)
+bptr:	sub.b	r0h,r0h
+	mov.b	r0h,@bown:24
+	jsr	@cpart:24
+	cmp.b	#6,r3l
+	beq	aptr:16
+	sub.l	er4,er4
+	mov.b	r3l,r4l
+	mov.b	#0x28,r4h
+	mulxu.b	r4h,r4
+	add.l	#PARTARP,er4
+	mov.b	@er4,r0h
+	adds	#1,er4
+	btst	#6,r0h
+	beq	aptr:16
+	mov.b	#1,r0h
+	mov.b	r0h,@bown:24
+	rts
+
+; r3l part 0-5 -> r0h flags (bit 4 = arpeggiator on), er4 = their address
+arp_flag:
+	sub.l	er4,er4
+	mov.b	r3l,r4l
+	mov.b	#0x2C,r4h
+	mulxu.b	r4h,r4
+	add.l	#PARTFLG,er4
+	mov.b	@er4,r0h
+	rts
+
+; r3l part 0-5: no arpeggio
+arp_off:
+	jsr	@arp_flag:24
+	btst	#4,r0h
+	beq	9f:16
+	SAVEALL
+	mov.b	r3l,r0h
+	mov.w	#0x181,e0		; NRPN 1 = 73: off
+	mov.b	#73,r1h
+	jsr	@param:24
+	RESTALL
+	jsr	@fresh:24
+	mov.b	@er4,r0h
+	bclr	#4,r0h
+	mov.b	r0h,@er4
+	mov.b	@SELPART:24,r0h
+	cmp.b	r0h,r3l
+	bne	9f:16
+	mov.b	#0,r0h
+	jmp	@arp_led:24
+9:	rts
+
+; r0h = 1 or 0: light of the arpeggiator's On button
+arp_led:
+	mov.b	@LEDS+11:24,r1h
+	bclr	#2,r1h
+	btst	#0,r0h
+	beq	1f:16
+	bset	#2,r1h
+1:	mov.b	#11,r1l
+	jmp	@row:24
+
+; an arpeggio just switched on silences the loop of its part
+one_mode:
+	mov.b	@MODE:24,r0l
+	cmp.b	#2,r0l
+	bne	9f:16
+	mov.b	#5,r3l
+1:	jsr	@arp_flag:24
+	mov.b	@arpw:24,r1l
+	btst	#4,r0h
+	bne	2f:16
+	bclr	r3l,r1l
+	mov.b	r1l,@arpw:24
+	bra	4f:16
+2:	btst	r3l,r1l
+	bne	4f:16
+	bset	r3l,r1l
+	mov.b	r1l,@arpw:24
+	push.w	r3
+	mov.b	@state:24,r1l
+	beq	3f:16
+	mov.b	@rpart:24,r1l
+	cmp.b	r1l,r3l
+	bne	3f:16
+	jsr	@stop_rec:24
+	mov.w	@er7,r3
+3:	jsr	@loop_mute:24
+	pop.w	r3
+4:	dec.b	r3l
+	bpl	1b:16
+9:	rts
+
+; r3l part: silence its loop if it plays
+loop_mute:
+	jsr	@mute_ptr:24
+	mov.b	@er4,r1l
+	bne	1f:16
+	jmp	@toggle:24
+1:	rts
+
+; er6 = {press or release, button}. mswal = 1 when the OS must not see it. Keeps r6.
+menu_btn:
+	sub.b	r1l,r1l
+	mov.b	r1l,@mswal:24
+	cmp.b	#1,r6h
+	beq	1f:16
+	mov.b	@msw:24,r1l
+	cmp.b	r1l,r6l
+	bne	9f:16
+	mov.b	#0xFF,r1l
+	mov.b	r1l,@msw:24
+	bra	swal:16
+9:	rts
+1:	mov.b	@latch:24,r1l
+	bne	9b:16
+	mov.b	@menu:24,r1l
+	bne	3f:16
+	cmp.b	#BTN_ARPM,r6l
+	bne	9b:16
+	mov.b	@OSMENU:24,r1l		; the OS menu is open (it leads to Range, Tune and Assign): let it close
+	beq	2f:16
+	mov.b	@OSMENU+6:24,r1l
+	cmp.b	#0x81,r1l
+	beq	9b:16
+2:	mov.b	@LEDS+10:24,r1l
+	mov.b	r1l,@msave:24
+	mov.b	@LEDS+15:24,r1l
+	mov.b	r1l,@msave+1:24
+	sub.b	r1l,r1l
+	mov.b	r1l,@mpg:24
+	mov.b	#1,r1l
+	mov.b	r1l,@menu:24
+	bra	turned:16
+3:	cmp.b	#BTN_ARPM,r6l
+	bne	4f:16
+	jsr	@menu_close:24
+	bra	swpr:16
+4:	cmp.b	#BTN_NEXT,r6l
+	bne	5f:16
+	jsr	@npages:24
+	mov.b	@mpg:24,r1l
+	inc.b	r1l
+	cmp.b	r0l,r1l
+	bcc	swpr:16
+	mov.b	r1l,@mpg:24
+	bra	turned:16
+5:	cmp.b	#BTN_PREV,r6l
+	bne	6f:16
+	mov.b	@mpg:24,r1l
+	beq	swpr:16
+	dec.b	r1l
+	mov.b	r1l,@mpg:24
+turned:	mov.b	#1,r1l
+	mov.b	r1l,@mdirty:24
+	sub.w	r1,r1			; the data knobs wait to be really turned
+	mov.w	r1,@pseen:24
+swpr:	mov.b	r6l,@msw:24
+swal:	mov.b	#1,r1l
+	mov.b	r1l,@mswal:24
+	rts
+6:	mov.b	#4,r1l			; Range, Tune, Assign belong to the OS menu: open it, then press them
+	cmp.b	#BTN_RANGE,r6l
+	beq	7f:16
+	cmp.b	#BTN_TUNE,r6l
+	beq	7f:16
+	mov.b	#20,r1l
+	cmp.b	#BTN_ASSIGN,r6l
+	beq	7f:16
+	cmp.b	#80,r6l			; arpeggiator, octave and part buttons leave the menu open
+	bcs	8f:16
+	cmp.b	#95,r6l
+	bls	9b:16
+	bra	10f:16
+8:	cmp.b	#24,r6l
+	bcs	10f:16
+	cmp.b	#31,r6l
+	bhi	10f:16
+	mov.b	#1,r1l
+	mov.b	r1l,@mdirty:24
+	sub.w	r1,r1
+	mov.w	r1,@pseen:24
+	rts
+7:	dec.b	r1l
+	mov.b	r1l,@seqn:24
+	mov.b	r6l,@seqb:24
+	jsr	@menu_close:24
+	bra	swal:16
+10:	jmp	@menu_close:24
+
+; seqn events still to give: Menu down, up, then Page back down, up ..., then the button itself
+seq_next:
+	push.w	r1
+	dec.b	r6l
+	mov.b	r6l,@seqn:24
+	bne	1f:16
+	mov.b	@seqb:24,r6l
+	mov.b	#1,r6h
+	bra	3f:16
+1:	mov.b	@seqb+1:24,r1l		; how many given so far
+	inc.b	r1l
+	mov.b	r1l,@seqb+1:24
+	mov.b	#1,r6h
+	btst	#0,r1l
+	bne	2f:16
+	mov.b	#0xFF,r6h
+2:	mov.b	#BTN_ARPM,r6l
+	cmp.b	#3,r1l
+	bcs	4f:16
+	mov.b	#BTN_PREV,r6l
+	bra	4f:16
+3:	sub.b	r1l,r1l
+	mov.b	r1l,@seqb+1:24
+4:	pop.w	r1
+	mov.w	r6,r6
+	rts
+
+; keeps r6
+menu_close:
+	push.l	er6
+	push.l	er0
+	sub.b	r0l,r0l
+	mov.b	r0l,@menu:24
+	mov.b	@LEDS+10:24,r1h
+	and.b	#0x7D,r1h
+	mov.b	@msave:24,r0l
+	and.b	#0x82,r0l
+	or.b	r0l,r1h
+	mov.b	#10,r1l
+	jsr	@row:24
+	mov.b	@LEDS+15:24,r1h
+	and.b	#0x7F,r1h
+	mov.b	@msave+1:24,r0l
+	and.b	#0x80,r0l
+	or.b	r0l,r1h
+	mov.b	#15,r1l
+	jsr	@row:24
+	mov.l	@MSNOW:24,er1
+	mov.l	er1,@paget:24
+	push.l	er2
+	push.l	er3
+	push.l	er4
+	push.l	er5
+	jsr	@OS_LCD:24
+	pop.l	er5
+	pop.l	er4
+	pop.l	er3
+	pop.l	er2
+	pop.l	er0
+	pop.l	er6
+	rts
+
+; Menu button lit, page buttons lit when there is a page that way
+menu_leds:
+	jsr	@npages:24
+	mov.b	@mpg:24,r1l
+	mov.b	@LEDS+10:24,r1h
+	and.b	#0x7F,r1h
+	bset	#1,r1h
+	inc.b	r1l
+	cmp.b	r0l,r1l
+	bcc	1f:16
+	bset	#7,r1h
+1:	mov.b	#10,r1l
+	jsr	@row:24
+	mov.b	@LEDS+15:24,r1h
+	and.b	#0x7F,r1h
+	mov.b	@mpg:24,r1l
+	beq	2f:16
+	bset	#7,r1h
+2:	mov.b	#15,r1l
+	jmp	@row:24
+
+; r0l = pages for the mode of this part; the current page is kept inside
+npages:	jsr	@g_mode:24
+	mov.b	#1,r1l
+	mov.b	r0l,r0l
+	beq	1f:16
+	mov.b	#8,r1l
+	cmp.b	#1,r0l
+	beq	1f:16
+	mov.b	#2,r1l
+1:	mov.b	r1l,r0l
+	mov.b	@mpg:24,r1l
+	cmp.b	r0l,r1l
+	bcs	2f:16
+	mov.b	r0l,r1l
+	dec.b	r1l
+	mov.b	r1l,@mpg:24
+	mov.b	#1,r1l
+	mov.b	r1l,@mdirty:24
+2:	rts
+
+; er3 = item of line r2l (0 or 1), 0 when that line has none
+item:	push.w	r2
+	jsr	@npages:24
+	pop.w	r2
+	mov.b	@mpg:24,r1l
+	bne	1f:16
+	mov.l	#i_mode,er3
+	mov.b	r2l,r2l
+	beq	9f:16
+	sub.l	er3,er3
+9:	rts
+1:	push.w	r2
+	jsr	@g_mode:24
+	pop.w	r2
+	cmp.b	#2,r0l
+	bne	2f:16
+	mov.l	#i_quant,er3
+	mov.b	r2l,r2l
+	bne	9b:16
+	mov.l	#i_loop,er3
+	rts
+2:	sub.l	er4,er4
+	mov.b	@mpg:24,r4l
+	dec.b	r4l
+	shll.b	r4l
+	add.b	r2l,r4l
+	shll.b	r4l
+	shll.b	r4l
+	add.l	#arppages,er4
+	mov.l	@er4,er3
+	rts
+
+; r6 = {value, data knob}
+menu_pot:
+	mov.b	r6l,r2l
+	add.b	#-POT_DATA1,r2l
+	mov.b	r2l,@mline:24
+	sub.l	er4,er4
+	mov.b	r2l,r4l
+	add.l	#pseen,er4
+	mov.b	@er4,r0l
+	bne	1f:16
+	mov.b	#1,r0l			; first news of that knob on this page
+	mov.b	r0l,@er4
+	mov.b	r6h,@(2,er4)
+	rts
+1:	cmp.b	#1,r0l
+	bne	2f:16
+	mov.b	@(2,er4),r0h
+	sub.b	r6h,r0h
+	bcc	11f:16
+	neg.b	r0h
+11:	cmp.b	#6,r0h
+	bcc	12f:16
+	rts
+12:	mov.b	#2,r0l
+	mov.b	r0l,@er4
+2:	push.w	r6
+	jsr	@item:24
+	pop.w	r6
+	mov.l	er3,er3
+	beq	9f:16
+	mov.b	@(17,er3),r1l		; choices
+	beq	9f:16
+	cmp.l	#i_mode,er3
+	bne	3f:16
+	mov.b	@MODE:24,r0l
+	cmp.b	#2,r0l
+	beq	3f:16
+	dec.b	r1l			; no loops in Program mode
+3:	mulxu.b	r6h,r1
+	mov.b	r1h,r1l
+	push.w	r1
+	mov.l	@(4,er3),er5
+	push.l	er3
+	jsr	@er5
+	pop.l	er3
+	pop.w	r1
+	cmp.b	r0l,r1l
+	beq	9f:16
+	mov.l	@(8,er3),er5
+	jsr	@er5
+	mov.b	#1,r0l
+	mov.b	r0l,@mdirty:24
+9:	rts
+
+; both lines
+menu_draw:
+	mov.l	#LCDBUF,er6
+	mov.b	#44,r0l
+	mov.b	#' ',r0h
+1:	mov.b	r0h,@er6
+	adds	#1,er6
+	dec.b	r0l
+	bne	1b:16
+	jsr	@npages:24
+	mov.b	@mpg:24,r0l
+	bne	3f:16
+	jsr	@cpart:24		; page 1
+	mov.l	#t_prog,er5
+	cmp.b	#6,r3l
+	beq	2f:16
+	add.b	#0x31,r3l
+	mov.b	r3l,@t_part+5:24
+	mov.l	#t_part,er5
+2:	mov.l	er5,@ulabel:24
+	mov.l	#i_mode,er3
+	mov.l	#LCDBUF,er6
+	jsr	@line:24
+	jsr	@cpart:24
+	cmp.b	#6,r3l
+	beq	21f:16
+	mov.b	#5,r3l
+22:	mov.b	r3l,r1l
+	shll.b	r1l
+	add.b	r3l,r1l
+	extu.w	r1
+	extu.l	er1
+	add.l	#(LCDBUF+22),er1
+	mov.b	r3l,r0l
+	add.b	#0x31,r0l
+	mov.b	r0l,@er1
+	dec.b	r3l
+	bpl	22b:16
+	jmp	@parts_line:24
+21:	mov.l	#t_noloop,er5
+	mov.l	#(LCDBUF+22),er6
+	jmp	@puts:24
+3:	jsr	@g_mode:24
+	cmp.b	#2,r0l
+	bne	5f:16
+	jsr	@g_loop:24
+	cmp.b	#5,r0l
+	bne	4f:16
+	mov.l	#t_empty,er5		; nothing yet: say how
+	mov.l	#LCDBUF,er6
+	jsr	@puts:24
+	jsr	@cpart:24
+	add.b	#0x31,r3l
+	mov.b	r3l,@t_how+13:24
+	mov.l	#t_how,er5
+	mov.l	#(LCDBUF+22),er6
+	jmp	@puts:24
+4:	jsr	@cpart:24
+	jsr	@len_ptr:24
+	mov.l	#t_loop,er5
+	mov.w	@er4,r1
+	beq	41f:16
+	mov.l	#t_loop1,er5
+	cmp.w	#96,r1
+	beq	41f:16
+	mov.l	#t_loop2,er5
+	cmp.w	#192,r1
+	beq	41f:16
+	mov.l	#t_loop4,er5
+41:	mov.l	er5,@ulabel:24
+5:	mov.b	#0,r2l
+	jsr	@item:24
+	mov.l	#LCDBUF,er6
+	jsr	@line:24
+	mov.b	#1,r2l
+	jsr	@item:24
+	mov.l	#(LCDBUF+22),er6
+; er3 item, er6 place: label on the left, value on the right of 20 columns
+line:	push.l	er6
+	mov.l	@er3,er5
+	bne	1f:16
+	mov.l	@ulabel:24,er5
+1:	jsr	@puts:24
+	push.l	er3
+	mov.l	@(4,er3),er5
+	jsr	@er5
+	pop.l	er3
+	pop.l	er6
+	mov.l	@(12,er3),er5
+	beq	6f:16
+2:	mov.b	r0l,r0l			; name number r0l
+	beq	4f:16
+3:	mov.b	@er5+,r0h
+	bne	3b:16
+	dec.b	r0l
+	bra	2b:16
+4:	mov.l	er5,er4			; its length
+5:	mov.b	@er4+,r0h
+	bne	5b:16
+	sub.l	er5,er4
+	add.l	#21,er6
+	sub.l	er4,er6
+	jmp	@puts:24
+6:	mov.b	#100,r1l		; a number, three digits
+	add.l	#17,er6
+	jsr	@digit:24
+	mov.b	#10,r1l
+	jsr	@digit:24
+	add.b	#0x30,r0l
+	mov.b	r0l,@er6
+	rts
+digit:	extu.w	r0
+	divxu.b	r1l,r0			; r0l quotient, r0h rest
+	add.b	#0x30,r0l
+	mov.b	r0l,@er6
+	adds	#1,er6
+	mov.b	r0h,r0l
+	rts
+; zero-ended text er5 -> er6
+puts:	mov.b	@er5+,r0h
+	beq	1f:16
+	mov.b	r0h,@er6
+	adds	#1,er6
+	bra	puts:16
+1:	rts
+
+; ---- settings: g_ gives the choice in r0l, s_ sets choice r1l
+; 0 off, 1 arpeggio, 2 loop
+g_mode:	jsr	@cpart:24
+	cmp.b	#6,r3l
+	bne	1f:16
+	jsr	@aptr:24
+	mov.b	@(10,er4),r0h
+	sub.b	r0l,r0l
+	cmp.b	#0x48,r0h
+	bne	9f:16
+	mov.b	#1,r0l
+9:	rts
+1:	jsr	@arp_flag:24
+	mov.b	#1,r0l
+	btst	#4,r0h
+	bne	9b:16
+	mov.b	@state:24,r0h
+	beq	2f:16
+	mov.b	#2,r0l
+	mov.b	@rpart:24,r0h
+	cmp.b	r0h,r3l
+	beq	9b:16
+2:	jsr	@len_ptr:24
+	mov.w	@er4,r1
+	beq	3f:16
+	jsr	@mute_ptr:24
+	mov.b	#2,r0l
+	mov.b	@er4,r0h
+	beq	9b:16
+	sub.b	r0l,r0l
+	rts
+3:	mov.b	@lsel:24,r0h		; no loop yet: what the owner chose
+	mov.b	#2,r0l
+	btst	r3l,r0h
+	bne	9b:16
+	sub.b	r0l,r0l
+	rts
+s_mode:	push.w	r1
+	jsr	@cpart:24
+	pop.w	r1
+	cmp.b	#6,r3l
+	beq	arp_sw:16
+	mov.b	@lsel:24,r0l
+	bclr	r3l,r0l
+	cmp.b	#2,r1l
+	bne	1f:16
+	bset	r3l,r0l
+1:	mov.b	r0l,@lsel:24
+	cmp.b	#2,r1l
+	beq	4f:16
+	push.w	r1
+	mov.b	@state:24,r0l		; leaving the loop: its take ends, the loop is kept, silent
+	beq	2f:16
+	mov.b	@rpart:24,r0l
+	cmp.b	r0l,r3l
+	bne	2f:16
+	jsr	@stop_rec:24
+2:	jsr	@cpart:24
+	jsr	@loop_mute:24
+	pop.w	r1
+	bra	arp_sw:16
+4:	jsr	@arp_off:24		; loop: heard again if there is one
+	jsr	@mute_ptr:24
+	mov.b	@er4,r0l
+	beq	5f:16
+	jmp	@toggle:24
+5:	rts
+; arpeggiator on (r1l = 1) or off, for the part shown
+arp_sw:	push.w	r1
+	mov.b	r1l,r0h
+	jsr	@arp_led:24
+	pop.w	r1
+	mov.b	#73,r0l
+	sub.b	r1l,r0l
+	mov.b	r0l,r1l
+; packed NRPN 1, value r1l, as if the OS menu had done it
+knob1:	mov.b	#0x81,r6l
+knob:	jsr	@fresh:24
+	mov.b	r1l,r6h
+	mov.w	#6,e6
+	push.w	r2
+	push.w	r3
+	jmp	@OS_KNOB:24
+
+; the OS drops a knob value equal to the last one it sent: make it forget. Keeps all but r0h
+fresh:	sub.b	r0h,r0h
+	mov.b	r0h,@LASTKNOB:24
+	rts
+
+; 0 playing, 1 muted, 2 waiting, 3 recording, 4 layer, 5 empty
+g_loop:	jsr	@cpart:24
+	mov.b	@state:24,r0l
+	beq	1f:16
+	mov.b	@rpart:24,r0h
+	cmp.b	r0h,r3l
+	bne	1f:16
+	inc.b	r0l
+	rts
+1:	jsr	@len_ptr:24
+	mov.b	#5,r0l
+	mov.w	@er4,r1
+	beq	2f:16
+	jsr	@mute_ptr:24
+	mov.b	@er4,r0l
+2:	rts
+g_quant: jsr	@cpart:24
+	jsr	@grid_of:24
+	mov.w	@qg:24,r0
+	mov.b	#6,r1l
+	divxu.b	r1l,r0
+	rts
+s_quant: push.w	r1
+	jsr	@cpart:24
+	pop.w	r1
+	mov.b	#6,r1h
+	mulxu.b	r1h,r1
+	jmp	@set_grid:24
+
+; r0l minus r1l when below r1h, else 0
+within:	sub.b	r1l,r0l
+	cmp.b	r1h,r0l
+	bcs	1f:16
+	sub.b	r0l,r0l
+1:	rts
+g_style: jsr	@bptr:24
+	mov.b	@er4,r0l
+	mov.w	#0x044C,r1
+	bra	within:16
+s_style: push.w	r1
+	jsr	@bptr:24
+	pop.w	r1
+	add.b	#0x4C,r1l
+	mov.b	@bown:24,r0l
+	bne	1f:16
+	cmp.b	#0x4F,r1l		; User V has no number of its own in that NRPN
+	beq	1f:16
+	jmp	@knob1:24
+1:	mov.b	r1l,@er4
+	rts
+g_patt:	jsr	@bptr:24
+	mov.b	@(1,er4),r0l
+	and.b	#0x7F,r0l
+	rts
+s_patt:	push.w	r1
+	jsr	@bptr:24
+	pop.w	r1
+	mov.b	@bown:24,r0l
+	beq	1f:16
+	mov.b	r1l,@(1,er4)
+	rts
+1:	mov.b	#3,r6l
+	jmp	@knob:24
+g_step:	jsr	@aptr:24
+	mov.b	@(12,er4),r0l
+	mov.w	#(34*256+1),r1
+	bra	within:16
+s_step:	mov.b	#0xEE,r6l
+	jmp	@knob:24
+g_rest:	jsr	@aptr:24
+	mov.b	@(3,er4),r0l
+	add.b	#-0x4A,r0l
+	beq	1f:16
+	mov.b	#1,r0l
+1:	rts
+s_rest:	add.b	#0x4A,r1l
+	jmp	@knob1:24
+g_hold:	jsr	@aptr:24
+	mov.b	@(8,er4),r0l
+	mov.w	#0x024F,r1
+	bra	within:16
+s_hold:	add.b	#0x4F,r1l
+	jmp	@knob1:24
+g_time:	jsr	@aptr:24
+	mov.b	@(5,er4),r0l
+	mov.w	#0x0551,r1
+	bra	within:16
+s_time:	add.b	#0x51,r1l
+	jmp	@knob1:24
+g_vel:	jsr	@aptr:24
+	mov.b	@(2,er4),r0l
+	mov.w	#0x0456,r1
+	bra	within:16
+s_vel:	add.b	#0x56,r1l
+	jmp	@knob1:24
+g_of:	jsr	@aptr:24		; order * 2 + fill in
+	mov.b	@(4,er4),r0l
+	mov.w	#0x067A,r1
+	bra	within:16
+g_order: jsr	@g_of:24
+	shlr.b	r0l
+	rts
+g_fill:	jsr	@g_of:24
+	and.b	#1,r0l
+	rts
+s_order: push.w	r1
+	jsr	@g_of:24
+	pop.w	r1
+	and.b	#1,r0l
+	shll.b	r1l
+	bra	s_of:16
+s_fill:	push.w	r1
+	jsr	@g_of:24
+	pop.w	r1
+	and.b	#0xFE,r0l
+s_of:	add.b	r0l,r1l
+	add.b	#0x7A,r1l
+	jmp	@knob1:24
+g_trans: jsr	@aptr:24
+	mov.b	@(11,er4),r0h
+	sub.b	r0l,r0l
+	cmp.b	#0x5C,r0h
+	bne	1f:16
+	mov.b	#1,r0l
+1:	rts
+s_trans: mov.b	#0x5D,r0l
+	sub.b	r1l,r0l
+	mov.b	r0l,r1l
+	jmp	@knob1:24
+g_to:	jsr	@aptr:24
+	mov.b	@(9,er4),r0h
+	mov.b	#2,r0l
+	btst	#5,r0h
+	bne	1f:16
+	dec.b	r0l
+	btst	#6,r0h
+	bne	1f:16
+	dec.b	r0l
+1:	rts
+s_to:	add.b	#0x66,r1l
+	jmp	@knob1:24
+chptr:	jsr	@cpart:24
+	sub.l	er4,er4
+	mov.b	r3l,r4l
+	mov.b	#0x58,r4h
+	mulxu.b	r4h,r4
+	add.l	#ARPCHAN,er4
+	rts
+g_chan:	jsr	@chptr:24
+	mov.b	@er4,r0l
+	mov.w	#0x1100,r1
+	jmp	@within:24
+s_chan:	push.w	r1
+	jsr	@chptr:24
+	pop.w	r1
+	mov.b	r1l,@er4
+	rts
+voc:	jsr	@aptr:24
+	add.l	#-31,er4
+	mov.b	@er4,r0h
+	sub.b	r0l,r0l
+	rts
+g_const: jsr	@voc:24
+	btst	#5,r0h
+	beq	1f:16
+	inc.b	r0l
+1:	rts
+s_const: add.b	#0x46,r1l
+	jmp	@knob1:24
+g_range: jsr	@voc:24
+	btst	#6,r0h
+	beq	1f:16
+	inc.b	r0l
+1:	rts
+s_range: add.b	#0x4E,r1l
+	mov.b	#0xEE,r6l
+	jmp	@knob:24
+
+	.balign 4
+	.macro ITEM label,get,set,names,n
+	.long	\label,\get,\set,\names
+	.word	\n,0
+	.endm
+i_mode:	ITEM	0,g_mode,s_mode,n_mode,3
+i_loop:	ITEM	0,g_loop,0,n_loop,0
+i_quant: ITEM	l_quant,g_quant,s_quant,n_quant,3
+i_style: ITEM	l_style,g_style,s_style,n_style,4
+i_patt:	ITEM	l_patt,g_patt,s_patt,0,128
+i_step:	ITEM	l_step,g_step,s_step,n_step,34
+i_rest:	ITEM	l_rest,g_rest,s_rest,n_rest,2
+i_hold:	ITEM	l_hold,g_hold,s_hold,n_hold,2
+i_time:	ITEM	l_time,g_time,s_time,n_time,5
+i_order: ITEM	l_order,g_order,s_order,n_order,3
+i_vel:	ITEM	l_vel,g_vel,s_vel,n_vel,4
+i_fill:	ITEM	l_fill,g_fill,s_fill,n_offon,2
+i_trans: ITEM	l_trans,g_trans,s_trans,n_offon,2
+i_to:	ITEM	l_to,g_to,s_to,n_to,3
+i_chan:	ITEM	l_chan,g_chan,s_chan,n_chan,17
+i_const: ITEM	l_const,g_const,s_const,n_offon,2
+i_range: ITEM	l_range,g_range,s_range,n_onoff,2
+arppages:
+	.long	i_style,i_patt, i_step,i_rest, i_hold,i_time, i_order,i_vel
+	.long	i_fill,i_trans, i_to,i_chan, i_const,i_range
+l_quant: .asciz "Quantise"
+l_style: .asciz "Style"
+l_patt:	.asciz	"Pattern"
+l_step:	.asciz	"Step length"
+l_rest:	.asciz	"Restart"
+l_hold:	.asciz	"Latch"
+l_time:	.asciz	"Timing"
+l_order: .asciz "Note order"
+l_vel:	.asciz	"Velocity"
+l_fill:	.asciz	"Fill in"
+l_trans: .asciz "Transpose zone"
+l_to:	.asciz	"Notes to"
+l_chan:	.asciz	"MIDI channel"
+l_const: .asciz "Constant pitch"
+l_range: .asciz "Output ranging"
+n_mode:	.ascii	"OFF\0ARP\0LOOP\0"
+n_loop:	.ascii	"PLAYING\0MUTED\0WAITING NOTE\0RECORDING\0LAYER\0"
+n_quant: .ascii	"Off\0001/16\0001/8\0"
+n_style: .ascii	"Single\0Chord\0User U\0User V\0"
+n_step:	.ascii	"1/32T\0001/32\0001/16T\0001/16\0001/8T\0001/16.\0001/8\0001/4T\0001/8.\0001/4\0001/2T\0001/4.\0001/2\0001 bar T\0001/2.\000"
+	.ascii	"1 bar\0002 bar T\0001 bar.\0002 bars\0004 bar T\0003 bars\0005 bar T\0004 bars\0003 bar.\0007 bar T\0005 bars\0008 bar T\0006 bars\000"
+	.ascii	"7 bars\0005 bar.\0008 bars\0006 bar.\0007 bar.\0008 bar.\000"
+n_rest:	.ascii	"Each key\0Never\0"
+n_hold:	.ascii	"Forever\0Once\0"
+n_time:	.ascii	"Free\0On beat\0Relaxed\0On beat, lock\0Relaxed, lock\0"
+n_order: .ascii	"Up\0Down\0Played\0"
+n_vel:	.ascii	"Played\0Full\0Half\0Pattern\0"
+n_offon: .ascii	"Off\0On\0"
+n_onoff: .ascii	"On\0Off\0"
+n_to:	.ascii	"Nova\0Nova + MIDI\0MIDI\0"
+n_chan:	.ascii	"Input\0001\0002\0003\0004\0005\0006\0007\0008\0009\00010\00011\00012\00013\00014\00015\00016\0"
+t_prog:	.asciz	"Program"
+t_noloop: .asciz "Loops in Performance"
+t_empty: .asciz	"Empty"
+t_loop:	.asciz	"Loop"
+t_loop1: .asciz	"Loop 1 bar"
+t_loop2: .asciz	"Loop 2 bars"
+t_loop4: .asciz	"Loop 4 bars"
+	.balign 4
+
 ; ------------------------------------------------------------- clock
 my_tick:
 	SAVEALL
@@ -1649,6 +2567,25 @@ ucount:	.word 0
 qg:	.word 6
 code:	.word 0
 muted:	.space 6
+menu:	.byte 0		; 1 = our arpeggiator menu is on the screen
+mpg:	.byte 0
+mdirty:	.byte 0
+mswal:	.byte 0
+msw:	.byte 0xFF
+mline:	.byte 0
+bown:	.byte 0
+msave:	.byte 0,0
+seqn:	.byte 0
+seqb:	.byte 0,0
+lsel:	.byte 0		; parts set to LOOP that have no loop yet
+arpw:	.byte 0		; parts whose arpeggiator was on last time
+	.balign 2
+pseen:	.byte 0,0,0,0	; data knobs: 0 unknown, 1 first place known, 2 turned; then those places
+t_part:	.asciz	"Part 1"
+t_how:	.asciz	"Latch + Part 1 = rec"
+	.balign 4
+ulabel:	.long 0
+	.global menu, mpg, lsel, arpw
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF
