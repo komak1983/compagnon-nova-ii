@@ -3,7 +3,7 @@
 **Français** · [English](#english)
 
 
-Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à clavier du constructeur anglais Novation : une seule page web, sans rien à installer.
+Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à clavier du constructeur anglais Novation : une seule page web, sans rien à installer. Le logiciel est en français ou en anglais, avec un bouton en haut à droite.
 
 ![La façade : tous les réglages du son sur un seul écran](docs/img/facade.png)
 
@@ -43,7 +43,7 @@ Auteur : Simon (komakgame), suite de son éditeur « Komak Nova Edit » fait ave
 
 [Français](#readme) · **English**
 
-A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesizer made by the English company Novation: a single web page, nothing to install. The app itself is in French; the panel keeps the Nova's own English names.
+A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesizer made by the English company Novation: a single web page, nothing to install. The app is in English or French: use the button at the top right.
 
 - **Edit sounds**: every setting on one panel, laid out like the Nova's, with no submenus. It also follows the synth's real knobs.
 - **Keep your sounds**: save the whole memory to a file, put it back, return to the factory sounds.
@@ -53,7 +53,7 @@ A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesize
 
 1. Connect both MIDI cables (IN and OUT) between the computer and the Nova.
 2. Download `index.html` and open it in **Chrome** or **Edge** (Safari does not support MIDI).
-3. Click **Connecter** (connect), then start with a backup.
+3. Click **Connect**, then start with a backup.
 
 ## Good to know
 

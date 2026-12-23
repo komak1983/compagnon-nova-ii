@@ -1,2 +1,3 @@
-s=open('src.html').read();s=s.replace('/*PARAMS*/',open('params.json').read()).replace('/*LOOPER*/',open('looper.json').read())
+s=open('src.html').read()
+for k in('params','looper','en'):s=s.replace('/*%s*/'%k.upper(),open(k+'.json').read())
 open('../index.html','w').write(s);print(len(s))

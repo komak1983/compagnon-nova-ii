@@ -14,6 +14,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 ## Where things are
 - `source/src.html`: the page (vanilla JS, one file, Chrome/Edge, works from file://). `source/make.py` builds `index.html`: edit the source, never `index.html`.
 - `source/params.json`: `P` = [group, name, NRPN msb (-1 = CC), lsb or CC, offset in the sound, signed]; `O` = [group, name, packed lsb, offset, [[value, label]...], value base]. Offsets were measured, and agree with Simon's own 2011 Max editor made on the real synth.
+- `source/en.json`: the page's English. The French text in `src.html` is the key, `{0}` `{1}` stand for what varies; `el`, `lcd` and `info` translate through `tr`. Any new French text needs its line here (`tests/e2l.js` looks for forgotten ones).
 - `source/looper.json`: the looper as a patch (changed bytes + our code), made by `make_patch.py`.
 - `looper/looper.s`: the looper (H8/300H assembly); hooks are listed in `looper/build.py`.
 - `simulateur/`: `board.hpp` the machine, `rig.hpp` helpers, `srv.cpp` a Nova on stdin/stdout (commands in its first line), and the looper's tests.

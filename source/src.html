@@ -56,7 +56,7 @@ main.wide{max-width:1560px;padding:14px}
 .dim{opacity:.16!important}.hit{outline:3px solid #ffb400;outline-offset:2px;border-radius:4px}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s6,.s7,.s8{grid-column:span 12}}@media(max-width:700px){.nova>.sec,.nova>.col,.col>.h{grid-column:span 12}}
 </style></head><body>
-<header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn">Connecter</button></div>
+<header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn"></button><button class="b alt" id="blang"></button></div>
 <nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
 <main>
 <section id="t-sons">
@@ -91,7 +91,12 @@ main.wide{max-width:1560px;padding:14px}
 <script>
 "use strict";
 const PARAMS=/*PARAMS*/,LOOPER=/*LOOPER*/;
-const $=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n.startsWith('on')?e.addEventListener(n.slice(2),v):n==='class'?e.className=v:v===true?e.setAttribute(n,''):v!==false&&v!=null&&e.setAttribute(n,v);e.append(...k.filter(x=>x!=null));return e};
+/* ---- French and English: the French text is the key, {0} {1} stand for what varies ---- */
+const EN=/*EN*/;let lang='fr';
+const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
+function tr(s){if(lang==='fr'||typeof s!=='string')return s;if(Object.hasOwn(EN,s))return EN[s];if(s.includes('\n'))return s.split('\n').map(tr).join('\n');for(const[r,v]of forms){const m=r.exec(s);if(m)return v.replace(/\{(\d)\}/g,(_,i)=>tr(m[+i+1]))}return s}
+const nameOf=n=>lang==='fr'||Object.hasOwn(EN,n)?tr(n):n.split(/( [<>] )/).map(tr).join(''),tip=(g,n,t)=>tr(g)+(lang==='fr'?' : ':': ')+nameOf(n)+(t?', '+tr(t):'');
+const $=s=>document.querySelector(s),el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n.startsWith('on')?e.addEventListener(n.slice(2),v):n==='class'?e.className=v:v===true?e.setAttribute(n,''):v!==false&&v!=null&&e.setAttribute(n,n==='placeholder'||n==='aria-label'||n==='title'?tr(v):v);e.append(...k.filter(x=>x!=null).map(tr));return e};
 /* ---- steady clock, also when the window is in the background ---- */
 const SPEED=window.__novaSpeed||1;
 let sleep=ms=>new Promise(r=>setTimeout(r,ms/SPEED));
@@ -131,12 +136,13 @@ let db;const dbp=new Promise((ok,no)=>{const r=indexedDB.open('nova2',1);r.onupg
 const tx=(mode,f)=>dbp.then(d=>new Promise((ok,no)=>{const t=d.transaction('lib',mode),q=f(t.objectStore('lib'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)}));
 const all=()=>tx('readonly',s=>s.getAll()),put=x=>tx('readwrite',s=>s.put(x)),del=id=>tx('readwrite',s=>s.delete(id)),get=id=>tx('readonly',s=>s.get(id));
 const pref={get(k){try{return localStorage.getItem('nova2.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('nova2.'+k,v)}catch(e){}}};
-const stamp=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}),fstamp=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`};
+const stamp=d=>new Date(d).toLocaleString(lang==='fr'?'fr-FR':'en-GB',{dateStyle:'medium',timeStyle:'short'}),fstamp=d=>{const p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`};
 function download(name,bytes){const a=el('a',{href:URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'})),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 /* ---- connection ---- */
 let access,out,inp,nova=null,busy=false,hear=new Set();
-const lcd=t=>$('#lcd').textContent=t;
-function idle(){lcd(nova?`Nova II connecté\n${nova.os}`:'Nova non connecté\nBranche les deux câbles MIDI');document.querySelectorAll('[data-need]').forEach(b=>b.disabled=!nova||busy);$('#bconn').disabled=busy;$('#bconn').textContent=nova?'Vérifier':'Connecter'}
+let said='',told='Tourne un bouton à la souris, de haut en bas, ou tape sa valeur. Rien n’est écrit dans le Nova tant que tu ne ranges pas le son.';
+const lcd=t=>$('#lcd').textContent=tr(said=t),info=t=>$('#liveinfo').textContent=tr(told=t);
+function idle(){lcd(nova?`Nova II connecté\n${nova.os}`:'Nova non connecté\nBranche les deux câbles MIDI');document.querySelectorAll('[data-need]').forEach(b=>b.disabled=!nova||busy);$('#bconn').disabled=busy;$('#bconn').textContent=tr(nova?'Vérifier':'Connecter');$('#blang').disabled=busy}
 function setBusy(b){busy=b;idle();document.querySelectorAll('[data-idle]').forEach(x=>x.disabled=b||(x.dataset.idle==='nova'&&!nova))}
 function listen(){for(const i of access.inputs.values())i.onmidimessage=e=>{const d=e.data;if(d[0]===0xF0){for(const f of[...hear])f(d,i)}else if(i===inp&&d[0]>=0x80&&d[0]<0xF0)follow(d)}}
 async function openMidi(){if(access)return;if(!navigator.requestMIDIAccess)throw Error('Ce navigateur ne gère pas le MIDI. Ouvre ce fichier avec Chrome ou Edge.');access=await navigator.requestMIDIAccess({sysex:true});listen();access.onstatechange=()=>{listen();ports();if(out&&out.state==='disconnected'){nova=out=inp=null;idle()}};ports()}
@@ -149,7 +155,7 @@ async function connect(quiet){if(busy)return false;try{await openMidi();lcd('Je 
 /* ---- transfers ---- */
 let stopIt=false,lock=null;
 function job(title){stopIt=false;const d=$('#dlg'),p=el('progress',{max:1,value:0}),t=el('p',{class:'soft'}),b=el('button',{class:'b alt',onclick:()=>{stopIt=true}},'Arrêter');d.replaceChildren(el('h2',{},title),t,p,el('div',{class:'row',style:'margin-top:16px'},b));d.oncancel=e=>e.preventDefault();if(!d.open)d.showModal();setBusy(true);navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});
- return{at(v,m){p.value=v;t.textContent=m;lcd(title+'\n'+m)},stop(on){b.hidden=!on},end(){d.close();lock?.release().catch(()=>{});lock=null;setBusy(false)}}}
+ return{at(v,m){p.value=v;t.textContent=tr(m);lcd(title+'\n'+m)},stop(on){b.hidden=!on},end(){d.close();lock?.release().catch(()=>{});lock=null;setBusy(false)}}}
 const left=s=>s>90?`encore ${Math.round(s/60)} min`:`encore ${Math.max(1,Math.round(s))} s`;
 async function sendAll(ms,gap,j,label){const dur=m=>m.length*.32+gap;let rest=ms.reduce((a,m)=>a+dur(m),0);for(let i=0;i<ms.length;i++){if(stopIt)throw Error('stop');out.send(ms[i]);j.at((i+1)/ms.length,`${label} ${i+1} sur ${ms.length}, ${left(rest/1000)}`);rest-=dur(ms[i]);await sleep(dur(ms[i]))}}
 const WANT={};(()=>{for(const b of[5,6,7,8])for(let n=0;n<128;n++){WANT[`2.${b}.${n}`]=1;WANT[`31.${b}.${n}`]=1}for(const b of[18,19,20,21])for(let n=0;n<50;n++){WANT[`2.${b}.${n}`]=1;WANT[`31.${b}.${n}`]=1}for(const b of[1,2])for(let n=0;n<128;n++){WANT[`7.${b}.${n}`]=1;WANT[`33.${b}.${n}`]=1}WANT['15']=1;WANT['21']=1})();
@@ -158,7 +164,7 @@ function check(ms){const have=new Set(ms.map(key)),miss=Object.keys(WANT).filter
 async function fetchAll(j){const got=[];let last=performance.now();const f=(d,i)=>{if(i===inp&&isNova(d)&&d[7]<0x23){got.push(Uint8Array.from(d));last=performance.now()}};hear.add(f);try{out.send(sx(0x11));last=performance.now();while(true){await sleep(120);if(stopIt)throw Error('stop');j.at(got.length/COUNT,`${got.length} messages reçus sur ${COUNT}`);const q=(performance.now()-last)*SPEED;if(got.length>=COUNT&&q>600)break;if(q>(got.length?4000:3000))break}}finally{hear.delete(f)}
  if(!got.length)throw Error('Le Nova n’a rien envoyé. Vérifie le câble MIDI OUT du Nova.');return got}
 const fail=e=>{if(e.message!=='stop')tell('Ça n’a pas marché',e.message)};
-async function backup(name,kind='full'){const j=job('Sauvegarde du Nova');let r=null;try{const ms=await fetchAll(j),c=check(ms),d=new Date();r={id:'b'+Date.now(),name:name||'Sauvegarde du '+stamp(d),date:+d,kind,ok:c.ok,os:nova.os,data:join(ms)};await put(r);if(c.ok)download(`NovaII_${kind==='usine'?'usine':'sauvegarde'}_${fstamp(d)}.syx`,r.data);j.end();if(c.ok)tell('Sauvegarde terminée','Tout est là : 2 450 messages reçus. Le fichier est dans tes Téléchargements.');else tell('Sauvegarde incomplète',`Il manque ${c.miss} messages. Recommence ; si ça se répète, essaie une autre interface MIDI.`)}catch(e){j.end();fail(e)}draw();return r}
+async function backup(name,kind='full'){const j=job('Sauvegarde du Nova');let r=null;try{const ms=await fetchAll(j),c=check(ms),d=new Date();r={id:'b'+Date.now(),name:tr(name||'Sauvegarde du '+stamp(d)),date:+d,kind,ok:c.ok,os:nova.os,data:join(ms)};await put(r);if(c.ok)download(`NovaII_${tr(kind==='usine'?'usine':'sauvegarde')}_${fstamp(d)}.syx`,r.data);j.end();if(c.ok)tell('Sauvegarde terminée','Tout est là : 2 450 messages reçus. Le fichier est dans tes Téléchargements.');else tell('Sauvegarde incomplète',`Il manque ${c.miss} messages. Recommence ; si ça se répète, essaie une autre interface MIDI.`)}catch(e){j.end();fail(e)}draw();return r}
 /* ---- content of a backup ---- */
 const BANK={5:'A',6:'B',7:'C',8:'D',18:'Batterie a',19:'Batterie b',20:'Batterie c',21:'Batterie d'},pad=n=>String(n).padStart(3,'0'),txt=(m,o)=>String.fromCharCode(...m.slice(o,o+16)).replace(/[^ -~]/g,' ').trim()||'(sans nom)';
 const isP=m=>m[7]===2||m[7]===31,PARTS=[['progA','Sons banque A',m=>isP(m)&&m[8]===5],['progB','Sons banque B',m=>isP(m)&&m[8]===6],['progC','Sons banque C',m=>isP(m)&&m[8]===7],['progD','Sons banque D',m=>isP(m)&&m[8]===8],['drum','Batteries',m=>isP(m)&&m[8]>=18],['perf','Performances',m=>[7,33,28].includes(m[7])],['patt','Patterns d’arpège',m=>[12,34].includes(m[7])],['glob','Réglages généraux du Nova',m=>[15,21].includes(m[7])]];
@@ -211,15 +217,15 @@ function control(kind,label,tip,lo,hi,zero,fmt,parse,send){let v=zero,known=fals
  show();return{root,set,get:()=>v}}
 const used=new Set();
 function ctl(kind,label,g,n){const i=PARAMS.P.findIndex(p=>p[0]===g&&p[1]===n);if(i<0)throw Error('réglage inconnu '+g+' / '+n);used.add(i);const[,,m,l,o,sg]=PARAMS.P[i],z=sg?64:0;
- const c=control(kind,label,g+' : '+n,0,127,z,v=>String(v-z),t=>{const x=parseInt(t,10);return isNaN(x)?null:x+z},v=>sendParam(m,l,v));
- byCmd.set(m+'.'+l,v=>c.set(v));rowsOf.push({g,n,i,el:c.root,set(d){if(o>=0&&d[o]!=null)c.set(d[o])},get:()=>c.get()-z,put(x){c.set(x+z,true)}});return c.root}
-function optKnob(label,g,n){const i=PARAMS.O.findIndex(p=>p[0]===g&&p[1]===n);used.add('o'+i);const[,,l,o,vs,off]=PARAMS.O[i],base=vs[0][0],mid=(vs.length-1)/2,c=control('knob',label,g+' : '+n,0,vs.length-1,mid,k=>vs[k][1],t=>{const x=parseInt(t,10);return isNaN(x)?null:x+mid},k=>sendOpt(l,base+k,i));
- const from=d=>{const x=d[o];c.set(off?x-off:x<vs.length?x:x-base)};for(let k=0;k<vs.length;k++)byCmd.set(l+'='+(base+k),()=>c.set(k));rowsOf.push({g,n,el:c.root,set:from,get:()=>c.get()-mid,put:x=>c.set(x+mid,true)});return c.root}
-function leds(g,n,labels){const i=PARAMS.O.findIndex(p=>p[0]===g&&p[1]===n);used.add('o'+i);const[,,l,o,vs]=PARAMS.O[i];let cur=-1;const bs=vs.map(([x,t],k)=>el('button',{class:'led',type:'button','aria-pressed':'false',title:g+' : '+n+', '+t,onclick:()=>{pick(k);sendOpt(l,x,i)}},el('i'),labels?labels[k]:t)),pick=k=>{cur=k;bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))},r=el('div',{class:'leds',role:'group','aria-label':g+' : '+n},...bs);
- vs.forEach(([x],k)=>byCmd.set(l+'='+x,()=>pick(k)));rowsOf.push({g,n,el:r,set(d){const x=d[o],k=vs.findIndex(a=>a[0]===x);pick(k>=0?k:x<vs.length?x:-1)},get:()=>cur,put:k=>bs[k].click()});return r}
+ const c=control(kind,label,tip(g,n),0,127,z,v=>String(v-z),t=>{const x=parseInt(t,10);return isNaN(x)?null:x+z},v=>sendParam(m,l,v));
+ byCmd.set(m+'.'+l,v=>c.set(v));rowsOf.push({g,n,i,el:c.root,set(d){if(o>=0&&d[o]!=null)c.set(d[o])},get:()=>c.get()-z,put(x){c.set(x+z,true)},mirror(x){c.set(x+z)}});return c.root}
+function optKnob(label,g,n){const i=PARAMS.O.findIndex(p=>p[0]===g&&p[1]===n);used.add('o'+i);const[,,l,o,vs,off]=PARAMS.O[i],base=vs[0][0],mid=(vs.length-1)/2,c=control('knob',label,tip(g,n),0,vs.length-1,mid,k=>vs[k][1],t=>{const x=parseInt(t,10);return isNaN(x)?null:x+mid},k=>sendOpt(l,base+k,i));
+ const from=d=>{const x=d[o];c.set(off?x-off:x<vs.length?x:x-base)};for(let k=0;k<vs.length;k++)byCmd.set(l+'='+(base+k),()=>c.set(k));rowsOf.push({g,n,el:c.root,set:from,get:()=>c.get()-mid,put:x=>c.set(x+mid,true),mirror:x=>c.set(x+mid)});return c.root}
+function leds(g,n,labels){const i=PARAMS.O.findIndex(p=>p[0]===g&&p[1]===n);used.add('o'+i);const[,,l,o,vs]=PARAMS.O[i];let cur=-1;const bs=vs.map(([x,t],k)=>el('button',{class:'led',type:'button','aria-pressed':'false',title:tip(g,n,t),onclick:()=>{pick(k);sendOpt(l,x,i)}},el('i'),labels?labels[k]:t)),pick=k=>{cur=k;bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))},r=el('div',{class:'leds',role:'group','aria-label':tip(g,n)},...bs);
+ vs.forEach(([x],k)=>byCmd.set(l+'='+x,()=>pick(k)));rowsOf.push({g,n,el:r,set(d){const x=d[o],k=vs.findIndex(a=>a[0]===x);pick(k>=0?k:x<vs.length?x:-1)},get:()=>cur,put:k=>bs[k].click(),mirror:pick});return r}
 /* a row of lit buttons for the settings that share a byte with others */
-function row(g,n,labels,read,send){let cur=-1;const pick=k=>{cur=k;bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))},bs=labels.map((t,k)=>el('button',{class:'led',type:'button','aria-pressed':'false',title:g+' : '+n+', '+t,onclick:()=>{pick(k);send(k)}},el('i'),t)),r=el('div',{class:'leds',role:'group','aria-label':g+' : '+n},...bs);
- const x={g,n,el:r,pick,set:d=>pick(read(d)),get:()=>cur,put:k=>bs[k].click()};rowsOf.push(x);return x}
+function row(g,n,labels,read,send){let cur=-1;const pick=k=>{cur=k;bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===k))},bs=labels.map((t,k)=>el('button',{class:'led',type:'button','aria-pressed':'false',title:tip(g,n,t),onclick:()=>{pick(k);send(k)}},el('i'),t)),r=el('div',{class:'leds',role:'group','aria-label':tip(g,n)},...bs);
+ const x={g,n,el:r,pick,set:d=>pick(read(d)),get:()=>cur,put:k=>bs[k].click(),mirror:pick};rowsOf.push(x);return x}
 let trig;const envTrig=i=>{trig[i]=row('Enveloppe '+(i+1),'Déclenchement',['multi','single'],d=>d[235]>=34&&d[235]<42?(d[235]-34)>>(2-i)&1:0,()=>sendOpt(1,34+trig.reduce((a,t)=>a*2+Math.max(0,t.get()),0),'trig'));return trig[i].el};
 const lfoTrig=i=>{const g='LFO '+(i+1),x=row(g,'Délai : déclenchement',['multi','single'],d=>d[169+10*i]===125+2*i?1:0,k=>sendOpt(0,124+2*i+k,'dt'+i));[0,1].forEach(k=>byCmd.set('0='+(124+2*i+k),()=>x.pick(k)));return x.el};
 const bitRow=(g,n,labels,m,l,o,mask)=>{const x=row(g,n,labels,d=>d[o]&mask?1:0,k=>sendParam(m,l,k));byCmd.set(m+'.'+l,v=>x.pick(v?1:0));return x.el};
@@ -242,7 +248,7 @@ function drawParams(){trig=[];const S=[],SRC=['LFO 1','LFO 2','Env 2','Env 3','m
  S.push(sec('s12 x dk','effects',el('div',{style:'display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:space-between'},fx('delay',e('level','Envoi delay'),e('time','Temps de delay'),e('feedback','Feedback delay'),e('hi damp','Aigus du delay'),e('width','Largeur du delay')),fx('reverb',e('level','Envoi réverbe'),e('decay','Durée réverbe'),e('hi damp','Aigus de la réverbe')),fx('chorus',e('level','Envoi chorus'),e('speed','Vitesse chorus'),e('depth','Profondeur chorus'),e('feedback','Feedback chorus')),fx('distort / eq',e('distort','Distorsion'),e('treble','EQ aigus'),e('bass','EQ graves')),fx('comb filter',e('freq','Fréquence du filtre en peigne'),e('boost','Boost du filtre en peigne')),fx('pan',e('position','Panoramique'),e('speed','Vitesse du panoramique'),e('depth','Profondeur du panoramique')),fx('output',e('prog level','Volume')))));
  for(let v=0;v<8;v++)byCmd.set('1='+(34+v),()=>trig.forEach((t,i)=>t.pick(v>>(2-i)&1)));
  $('#params').replaceChildren(...S)}
-$('#q').oninput=e=>{const f=e.target.value.toLowerCase().trim();let first;for(const x of rowsOf){const lab=x.el.textContent||'',ok=!f||(x.n+' '+x.g+' '+lab).toLowerCase().includes(f);x.el.classList.toggle('dim',!ok);x.el.classList.toggle('hit',!!f&&ok);if(f&&ok&&!first)first=x.el}first?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('#q').oninput=e=>{const f=e.target.value.toLowerCase().trim();let first;for(const x of rowsOf){const lab=x.el.textContent||'',ok=!f||(x.n+' '+x.g+' '+tip(x.g,x.n)+' '+lab).toLowerCase().includes(f);x.el.classList.toggle('dim',!ok);x.el.classList.toggle('hit',!!f&&ok);if(f&&ok&&!first)first=x.el}first?.scrollIntoView({block:'nearest',behavior:'smooth'})};
 /* the real knobs move the screen */
 let nl=0,nm=0,reread=0;
 function follow(d){const c=+$('#chan').value;if((d[0]&15)!==c)return;const s=d[0]&0xF0;if(s===0xC0){clearTimeout(reread);reread=setTimeout(()=>{if(!busy&&cur&&!$('#t-live').hidden)$('#bread').click()},700);return}if(s!==0xB0)return;
@@ -250,7 +256,7 @@ function follow(d){const c=+$('#chan').value;if((d[0]&15)!==c)return;const s=d[0
 async function readSound(){const got=[];const f=(d,i)=>{if(i===inp&&isNova(d)&&(d[7]===0||d[7]===0x1E))got.push(Uint8Array.from(d))};hear.add(f);out.send(sx(3));for(let t=0;t<40&&got.length<2;t++)await sleep(60);hear.delete(f);const a=got.find(m=>m[7]===0),b=got.find(m=>m[7]===0x1E);if(!a||!b)throw Error('Le Nova n’a pas envoyé son son. Vérifie le câble MIDI OUT.');return{a,b,name:txt(a,9),d:[...a.slice(9,-1),...b.slice(9,-1)]}}
 async function findChan(s){const o=211,v=s.d[o],w=v>63?v-1:v+1,order=[...new Set([+$('#chan').value,nova.chan,...Array(16).keys()])],set=(c,x)=>out.send([0xB0|c,105,x]);for(const c of order){set(c,w);await sleep(60);const r=await readSound();if(r.d[o]===w){set(c,v);await sleep(60);$('#chan').value=c;chanOk=true;return true}}return false}
 let chanOk=false;
-let reading=false;$('#bread').onclick=async()=>{if(reading)return;reading=true;try{cur=await readSound();if(!chanOk){$('#liveinfo').textContent='Je cherche le canal MIDI de ce son…';if(!await findChan(cur))tell('Le Nova ignore les réglages','Il envoie bien son son, mais n’accepte aucun réglage. Dans son menu Global, la page « Incoming control change » doit être sur Enabled, et « Arp trans chan » sur un autre canal que celui de tes sons (16 par exemple).')}for(const x of rowsOf)x.set(cur.d);$('#brev').disabled=false;$('#liveinfo').textContent=`Son lu : ${cur.name}. En mode Performance, les effets affichés restent ceux du son.`}catch(e){fail(e)}finally{reading=false}};
+let reading=false;$('#bread').onclick=async()=>{if(reading)return;reading=true;try{cur=await readSound();if(!chanOk){info('Je cherche le canal MIDI de ce son…');if(!await findChan(cur))tell('Le Nova ignore les réglages','Il envoie bien son son, mais n’accepte aucun réglage. Dans son menu Global, la page « Incoming control change » doit être sur Enabled, et « Arp trans chan » sur un autre canal que celui de tes sons (16 par exemple).')}for(const x of rowsOf)x.set(cur.d);$('#brev').disabled=false;info(`Son lu : ${cur.name}. En mode Performance, les effets affichés restent ceux du son.`)}catch(e){fail(e)}finally{reading=false}};
 $('#bcut').onclick=()=>{for(const[c,v]of[[64,0],[123,0],[120,0]])out.send([st(),c,v])};
 $('#brev').onclick=async()=>{for(const m of[cur.a,cur.b]){out.send(m);await sleep(170)}for(const x of rowsOf)x.set(cur.d);lcd('Retour au son lu\n'+cur.name)};
 $('#bstore').onclick=async()=>{try{const s=await readSound();await store(s.a,s.b,s.name)}catch(e){fail(e)}};
@@ -269,11 +275,17 @@ async function flash(o,what){const hasB=(await all()).some(x=>x.kind==='full'&&x
  const j=job('Envoi de l’OS');try{const ms=osMessages(o.data);await sendAll(ms,+$('#gapos').value,j,'Paquet');j.stop(false);for(let t=60;t>0;t--){j.at(1,`Le Nova écrit l’OS. Ne coupe pas le courant ! ${t} s`);await sleep(1000)}j.end();pref.set('sent',what);nova=null;idle()}catch(e){j.end();if(e.message==='stop')tell('Envoi arrêté','Le Nova n’a rien écrit : il attend le fichier complet. Éteins-le et rallume-le.');else fail(e);return}
  const b=await tell('Le Nova a redémarré ?','Il doit revenir tout seul à son écran habituel. Je lui demande alors quel OS il utilise.',['y','Oui, vérifier'],['n','Non','alt']);if(b==='y'){if(await connect())tell('OS installé','Le Nova répond : '+nova.os+'.')}else tell('Que faire','« Packet error » : éteins, rallume avec MUTE et recommence avec une pause plus longue. S’il reste bloqué, l’onglet Secours explique comment remettre l’OS d’origine avec Part 6.')}
 $('#bgetos').onclick=async()=>{try{await openMidi()}catch(e){return fail(e)}const j=job('Réception de l’OS'),got=[];let n=0;const f=d=>{if(isNova(d)&&d[7]>=0x7D){got.push(Uint8Array.from(d));if(d[7]===0x7F)n=d[13]|d[14]<<7}};hear.add(f);try{while(true){await sleep(200);if(stopIt)throw Error('stop');j.at(n?got.length/(n+2):0,got.length?`${got.length} paquets sur ${n+2}`:'Allume le Nova en tenant Part SOLO, jusqu’à voir « Send midi OS »');if(got.some(m=>m[7]===0x7D))break}j.end();const img=osImage(got);download('NovaII_OS_memoire_morte.syx',join(got));await importOS(got)}catch(e){j.end();fail(e)}hear.delete(f)};
+/* ---- language ---- */
+const still=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,#lcd,#bconn,#blang,#liveinfo,h1')||!n.data.trim()?2:1});while(w.nextNode()){const n=w.currentNode,f=n.data,k=f.trim();still.push(()=>n.data=f.replace(k,()=>tr(k)))}}
+function setLang(l){lang=l;document.documentElement.lang=l;document.title=tr('Compagnon Nova II : éditeur pour Novation Nova II');for(const f of still)f();const q=$('#q');q.placeholder=tr('Trouver un réglage');q.setAttribute('aria-label',q.placeholder);$('#blang').textContent=l==='fr'?'English':'Français';$('#blang').lang=l==='fr'?'en':'fr';
+ const old=rowsOf.splice(0);byCmd.clear();used.clear();drawParams();if(old.length)rowsOf.forEach((x,i)=>{if(cur)x.set(cur.d);if(!old[i].el.classList.contains('unk'))x.mirror(old[i].get())});if(q.value)q.oninput({target:q});
+ const s=said;idle();if(s&&nova)lcd(s);info(told);draw();drawFw()}
+$('#blang').onclick=()=>{const l=lang==='fr'?'en':'fr';pref.set('lang',l);setLang(l)};
 /* ---- start ---- */
 for(let i=0;i<16;i++)$('#chan').append(el('option',{value:i},i+1));$('#chan').onchange=()=>{$('#chan').dataset.touched=1;chanOk=true};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);for(const x of[$('main'),document.body])x.classList.toggle('wide',b.dataset.t==='live');if(b.dataset.t==='live'&&nova&&!busy&&!cur)$('#bread').click()});
 $('#bconn').onclick=()=>connect();$('#bsave').onclick=()=>backup();$('#fimp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importFile(f)};
 $('#bport').onclick=async()=>{try{await openMidi()}catch(e){return fail(e)}out=access.outputs.get($('#pout').value);inp=access.inputs.get($('#pin').value);if(!out||!inp)return;nova={os:'Ports choisis à la main',chan:0};setBusy(false);drawFw()};
 window.addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
-idle();drawParams();draw();drawFw();
+setLang(pref.get('lang')||(/^fr/i.test(navigator.language)?'fr':'en'));
 </script></body></html>
