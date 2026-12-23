@@ -21,7 +21,7 @@ Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à cla
 
 - Testé sur un Nova II simulé (l'OS 2.0 d'origine qui tourne dans un émulateur), **pas encore sur un vrai synthé**.
 - Changer d'OS est l'opération la plus délicate. À ne faire qu'avec une alimentation fiable, et en renvoyant d'abord l'OS officiel.
-- L'OS de Novation n'est pas fourni ici : le logiciel demande ton propre fichier `n2kos2.mid`. Il ne contient que nos modifications.
+- L'OS de Novation n'est pas fourni ici : le logiciel demande ton propre fichier `n2kos2.mid`, à télécharger [chez Novation](https://downloads.focusrite.com/novation/synthesisers-legacy/nova-ii-keyboard). Il ne contient que nos modifications.
 - Pour le Nova II à clavier. Projet indépendant, sans lien avec Novation.
 
 ## Pour les développeurs
@@ -59,7 +59,7 @@ A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesize
 
 - Tested on a simulated Nova II (the original OS 2.0 running in an emulator), **not yet on a real synth**.
 - Changing the OS is the most delicate operation. Only do it with a reliable power supply, and send the official OS first.
-- Novation's OS is not provided here: the app asks for your own `n2kos2.mid` file. This repository only contains our changes.
+- Novation's OS is not provided here: the app asks for your own `n2kos2.mid` file, which you can download [from Novation](https://downloads.focusrite.com/novation/synthesisers-legacy/nova-ii-keyboard). This repository only contains our changes.
 - For the Nova II keyboard. Independent project, not affiliated with Novation.
 
 ## For developers

@@ -181,7 +181,7 @@
 "Ouvrir le fichier": "Open the file",
 "1. OS 2.0 officiel": "1. Official OS 2.0",
 "Prêt à envoyer. Installe-le une première fois pour vérifier que la manœuvre marche chez toi.": "Ready to send. Install it once first, to check that the procedure works for you.",
-"Ouvre le fichier n2kos2.mid de ton dossier « nova tech ».": "Open Novation's n2kos2.mid file.",
+"Télécharge « NOVA II Keyboard OS » sur le site de Novation, décompresse-le, puis ouvre ici le fichier n2kos2.mid.": "Download “NOVA II Keyboard OS” from Novation's website, unzip it, then open the n2kos2.mid file here.",
 "Installer…": "Install…",
 "2. OS 2.0 + looper et nouveau menu Arp": "2. OS 2.0 + looper and new Arp menu",
 "Il se fabrique à partir de l’OS officiel : ouvre-le d’abord.": "It is built from the official OS: open that one first.",
@@ -329,5 +329,6 @@
 "Passe-haut résonant": "Resonant high pass",
 "Rapide": "Fast",
 "À chaque note": "Every note",
-"Compagnon Nova II : éditeur pour Novation Nova II": "Compagnon Nova II: editor for the Novation Nova II"
+"Compagnon Nova II : éditeur pour Novation Nova II": "Compagnon Nova II: editor for the Novation Nova II",
+"Site de Novation": "Novation's website"
 }

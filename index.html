@@ -275,7 +275,7 @@ const EN={
 "Ouvrir le fichier": "Open the file",
 "1. OS 2.0 officiel": "1. Official OS 2.0",
 "Prêt à envoyer. Installe-le une première fois pour vérifier que la manœuvre marche chez toi.": "Ready to send. Install it once first, to check that the procedure works for you.",
-"Ouvre le fichier n2kos2.mid de ton dossier « nova tech ».": "Open Novation's n2kos2.mid file.",
+"Télécharge « NOVA II Keyboard OS » sur le site de Novation, décompresse-le, puis ouvre ici le fichier n2kos2.mid.": "Download “NOVA II Keyboard OS” from Novation's website, unzip it, then open the n2kos2.mid file here.",
 "Installer…": "Install…",
 "2. OS 2.0 + looper et nouveau menu Arp": "2. OS 2.0 + looper and new Arp menu",
 "Il se fabrique à partir de l’OS officiel : ouvre-le d’abord.": "It is built from the official OS: open that one first.",
@@ -423,7 +423,8 @@ const EN={
 "Passe-haut résonant": "Resonant high pass",
 "Rapide": "Fast",
 "À chaque note": "Every note",
-"Compagnon Nova II : éditeur pour Novation Nova II": "Compagnon Nova II: editor for the Novation Nova II"
+"Compagnon Nova II : éditeur pour Novation Nova II": "Compagnon Nova II: editor for the Novation Nova II",
+"Site de Novation": "Novation's website"
 };let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
 function tr(s){if(lang==='fr'||typeof s!=='string')return s;if(Object.hasOwn(EN,s))return EN[s];if(s.includes('\n'))return s.split('\n').map(tr).join('\n');for(const[r,v]of forms){const m=r.exec(s);if(m)return v.replace(/\{(\d)\}/g,(_,i)=>tr(m[+i+1]))}return s}
@@ -597,7 +598,7 @@ $('#bkeep').onclick=async()=>{try{const s=await readSound();await put({id:'b'+Da
 async function importOS(ms){const img=osImage(ms),h=await hex(img),o=h===LOOPER.sha;await put({id:o?'os-official':'os-'+h.slice(0,8),kind:'os',date:Date.now(),name:o?'OS 2.0 officiel':'OS version '+((img[0x10A]<<8|img[0x10B])/1e3).toFixed(2)+(h===LOOPER.shaNew?' (looper)':''),data:img});drawFw();tell(o?'OS officiel reconnu':'OS ajouté',o?'C’est bien l’OS 2.0 du Nova II clavier. Le looper se fabrique à partir de lui.':'Le fichier est complet et ses contrôles sont bons, mais ce n’est pas l’OS 2.0 officiel que je connais.');return o}
 async function drawFw(){const L=(await all()).filter(x=>x.kind==='os'),off=L.find(x=>x.id==='os-official'),safe=pref.get('safe')==='1',it=(t,d,...b)=>el('div',{class:'item'},el('div',{style:'flex:1;min-width:260px'},el('h3',{},t),el('p',{class:'soft',style:'margin:0'},d)),el('div',{class:'row'},...b));
  const load=el('label',{class:'b alt'},'Ouvrir le fichier',el('input',{type:'file',accept:'.mid,.midi,.syx',hidden:true,onchange:async e=>{const f=e.target.files[0];if(f)try{await importOS(messages(new Uint8Array(await f.arrayBuffer())))}catch(x){fail(x)}}}));
- $('#fwlist').replaceChildren(it('1. OS 2.0 officiel',off?'Prêt à envoyer. Installe-le une première fois pour vérifier que la manœuvre marche chez toi.':'Ouvre le fichier n2kos2.mid de ton dossier « nova tech ».',off?el('button',{class:'b','data-idle':'x',onclick:()=>flash(off,'official')},'Installer…'):load),
+ $('#fwlist').replaceChildren(it('1. OS 2.0 officiel',off?'Prêt à envoyer. Installe-le une première fois pour vérifier que la manœuvre marche chez toi.':'Télécharge « NOVA II Keyboard OS » sur le site de Novation, décompresse-le, puis ouvre ici le fichier n2kos2.mid.',off?el('button',{class:'b','data-idle':'x',onclick:()=>flash(off,'official')},'Installer…'):el('a',{class:'b alt',href:'https://downloads.focusrite.com/novation/synthesisers-legacy/nova-ii-keyboard',target:'_blank',rel:'noopener'},'Site de Novation'),off?null:load),
   it('2. OS 2.0 + looper et nouveau menu Arp',!off?'Il se fabrique à partir de l’OS officiel : ouvre-le d’abord.':safe?'Prêt. Il n’a tourné qu’en simulation, jamais encore sur un vrai Nova.':'Bloqué tant que l’OS officiel n’a pas été réinstallé avec succès une fois. C’est ta porte de sortie si le looper plante.',el('button',{class:'b red','data-idle':off&&safe?'x':null,disabled:!off||!safe,onclick:async()=>{try{flash({name:'OS 2.0 + looper',data:await makeLooper(off.data)},'looper')}catch(e){fail(e)}}},'Installer…')),
   ...L.filter(x=>x!==off).map(x=>it(x.name,'Ajouté le '+stamp(x.date),el('button',{class:'b alt','data-idle':'x',onclick:()=>flash(x,'other')},'Installer…'),el('button',{class:'b alt',onclick:()=>download('NovaII_'+x.name.replace(/[^\w.-]+/g,'_')+'.syx',join(osMessages(x.data)))},'Fichier'))));setBusy(busy)}
 async function flash(o,what){const hasB=(await all()).some(x=>x.kind==='full'&&x.ok),ck=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{class:'ck'},i,t)]},c=[ck('L’alimentation du Nova est fiable, il ne s’éteint pas tout seul.'),ck('J’ai éteint le Nova, puis rallumé en tenant la touche MUTE de la section Part Edit.'),ck('L’écran affiche « Waiting for midi O/S ».')];
