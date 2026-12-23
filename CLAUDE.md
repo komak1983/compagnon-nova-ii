@@ -37,7 +37,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 
 ## Firmware facts
 - H8/300H, probably an H8/3002, 16 MHz. The OS is copied from flash to RAM and runs there. About 78 KB were free after it, the looper and its menu take under 12.
-- The file is received whole and checked before flash is touched; a damaged OS falls back to the ROM's. An intact but buggy OS does not: MUTE is the way back.
+- The file is received whole and checked before flash is touched; a damaged OS falls back to the ROM's. An intact but buggy OS does not: MUTE is the way back. Checked in simulation by `cut` (power cut at every page of the write) and `rescue` (damaged, empty and hanging OS); depends on a real unit's boot ROM, which may be older.
 - The main processor is slow: six dense loops with eight moving knobs each make the tempo waver. Measure with `mod` after any change in the tick.
 - Variables must not share a page with code in the simulator.
 
