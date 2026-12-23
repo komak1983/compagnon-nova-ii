@@ -1,6 +1,8 @@
-# Compagnon Nova II
+# Compagnon Nova II : éditeur de sons pour le synthé Novation Nova II
 
-Un petit logiciel pour le synthé **Novation Nova II** : une seule page web, sans rien à installer.
+Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à clavier du constructeur anglais Novation : une seule page web, sans rien à installer.
+
+*English: a free patch editor and librarian for the Novation Nova II (Nova 2) keyboard synthesizer, running in Chrome or Edge over MIDI SysEx, plus an experimental MIDI looper for its OS 2.0 firmware. Tested on a simulated Nova II only, not yet on real hardware. The interface is in French.*
 
 ![La façade : tous les réglages du son sur un seul écran](docs/img/facade.png)
 
