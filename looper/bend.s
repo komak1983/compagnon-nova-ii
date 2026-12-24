@@ -22,6 +22,8 @@
 	.equ FXPROG,     0x03366E	; the effects chips' program in the OS: length, address, words
 	.equ VPROG,      0x032054	; the voice chips'
 	.equ MIXPROG,    0x030910	; the same for the mixing chip
+	.equ OS_FILT1,   0x0063FC	; inside the routine that starts a note: after the filter's first word
+	.equ OS_FILT2,   0x0064AC	; and after its nine words
 	.equ OS_DSPSEND, 0x004776	; e3 words from er4 to chip er5
 	.equ NSHAPE,     254		; points kept, one in four
 	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 and 10 follow the keys, 11 to 13 the wavetable
@@ -1580,6 +1582,7 @@ my_filt2:
 	mov.b	#1,r0l
 	mov.b	r0l,@oseen:24
 9:
+	.ifndef SN2
 	mov.b	r5l,r0l			; er5 = 80000s, s = the chip: its travel starts again
 	and.b	#15,r0l
 	dec.b	r0l
@@ -1591,6 +1594,7 @@ my_filt2:
 	add.l	#apos,er0
 	sub.w	e1,e1
 	mov.w	e1,@er0
+	.endif
 7:	mov.b	@ftype:24,r0l
 	beq	8f:16
 	mov.b	@(0xCF,er6),r0h
@@ -1609,10 +1613,10 @@ my_filt2:
 	dec.b	r3l
 	bne	1b:16
 	pop.l	er3
-	jmp	@0x0064AC:24
+	jmp	@OS_FILT2:24
 8:	sub.w	e1,e1			; the instructions the hook replaced
 	jsr	@OS_DSPNEXT:24
-	jmp	@0x0063FC:24
+	jmp	@OS_FILT1:24
 
 ; ---- the page behind Harden
 ; Page up is lit on the Harden page: something comes after it

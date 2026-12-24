@@ -7,3 +7,5 @@ node_modules/
 sym.h
 shot_*.png
 __pycache__/
+looper/sn2_all.s
+looper/sym_sn2*.h
