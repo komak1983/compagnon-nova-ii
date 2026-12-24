@@ -19,6 +19,8 @@
 	.equ PG_HARDEN,  0x72
 	.equ OS_DSPWORD, 0x00499A	; word e1:r1h to address r4 of the current chip
 	.equ OS_DSPNEXT, 0x004A0A	; word e1:r1h to the next address
+	.equ FXPROG,     0x03366E	; the effects chips' program in the OS: length, address, words
+	.equ OS_DSPSEND, 0x004776	; e3 words from er4 to chip er5
 	.equ NSHAPE,     254		; points kept, one in four
 	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 and 10 follow the keys
 	.equ COL_BLOOM,  9
@@ -43,6 +45,8 @@ my_sysex:
 	beq	10f:16
 	cmp.b	#6,r6l
 	beq	11f:16
+	cmp.b	#7,r6l
+	beq	12f:16
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -124,6 +128,18 @@ my_sysex:
 	mov.b	#1,r6l
 	mov.b	r6l,@mdirty:24
 	jmp	@OS_SYXDONE:24
+; 7: our own effect, kind and amount
+12:	mov.b	@SYX+9:24,r6l
+	cmp.b	#3,r6l
+	bhi	9b:16
+	mov.b	r6l,@etype:24
+	mov.b	@SYX+10:24,r6l
+	and.b	#0x7F,r6l
+	mov.b	r6l,@eamt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@edirty:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
 ; 3: which colour, which amount, still being written or not
 6:	mov.l	@SYX:24,er6
 	mov.l	er6,@SYXOUT:24
@@ -154,15 +170,98 @@ my_sysex:
 	mov.b	@xamt:24,r6l
 	mov.w	r6,@SYXOUT+14:24
 	mov.b	@ftype:24,r6h
-	mov.b	#0xF7,r6l
+	mov.b	@etype:24,r6l
 	mov.w	r6,@SYXOUT+16:24
+	mov.b	@eamt:24,r6h
+	mov.b	#0xF7,r6l
+	mov.w	r6,@SYXOUT+18:24
 	mov.l	#SYXOUT,er5
-	mov.l	#18,er6
+	mov.l	#20,er6
 	jsr	@OS_SENDSYX:24
 	jmp	@OS_SYXDONE:24
 
+; the OS sends a chip its program, at power-up: the effects chips get ours behind it
+my_send:
+	cmp.l	#FXPROG,er4
+	bne	1f:16
+	mov.w	e3,r0			; the length in the OS already counts our words
+	sub.w	#FXWORDS,r0
+	mov.w	r0,e3
+	jsr	@OS_DSPSEND:24
+	mov.l	#fxcode,er4
+	mov.w	#FXWORDS,e3
+1:	jmp	@OS_DSPSEND:24
+
+; our effect's four settings (effect.asm) to both effects chips
+fx_push:
+	mov.l	#ebuf,er2
+	sub.l	er0,er0
+	mov.l	er0,@er2
+	mov.l	er0,@(4,er2)
+	mov.l	er0,@(8,er2)
+	mov.b	@eamt:24,r1l
+	beq	9f:16
+	extu.w	r1
+	mov.b	@etype:24,r3l
+	beq	9f:16
+	cmp.b	#2,r3l
+	bcs	1f:16
+	beq	2f:16
+	adds	#4,er2			; sub: amount / 128
+	adds	#4,er2
+	adds	#1,er2
+	mov.b	r1l,r0h
+	cmp.b	#127,r1l
+	bne	3f:16
+	mov.b	#0xFF,r0l
+3:	mov.b	r0h,@er2
+	mov.b	r0l,@(1,er2)
+	mov.b	r0l,@(2,er2)
+	bra	9f:16
+1:	mov.w	#160,r0			; lo-fi: (160 - amount)² / 25600 of the samples are taken
+	sub.w	r1,r0
+	mov.w	r0,r1
+	mulxu.w	r1,er0
+	mov.w	#327,r1
+	mulxu.w	r1,er0
+	mov.l	#0x7FFFFF,er1
+	sub.l	er0,er1
+	bra	4f:16
+2:	mov.w	r1,r0			; ring: 0.2 Hz x amount²
+	mulxu.w	r1,er0
+	mov.w	#80,r1
+	mulxu.w	r1,er0
+	mov.l	er0,er1
+	adds	#2,er2
+	adds	#1,er2
+	mov.w	#0x7FFF,r0		; and all of it
+	mov.b	r0h,@(3,er2)
+	mov.b	r0l,@(4,er2)
+	mov.b	r0l,@(5,er2)
+4:	mov.w	e1,r0
+	mov.b	r0l,@er2
+	mov.b	r1h,@(1,er2)
+	mov.b	r1l,@(2,er2)
+9:	mov.b	#7,r1l
+	jsr	@1f:24
+	mov.b	#8,r1l
+1:	mov.w	#0x8034,r4
+	jsr	@aim1:24
+	mov.l	#ebuf,er6
+	mov.b	#4,r0l
+	jmp	@sendn:24
+
 ; once per turn of the main loop: a little of the work, if there is any
 bend_run:
+	mov.b	@edirty:24,r6l
+	beq	8f:16
+	SAVEALL
+	sub.b	r0l,r0l
+	mov.b	r0l,@edirty:24
+	jsr	@fx_push:24
+	RESTALL
+	rts
+8:
 	mov.b	@cdirty:24,r6l
 	bne	1f:16
 	mov.b	@ddirty:24,r6l
@@ -582,7 +681,7 @@ bp_end:	rts
 
 ; 64 words from er6, after aim
 send64:	mov.b	#64,r0l
-	mov.w	#2000,e5
+sendn:	mov.w	#2000,e5
 4:	READY	9f
 	mov.b	@er6+,r5l
 	mov.b	r5l,@er1
@@ -848,6 +947,16 @@ s_xa:	mov.b	r1l,@xamt:24
 3:	mov.b	#1,r0l
 	mov.b	r0l,@xdirty:24
 	rts
+g_et:	mov.b	@etype:24,r0l
+	rts
+s_et:	mov.b	r1l,@etype:24
+	bra	4f:16
+g_ea:	mov.b	@eamt:24,r0l
+	rts
+s_ea:	mov.b	r1l,@eamt:24
+4:	mov.b	#1,r0l
+	mov.b	r0l,@edirty:24
+	rts
 g_ft:	mov.b	@ftype:24,r0l
 	rts
 s_ft:	mov.b	r1l,@ftype:24
@@ -863,10 +972,12 @@ filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 
 	.word	3, 0,-16384,16384,16384, 0,-16384,16384,16384		; phaser: two holes
 i_xt:	ITEM	l_xt,g_xt,s_xt,n_drv,6
 i_xa:	ITEM	l_dose,g_xa,s_xa,0,128
+i_et:	ITEM	l_et,g_et,s_et,n_et,4
+i_ea:	ITEM	l_dose,g_ea,s_ea,0,128
 i_ft:	ITEM	l_ft,g_ft,s_ft,n_ft,4
 i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 	.balign 4
-bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_ft,i_ft2
+bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,6
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
 i_col:	ITEM	l_col,g_col,s_col,n_col,11
@@ -874,6 +985,8 @@ i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
 l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
 l_xt:	.asciz	"Distortion all"
+l_et:	.asciz	"Extra effect"
+n_et:	.ascii	"Off\0Lo-fi\0Ring\0Sub\0"
 l_ft:	.asciz	"Notch filter"
 l_ft2:	.asciz	"From the"
 n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
@@ -882,4 +995,5 @@ l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"
 n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0"
 	.include "shapes.s"
+	.include "effect.s"
 	.balign 4

@@ -53,6 +53,11 @@ def main(mid,out,s='looper.s'):
     patch(0x1F200,bytes.fromhex('5800175a'),b'\x5a'+a3(sym['my_sysex']))
     patch(0x3F64,bytes.fromhex('5c000a32'),b'\x5e'+a3(sym['my_filt']))
     patch(0x63F6,bytes.fromhex('19995c00e60e'),b'\x5a'+a3(sym['my_filt2'])+b'\x00\x00')
+    # the effects chips' program: longer by ours (my_send), and one instruction becomes a call to it, just after the distortion
+    fx=sum(3 for l in open('effect.s') if '.byte' in l and l.count('0x')==3)//3+sum(2 for l in open('effect.s') if '.byte' in l and l.count('0x')==6)
+    patch(0x22CA,bytes.fromhex('5c0024a8'),b'\x5e'+a3(sym['my_send']))
+    patch(0x3366F,bytes.fromhex('078b'),(0x78B+fx).to_bytes(2,'big'))
+    patch(0x33674+3*0x55F,bytes.fromhex('4ddd00'),bytes.fromhex('0d078b'))
     patch(0x30379,b'O/S version',b'Looper O/S ')
     new[0x41DC4]=0x4C  # last byte of the MIDI identity reply: 'L' tells the companion app the looper is running
     # identity reply above

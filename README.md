@@ -14,7 +14,7 @@ Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à cla
 
 ## Circuit bending
 
-Le Nova II est entièrement numérique. On peut donc le détourner par le logiciel : on change les courbes que lisent ses puces audio, sans ouvrir le synthé.
+Le Nova II est entièrement numérique. On peut donc le détourner par le logiciel : on change les courbes que lisent ses puces audio, et on y ajoute même un programme à nous, sans ouvrir le synthé.
 
 **Dans l'ordinateur, même sans Nova** : ouvre `index.html`, onglet « Circuit bending ». Choisis une matière ou dessine la courbe à la souris, joue au clavier, plie l'onde, enregistre et partage ta courbe.
 
@@ -22,6 +22,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 
 - **Couleur** : une autre matière pour les oscillateurs (Métal, Verre, Voix…), ta propre courbe, ou une matière qui suit la note : elle s'ouvre tant que tu tiens la touche, ou part sauvage et se calme.
 - **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM, ou la casse en morceaux. L'effet Distorsion peut plier tout l'accord.
+- **Notre effet** : un petit programme à nous dans les puces d'effets, avec Lo-fi, Ring (modulation en anneau) et Sub (une octave en dessous).
 - **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
 
 Rien n'est gardé : éteins le Nova, le son d'origine revient. Comment ça marche et ce qu'on a essayé : [docs/couleur.md](docs/couleur.md).
@@ -72,7 +73,7 @@ A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesize
 <a id="circuit-bending-in-english"></a>
 ## Circuit bending
 
-The Nova II is entirely digital, so it can be bent in software: we change the curves its audio chips read, without opening the synth.
+The Nova II is entirely digital, so it can be bent in software: we change the curves its audio chips read, and even add a program of our own, without opening the synth.
 
 **In the computer, even without a Nova**: open `index.html`, "Circuit bending" tab. Pick a material or draw the curve with the mouse, play the keyboard, fold the wave, save and share your curve.
 
@@ -80,6 +81,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 
 - **Colour**: another material for the oscillators (Metal, Glass, Voice…), your own curve, or a material that follows the note: it opens as long as you hold the key, or starts wild and settles.
 - **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM, or breaks it to pieces. The Distortion effect can fold the whole chord.
+- **Our own effect**: a small program of ours in the effects chips, with Lo-fi, Ring (ring modulation) and Sub (an octave down).
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.
 
 Nothing is kept: switch the Nova off and the original sound comes back. How it works and what was tried: [docs/couleur.md](docs/couleur.md) (partly in French).
