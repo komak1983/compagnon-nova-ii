@@ -60,10 +60,12 @@ def main(mid,out,s='looper.s'):
     patch(0x22CA,bytes.fromhex('5c0024a8'),b'\x5e'+a3(sym['my_send']))
     patch(0x3366F,bytes.fromhex('078b'),(0x78B+P['FXWORDS']).to_bytes(2,'big'))
     patch(FX+3*0x530,bytes.fromhex('0466a0'),call(P['P_POLL']))          # once per sample; the rest is put in place by bend.s, on demand
+    patch(0x32055,bytes.fromhex('075a'),(0x75A+P['STWORDS']).to_bytes(2,'big'))
+    patch(0x3205A+3*0x1FB,bytes.fromhex('219400'),call(P['P_STRHOST'],True)) # the voice chips: only the door through which the string is put in place
     patch(0x30911,bytes.fromhex('07bd'),(0x7BD+P['LPWORDS']).to_bytes(2,'big'))
     patch(MIX+3*0x24B,bytes.fromhex('560800'),call(P['P_LOOP']))         # the audio inputs, left then right
     patch(MIX+3*0x278,bytes.fromhex('560900'),call(P['P_RIGHT']))
-    assert 0x7BD+P['LPWORDS']<=0x800 and 0x78B+P['FXWORDS']<=0xC00       # DSP56303 (kept below 2K) and DSP56362 (3K of program)
+    assert 0x7BD+P['LPWORDS']<=0x800 and 0x78B+P['FXWORDS']<=0xC00 and 0x75A+P['STWORDS']<=0xC00       # DSP56303 (kept below 2K) and DSP56362 (3K of program)
     patch(0x30379,b'O/S version',b'Looper O/S ')
     new[0x41DC4]=0x4C  # last byte of the MIDI identity reply: 'L' tells the companion app the looper is running
     # identity reply above

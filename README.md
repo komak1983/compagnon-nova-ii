@@ -26,6 +26,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Notre effet** : un petit programme à nous dans les puces d'effets, avec Lo-fi, Ring (modulation en anneau) et Sub (une octave en dessous).
 - **Réverbe et écho** : une réverbe à plaque, une pièce ou une réverbe presque sans fin à la place de l'ancienne, et un écho à bande qui s'use.
 - **Chorus, flanger et peigne** : un chorus et un phaser vraiment stéréo, un flanger « jet » qui descend jusqu'à zéro, et un filtre en peigne accordé sur la note, comme une corde pincée.
+- **Mode corde** : l'oscillateur 3 devient une vraie corde, pincée ou frottée à l'archet, une par note, avec sept sons prêts à jouer. [Le tuto](docs/corde.md).
 - **Boucle** : ce qui sort revient dans l'entrée audio, repasse par les filtres, les enveloppes et les effets, et finit par s'auto-osciller. À volume bas !
 - **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
 
@@ -89,6 +90,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Our own effect**: a small program of ours in the effects chips, with Lo-fi, Ring (ring modulation) and Sub (an octave down).
 - **Reverb and echo**: a plate, a room or an almost endless reverb in place of the old one, and a tape echo that wears out.
 - **Chorus, flanger and comb**: a chorus and a phaser that are truly stereo, a "jet" flanger that sweeps down to zero, and a comb filter tuned to the note, like a plucked string.
+- **String mode** (physical modelling): oscillator 3 becomes a real string, plucked or bowed, one per note, with seven sounds ready to play. [How to](docs/corde.md#the-string-mode).
 - **Feedback loop**: what goes out comes back into the audio input, through the filters, envelopes and effects again, until it oscillates by itself. At low volume!
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.
 

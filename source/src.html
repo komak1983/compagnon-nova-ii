@@ -101,6 +101,12 @@ main.wide{max-width:1560px;padding:14px}
   <div class="row" style="margin-top:12px"><b>Écho</b><button class="b alt" data-ec="0">Novation</button><button class="b alt" data-ec="1">Bande</button><label class="row">Usure <input type="range" min="0" max="127" id="bechoa" style="accent-color:var(--led)"> <span id="bechoav"></span></label><small>Chaque répétition perd des aigus, sature et flotte un peu, comme sur une vieille bande.</small></div>
   <div class="row" style="margin-top:12px"><b>Boucle</b><button class="b alt" data-l="0">Coupée</button><button class="b alt" data-l="1">Sorties principales</button><button class="b alt" data-l="2">Aux A</button><button class="b alt" data-l="3">Aux B</button><label class="row">Force <input type="range" min="0" max="127" id="bloopa" style="accent-color:var(--led)"> <span id="bloopav"></span></label><small>Le son qui sort revient dans l’entrée audio. Il faut un son dont un oscillateur est sur « Entrée audio 1 ». Volume bas, sans casque.</small></div>
   <div class="row" style="margin-top:12px"><b>Le filtre Notch devient</b><button class="b alt" data-f="0">Notch</button><button class="b alt" data-f="1">Peak</button><button class="b alt" data-f="2">Vowel</button><button class="b alt" data-f="3">Phaser</button><small>Choisis le type Notch dans un son, et tourne la fréquence.</small></div></div>
+ <div class="card" id="bstring"><h2>Une corde comme oscillateur</h2><p>L’oscillateur 3 devient une vraie corde : on la pince, ou on la frotte à l’archet. Chaque note a la sienne, avec son filtre et ses enveloppes.</p>
+  <p class="soft">Choisis un son : la page allume la corde et envoie le son au Nova, sans rien écrire. Pour l’instant, c’est essayé seulement en simulation.</p>
+  <div id="bstrs"></div>
+  <div class="row" style="margin-top:12px"><b>Corde</b><button class="b alt" data-os="0" data-need>Éteinte</button><button class="b alt" data-os="1" data-need>Allumée</button><small>Allumée, elle remplace l’oscillateur 3 dans les sons où son onde est « Entrée audio 2 ». Les autres sons ne changent pas.</small></div>
+  <p class="soft" id="bstrinfo" role="status" style="margin:8px 0 0;min-height:1.5em"></p>
+  <h3 style="margin-top:14px">Les boutons de l’oscillateur 3</h3><p><kbd>Width</kbd> : la tenue. <kbd>Harden</kbd> : la brillance. <kbd>Sync</kbd> : l’archet, à zéro la corde est pincée. <kbd>Level</kbd> : le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.</p></div>
  <div class="card"><h3>Garder et partager</h3><p>La courbe et ses réglages tiennent dans un petit fichier.</p><div class="row"><button class="b" id="bkeepc">Enregistrer la courbe</button><label class="b alt">Ouvrir une courbe<input type="file" id="bopen" accept=".json" hidden></label></div></div>
 </section>
 <section id="t-fw" hidden>
@@ -124,7 +130,7 @@ main.wide{max-width:1560px;padding:14px}
 <dialog id="dlg"></dialog>
 <script>
 "use strict";
-const PARAMS=/*PARAMS*/,LOOPER=/*LOOPER*/;
+const PARAMS=/*PARAMS*/,LOOPER=/*LOOPER*/,STRINGS=/*STRINGS*/;
 /* ---- French and English: the French text is the key, {0} {1} stand for what varies ---- */
 const EN=/*EN*/;let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
@@ -310,7 +316,7 @@ async function flash(o,what){const hasB=(await all()).some(x=>x.kind==='full'&&x
  const b=await tell('Le Nova a redémarré ?','Il doit revenir tout seul à son écran habituel. Je lui demande alors quel OS il utilise.',['y','Oui, vérifier'],['n','Non','alt']);if(b==='y'){if(await connect())tell('OS installé','Le Nova répond : '+nova.os+'.')}else tell('Que faire','« Packet error » : éteins, rallume avec MUTE et recommence avec une pause plus longue. S’il reste bloqué, l’onglet Secours explique comment remettre l’OS d’origine avec Part 6.')}
 $('#bgetos').onclick=async()=>{try{await openMidi()}catch(e){return fail(e)}const j=job('Réception de l’OS'),got=[];let n=0;const f=d=>{if(isNova(d)&&d[7]>=0x7D){got.push(Uint8Array.from(d));if(d[7]===0x7F)n=d[13]|d[14]<<7}};hear.add(f);try{while(true){await sleep(200);if(stopIt)throw Error('stop');j.at(n?got.length/(n+2):0,got.length?`${got.length} paquets sur ${n+2}`:'Allume le Nova en tenant Part SOLO, jusqu’à voir « Send midi OS »');if(got.some(m=>m[7]===0x7D))break}j.end();const img=osImage(got);download('NovaII_OS_memoire_morte.syx',join(got));await importOS(got)}catch(e){j.end();fail(e)}hear.delete(f)};
 /* ---- language ---- */
-const still=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,#lcd,#bconn,#blang,#liveinfo,h1')||!n.data.trim()?2:1});while(w.nextNode()){const n=w.currentNode,f=n.data,k=f.trim();still.push(()=>n.data=f.replace(k,()=>tr(k)))}}
+const still=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,kbd,#lcd,#bconn,#blang,#liveinfo,h1')||!n.data.trim()?2:1});while(w.nextNode()){const n=w.currentNode,f=n.data,k=f.trim();still.push(()=>n.data=f.replace(k,()=>tr(k)))}}
 function setLang(l){lang=l;document.documentElement.lang=l;document.title=tr('Compagnon Nova II : éditeur pour Novation Nova II');for(const f of still)f();const q=$('#q');q.placeholder=tr('Trouver un réglage');q.setAttribute('aria-label',q.placeholder);$('#blang').textContent=l==='fr'?'English':'Français';$('#blang').lang=l==='fr'?'en':'fr';
  const old=rowsOf.splice(0);byCmd.clear();used.clear();drawParams();if(old.length)rowsOf.forEach((x,i)=>{if(cur)x.set(cur.d);if(!old[i].el.classList.contains('unk'))x.mirror(old[i].get())});if(q.value)q.oninput({target:q});
  const s=said;idle();if(s&&nova)lcd(s);info(told);draw();drawFw()}

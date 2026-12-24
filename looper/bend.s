@@ -20,6 +20,7 @@
 	.equ OS_DSPWORD, 0x00499A	; word e1:r1h to address r4 of the current chip
 	.equ OS_DSPNEXT, 0x004A0A	; word e1:r1h to the next address
 	.equ FXPROG,     0x03366E	; the effects chips' program in the OS: length, address, words
+	.equ VPROG,      0x032054	; the voice chips'
 	.equ MIXPROG,    0x030910	; the same for the mixing chip
 	.equ OS_DSPSEND, 0x004776	; e3 words from er4 to chip er5
 	.equ NSHAPE,     254		; points kept, one in four
@@ -64,6 +65,8 @@ my_sysex:
 	beq	19f:16
 	cmp.b	#13,r6l
 	beq	20f:16
+	cmp.b	#14,r6l
+	beq	21f:16
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -193,6 +196,13 @@ my_sysex:
 	mov.b	r6l,@sdirty:24
 	mov.b	r6l,@mdirty:24
 	jmp	@OS_SYXDONE:24
+; 14: the string in place of oscillator 3
+21:	mov.b	@SYX+9:24,r6l
+	cmp.b	#1,r6l
+	bhi	9b:16
+	mov.b	r6l,@omode:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
 ; 9: the loop, which outputs and how much
 16:	mov.b	@SYX+9:24,r6l
 	cmp.b	#3,r6l
@@ -299,6 +309,8 @@ my_sysex:
 my_send:
 	cmp.l	#MIXPROG,er4
 	beq	2f:16
+	cmp.l	#VPROG,er4
+	beq	3f:16
 	cmp.l	#FXPROG,er4
 	bne	1f:16
 	mov.w	e3,r0			; the length in the OS already counts our words
@@ -314,6 +326,13 @@ my_send:
 	jsr	@OS_DSPSEND:24
 	mov.l	#lpcode,er4
 	mov.w	#LPWORDS,e3
+	jmp	@OS_DSPSEND:24
+3:	mov.w	e3,r0
+	sub.w	#STWORDS,r0
+	mov.w	r0,e3
+	jsr	@OS_DSPSEND:24
+	mov.l	#stcode,er4
+	mov.w	#STWORDS,e3
 	jmp	@OS_DSPSEND:24
 
 ; the reverb: its sizes (plate.asm). Amount = how far the lengths move, 64 = as designed
@@ -632,6 +651,94 @@ hooks:
 	mov.b	#2,r0h
 	jmp	@few:24
 
+; the string oscillator: strosc.asm, strnote.asm and strslow.asm in place, or Novation's words back. ohave = which
+os_push:
+	sub.b	r2l,r2l			; r2l = the chip
+1:	mov.b	@ohave:24,r0l
+	beq	4f:16
+	sub.b	r2h,r2h			; first what its four voices remember
+2:	push.w	r2
+	mov.b	#42,r0l
+	mulxu.b	r2h,r0
+	extu.l	er0
+	add.l	#strinit,er0
+	push.l	er0
+	mov.w	#0x010E,r0
+	mov.b	r2h,r1l
+	extu.w	r1
+	mulxu.w	r1,er0
+	add.w	#0x0480,r0
+	mov.w	r0,r4
+	mov.b	r2l,r0l
+	jsr	@aim:24
+	pop.l	er6
+	mov.b	#14,r0l
+	jsr	@sendn:24
+	pop.w	r2
+	inc.b	r2h
+	cmp.b	#4,r2h
+	bne	2b:16
+	mov.l	#strput,er6
+	bra	3f:16
+4:	mov.l	#strback,er6
+3:	mov.b	#3,r2h
+5:	push.w	r2
+	push.l	er6
+	mov.b	r2l,r0l
+	jsr	@pword:24
+	pop.l	er6
+	add.l	#6,er6
+	pop.w	r2
+	dec.b	r2h
+	bne	5b:16
+	inc.b	r2l
+	mov.b	@VOICES:24,r0l
+	shlr.b	r0l
+	shlr.b	r0l
+	cmp.b	r0l,r2l
+	bcs	1b:16
+	rts
+; a word of program to voice chip r0l (strhost.asm). er6 = the word, 0, then its address
+pword:	push.l	er6
+	mov.w	#0x047F,r4
+	jsr	@aim:24
+	mov.l	@er7,er6
+	mov.b	#1,r0l
+	jsr	@sendn:24
+	pop.l	er6
+	mov.l	er4,er5
+	sub.l	#0x20000,er5
+	mov.w	@(4,er6),r6
+	mov.w	#2000,e6
+1:	mov.b	@er4,r0l		; the word before has gone
+	btst	#2,r0l
+	bne	2f:16
+	dec.w	#1,e6
+	bne	1b:16
+2:	mov.b	#8,r0l			; an address comes
+	mov.b	r0l,@er5
+	mov.w	#2000,e6
+3:	mov.b	@er4,r0l
+	btst	#4,r0l
+	bne	4f:16
+	dec.w	#1,e6
+	bne	3b:16
+4:	sub.b	r0l,r0l
+	mov.b	r0l,@er5
+	mov.b	#0x81,r0l
+	mov.b	r0l,@er1
+	mov.b	r6h,@er2
+	mov.b	r6l,@er3
+	mov.w	#2000,e6
+5:	mov.b	@er4,r0l
+	btst	#4,r0l
+	beq	6f:16
+	dec.w	#1,e6
+	bne	5b:16
+6:	mov.w	#0xFFFF,r0
+	mov.w	r0,@DSPCUR:24
+	rts
+
 ; the loop's three settings (loop.asm) to the mixing chip: (amount / 128)² on the outputs that come back
 lp_push:
 	mov.l	#ebuf,er2
@@ -724,6 +831,18 @@ fx_push:
 
 ; once per turn of the main loop: a little of the work, if there is any
 bend_run:
+	mov.b	@omode:24,r6l		; the string oscillator: in the voice chips once a sound has asked for it, until it is turned off
+	bne	11f:16
+	mov.b	r6l,@oseen:24
+11:	mov.b	@oseen:24,r6l
+	mov.b	@ohave:24,r6h
+	cmp.b	r6h,r6l
+	beq	9f:16
+	SAVEALL
+	mov.b	r6l,@ohave:24
+	jsr	@os_push:24
+	RESTALL
+9:
 	mov.b	@stype:24,r6l		; the string follows the notes: first
 	beq	9f:16
 	mov.l	@snew:24,er6
@@ -1454,6 +1573,12 @@ filt_ptr: dec.b	r0l
 	rts
 ; inside the OS routine that starts a note: it sends the same nine words in a row
 my_filt2:
+	mov.b	@(90,er6),r0l		; er6 = the sound: does its oscillator 3 want to be a string?
+	cmp.b	#23,r0l
+	bne	9f:16
+	mov.b	#1,r0l
+	mov.b	r0l,@oseen:24
+9:
 	mov.b	r5l,r0l			; er5 = 80000s, s = the chip: its travel starts again
 	and.b	#15,r0l
 	dec.b	r0l
@@ -1587,6 +1712,10 @@ s_sa:	mov.b	r1l,@samt:24
 9:	mov.b	#1,r0l
 	mov.b	r0l,@sdirty:24
 	rts
+g_ot:	mov.b	@omode:24,r0l
+	rts
+s_ot:	mov.b	r1l,@omode:24
+	rts
 g_kt:	mov.b	@ktype:24,r0l
 	rts
 s_kt:	mov.b	r1l,@ktype:24
@@ -1639,6 +1768,24 @@ hooktab:
 	HOOK	htype,0x40E,0x381100,JSR+P_WIDE,JSR+P_JET,JSR+P_JET		; its delays and levels are written
 	HOOK	stype,0x337,0x682000,JSR+P_TUNE,JSR+P_TUNE				; the comb's delays are written
 	HOOK	stype,0x5AC,0x6A5C00,JMP+P_STRING,JMP+P_STRING			; the comb filter, back at 5CC
+	.macro PWORD w,addr
+	.byte	(\w)>>16,((\w)>>8)&255,(\w)&255,0
+	.word	\addr
+	.endm
+strput:	PWORD	JSR+P_STRNOTE,0x299	; a note begins
+	PWORD	JMP+P_STRSLOW,0x5FD	; the settings of a voice are ready, back at 5FE
+	PWORD	JMP+P_STROSC,0x65C	; oscillator 3 begins, back at 65D or 6C7
+strback:	PWORD	0x44D800,0x65C
+	PWORD	0x237400,0x5FD
+	PWORD	0x313F00,0x299
+	.macro VOICE line		; what a voice's string remembers (strosc.asm)
+	.byte	0,\line,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x18,0,0,0,0x40,0
+	.fill	15,1,0
+	.endm
+strinit:	VOICE	0x08
+	VOICE	0x0B
+	VOICE	0x10
+	VOICE	0x13
 	.balign 4
 turns:	.long	1565819,1477936,1394986,1316691,1242791,1173039,1107201,1045059,986404,931041,878786,829464	; A2 to G#3, in samples x 4096
 filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 16384 = as loud as the input
@@ -1660,9 +1807,11 @@ i_ka:	ITEM	l_dose,g_ka,s_ka,0,128
 i_et:	ITEM	l_et,g_et,s_et,n_et,4
 i_ea:	ITEM	l_dose,g_ea,s_ea,0,128
 i_ft:	ITEM	l_ft,g_ft,s_ft,n_ft,4
+i_ot:	ITEM	l_ot,g_ot,s_ot,n_ot,2
+i_ot2:	ITEM	l_ot2,g_nil,0,n_ot2,0
 i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 	.balign 4
-bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_ht,i_ha, i_st,i_sa, i_rt,i_ra, i_tt,i_ta, i_kt,i_ka, i_ft,i_ft2
+bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_ht,i_ha, i_st,i_sa, i_rt,i_ra, i_tt,i_ta, i_kt,i_ka, i_ft,i_ft2, i_ot,i_ot2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,6
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
 i_col:	ITEM	l_col,g_col,s_col,n_col,14
@@ -1690,6 +1839,10 @@ n_et:	.ascii	"Off\0Lo-fi\0Ring\0Sub\0"
 l_ft:	.asciz	"Notch filter"
 l_ft2:	.asciz	"From the"
 n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
+l_ot:	.asciz	"String osc"
+n_ot:	.ascii	"Off\0On\0"
+l_ot2:	.asciz	"Osc 3 wave"
+n_ot2:	.ascii	"Input 2\0"
 n_ft2:	.ascii	"next note\0"
 l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"
