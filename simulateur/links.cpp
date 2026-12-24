@@ -25,4 +25,21 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;r.tap(24);r.run(300);const u32 S=
  pot(4,60);r.run(200);is("Env 2 decay      030|             was 000|","apres une ligne prise");
  r.run(2500);pot(4,200);r.run(200);is("Env 2 decay      101|             was 030|","nouveau geste, nouvelle valeur d'avant");
  wheel(20);r.run(200);r.tap(25);r.run(300);{auto s=scr();ck(s.substr(0,5)!="Wheel","un bouton rend l'ecran ["+s+"]");}
+ r.tap(24);r.run(300);
+ for(int o:{29,63,97,214,224,126,132,138,43,77,111,49,83,117,37,71,105,144,150,156,203,164})for(int i=0;i<4;i++)if(o!=164||i==0)b->w8(S+o+i,64);b->w8(S+174,64);
+ b->w8(S+214,30);for(int o:{29,63,97})b->w8(S+o,71);b->w8(S+163+2,64);b->w8(S+166,64);b->w8(S+164,80);
+ r.run(2600);pot(4,60);r.run(200);{auto s=scr();ck(s.substr(0,11)=="Env 2 decay"&&s.substr(34,3)=="was","enveloppe 2, d'abord sa valeur d'avant ["+s+"]");}
+ r.run(1500);is("Env 2 decay      030|moves Filter freq-34|","puis ce qu'elle bouge");r.run(1500);is("Env 2 decay      030|moves Osc pitch  +07|","la suite");
+ r.run(1500);{auto s=scr();ck(s.substr(34,3)=="was","et on revient au debut ["+s+"]");}
+ pot(5,60);r.run(200);{auto s=scr();ck(s.substr(0,11)=="LFO 1 speed"&&s.substr(21,6)=="E3+16 ","vitesse du LFO 1 : ce qui la bouge ["+s+"]");}
+ r.run(1500);is("LFO 1 speed      030|moves nothing       |","et ce que le LFO bouge");
+ b->w8(S+215,70);b->w8(S+216,71);r.run(2600);pot(6,60);r.run(200);is("Filter cutoff    030|E2-34 E3+06 L1+07 ..|","coupure, quatre sources");r.run(1500);is("Filter cutoff    030|Wh+32 To+10         |","les suivantes");
+ r.run(25000);{auto s=scr();ck(s.substr(21,3)=="E2-","au bout d'un moment l'ecran se pose ["+s+"]");}
+ r.tap(25);r.run(3000);{auto s=scr();ck(s.substr(0,6)!="Filter","changer de page l'arrete ["+s+"]");}r.tap(24);r.run(300);
+ for(int o:{33,67,101})b->w8(S+o,84);b->w8(S+212,96);b->w8(S+62,60);was=scr();{for(int o:{34,68,102})b->w8(S+o,64);b->w8(S+213,74);auto w=scr();auto touch=[&](int x){pot(30,x);r.run(12);};
+  touch(200);r.run(300);touch(0);r.run(500);is(w,"un appui bref en jouant ne change pas l'ecran");
+  touch(200);r.run(3500);is("Touch>Filter freq+10|                    |","touches tenues enfoncees : ce que fait l'appui, tant qu'il dure");
+  touch(0);r.run(2900);is(w,"relachees : l'ecran d'avant revient");
+  b->w8(S+213,64);touch(200);r.run(900);is("Touch> nothing      |                    |","un son ou l'appui ne fait rien");
+  wheel(100);wheel(110);r.run(300);is("Wheel>Osc vibrato+20|Wheel>O2 pitch   -04|","la molette prend la place");touch(0);}
  printf("%d echec(s)\n",bad);return bad;}

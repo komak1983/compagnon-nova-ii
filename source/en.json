@@ -580,5 +580,13 @@
 "Aller à ce réglage": "Go to this setting",
 "Les 3 oscillateurs": "All 3 oscillators",
 "Ne bouge rien": "Moves nothing",
-"Vibrato (LFO 1)": "Vibrato (LFO 1)"
+"Vibrato (LFO 1)": "Vibrato (LFO 1)",
+"Peut aussi bouger": "Can also move",
+"Oscillateurs": "Oscillators",
+"Joue, garde la touche enfoncée et appuie plus fort.": "Play, keep the key down and press harder.",
+"Par source : elle bouge quoi ?": "By source: what does it move?",
+"Par réglage : qui le bouge ?": "By setting: what moves it?",
+"Voir tout ce que cette source bouge": "See everything this source moves",
+"Rien n’est branché dans ce son.": "Nothing is connected in this sound.",
+"Intensité": "Amount"
 }

@@ -56,6 +56,9 @@ main.wide{max-width:1560px;padding:14px}
 .lk{background:#f4f7fc;border-radius:5px;padding:9px 12px 11px;margin:0 0 6px;color:#15203a}.lk h3{font-size:14px;margin:0 0 7px}.lk p{margin:0}.lks{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:6px}
 .lkc{background:#fff;border:1px solid #d5d9e3;border-radius:5px;padding:7px 9px;transition:background .3s,border-color .3s}.lkc h4{font-size:13px;margin:0 0 5px}.lkc.on{background:#fff3d6;border-color:#e0a21a}.lkc .none{color:var(--soft);font-size:13px}
 .lkb{display:flex;width:100%;gap:8px;align-items:baseline;background:none;border:0;border-radius:3px;padding:3px 4px;margin:0 -4px;font:inherit;font-size:13px;color:inherit;text-align:left;cursor:pointer}.lkb:hover{background:#e9eef6}.lkb span{flex:1}.lkb b{font:700 12px ui-monospace,Menlo,monospace}
+.lkh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:7px}.lk .lkh h3{margin:0}#lkby{display:flex;flex-wrap:wrap;gap:4px}#lkby[hidden]{display:none}#lkby button{font:inherit;font-size:13px;color:#15203a;background:#fff;border:1px solid #aab8d2;border-radius:4px;padding:4px 10px;cursor:pointer}#lkby button[aria-pressed=true]{background:var(--panel);color:#fff;border-color:var(--panel)}
+.lkd{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;padding:3px 0}.lkd>span{min-width:78px}.lkt{font:inherit;font-size:12px;color:inherit;background:#e9eef6;border:0;border-radius:3px;padding:3px 7px;cursor:pointer}.lkt:hover{background:#d3deee}.lkt b{font:700 12px ui-monospace,Menlo,monospace}
+.lk .lkn{font-size:12px;color:var(--soft);margin:5px 0 0}.lkm{margin-top:6px;font-size:12px}.lkm summary{cursor:pointer;color:var(--soft)}.lkm .lkb{font-size:12px;padding:2px 4px;color:var(--soft)}
 .dim{opacity:.16!important}.hit{outline:3px solid #ffb400;outline-offset:2px;border-radius:4px}
 @media(max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s6,.s7,.s8{grid-column:span 12}}@media(max-width:700px){.nova>.sec,.nova>.col,.col>.h{grid-column:span 12}}
 .scope{display:block;width:100%;background:var(--lcd);border-radius:6px;box-shadow:inset 0 2px 7px #0004}#bcurve{height:260px;cursor:crosshair;touch-action:none}#bwave{height:110px}
@@ -74,7 +77,7 @@ main.wide{max-width:1560px;padding:14px}
 </section>
 <section id="t-live" hidden>
  <div class="bar"><button class="b" id="bread" data-need>Lire le son du Nova</button><button class="b alt" id="brev" disabled>Revenir au son lu</button><button class="b alt" id="bstore" data-need>Ranger dans le Nova…</button><button class="b alt" id="bcut" data-need>Couper les notes</button><label>Canal <select id="chan"></select></label><input type="search" id="q" placeholder="Trouver un réglage" aria-label="Trouver un réglage"><p class="soft" id="liveinfo">Tourne un bouton à la souris, de haut en bas, ou tape sa valeur. Rien n’est écrit dans le Nova tant que tu ne ranges pas le son.</p></div>
- <section class="lk" id="links" aria-label="Qui bouge quoi"><h3>Qui bouge quoi</h3><p class="soft" id="lkwait">Lis le son du Nova : tous ses branchements s’affichent ici, d’un coup.</p><div class="lks" id="lks" hidden></div></section>
+ <section class="lk" id="links" aria-label="Qui bouge quoi"><div class="lkh"><h3>Qui bouge quoi</h3><div id="lkby" hidden><button type="button" data-v="src" aria-pressed="true">Par source : elle bouge quoi ?</button><button type="button" data-v="dst" aria-pressed="false">Par réglage : qui le bouge ?</button></div></div><p class="soft" id="lkwait">Lis le son du Nova : tous ses branchements s’affichent ici, d’un coup.</p><div class="lks" id="lks" hidden></div></section>
  <div class="nova" id="params"></div>
 </section>
 <section id="t-fx" hidden>
@@ -281,15 +284,24 @@ function control(kind,label,tip,lo,hi,zero,fmt,parse,send){let v=zero,known=fals
  show();return{root,set,get:()=>v}}
 const used=new Set();
 /* who moves what: every connection of the sound, by source */
-const LKS=[['molette','Molette de modulation'],['aftertouch','Pression des touches'],['LFO 1','LFO 1'],['LFO 2','LFO 2'],['Env 2','Enveloppe 2'],['Env 3','Enveloppe 3']],LK=[];
-function linkOf(g,n){let m;if(m=/^(.+) < (.+)$/.exec(n))return[m[2],/^LFO/.test(g)?'Vitesse':m[1],g];if(m=/^(Molette|Aftertouch) > (.+)$/.exec(n))return[m[1].toLowerCase(),m[2]==='intensité LFO 1'?'Vibrato (LFO 1)':m[2][0].toUpperCase()+m[2].slice(1),g];if(g==='Enveloppe 1'&&/^(Molette|Aftertouch)$/.test(n))return[n.toLowerCase(),'Volume','Enveloppe 1'];return null}
-let lkt=0;const relink=()=>{if(!lkt)lkt=setTimeout(()=>{lkt=0;drawLinks()},60)};
-function drawLinks(){const box=$('#lks');if(!box||!cur)return;$('#lkwait').hidden=true;box.hidden=false;const on=new Set([...box.children].filter(x=>x.classList.contains('on')).map(x=>x.dataset.s));
- box.replaceChildren(...LKS.map(([k,t])=>{const L=[];for(const x of LK){if(x.src!==k)continue;const v=x.row.get();if(v)L.push({...x,v})}
-  const out=[];for(const x of L){if(out.some(o=>o.all&&o.to===x.to))continue;const tw=/^Oscillateur/.test(x.g)?L.filter(y=>y.to===x.to&&/^Oscillateur/.test(y.g)):[],all=tw.length===3&&tw.every(y=>y.v===x.v);out.push({...x,all})}
-  out.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
-  return el('div',{class:'lkc'+(on.has(k)?' on':''),'data-s':k},el('h4',{},t),...(out.length?out.map(x=>el('button',{class:'lkb',type:'button',title:'Aller à ce réglage',onclick:()=>{const e=x.row.el;e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),2500)}},el('span',{},(x.g==='Ring mod et bruit'?'':(x.all?tr('Les 3 oscillateurs'):tr(x.g))+(lang==='fr'?' : ':': '))+tr(x.to)),el('b',{},(x.v>0?'+':'')+x.v))):[el('div',{class:'none'},'Ne bouge rien')]))}))}
-const lit={};function lightLink(k){const e=document.querySelector(`.lkc[data-s="${k}"]`);if(!e)return;e.classList.add('on');clearTimeout(lit[k]);lit[k]=setTimeout(()=>document.querySelector(`.lkc[data-s="${k}"]`)?.classList.remove('on'),1500)}
+const LKS=[['molette','Molette de modulation'],['aftertouch','Pression des touches'],['LFO 1','LFO 1'],['LFO 2','LFO 2'],['Env 2','Enveloppe 2'],['Env 3','Enveloppe 3'],['velo','Vélocité']],LK=[];
+function linkOf(g,n){let m;if(n==='Vélocité')return['velo',g==='Enveloppe 1'?'Volume':'Intensité',g];if(m=/^(.+) < (.+)$/.exec(n))return[m[2],/^LFO/.test(g)?'Vitesse':m[1],g];if(m=/^(Molette|Aftertouch) > (.+)$/.exec(n))return[m[1].toLowerCase(),m[2]==='intensité LFO 1'?'Vibrato (LFO 1)':m[2][0].toUpperCase()+m[2].slice(1),g];if(g==='Enveloppe 1'&&/^(Molette|Aftertouch)$/.test(n))return[n.toLowerCase(),'Volume','Enveloppe 1'];return null}
+const lkOpen=new Set(['aftertouch']);let lkt=0;const relink=()=>{if(!lkt)lkt=setTimeout(()=>{lkt=0;drawLinks()},60)};
+let lkBy='src';const OSCG=/^Oscillateur/,colon=()=>lang==='fr'?' : ':': ',SRCN=Object.fromEntries(LKS);
+function goTo(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),2500)}
+/* three oscillators set alike are said once */
+function alike(L,same){const out=[];for(const x of L){if(out.some(o=>o.all&&same(o,x)))continue;const tw=OSCG.test(x.g)?L.filter(y=>same(y,x)&&OSCG.test(y.g)):[];out.push({...x,all:tw.length===3&&tw.every(y=>y.v===x.v)})}return out}
+const sgn=v=>(v>0?'+':'')+v,where=x=>(x.g==='Ring mod et bruit'?'':(x.all?tr('Les 3 oscillateurs'):tr(x.g))+colon())+tr(x.to);
+function drawLinks(){const box=$('#lks');if(!box||!cur)return;$('#lkwait').hidden=true;box.hidden=$('#lkby').hidden=false;const on=new Set([...box.children].filter(x=>x.classList.contains('on')).map(x=>x.dataset.s)),A=LK.map(x=>({...x,v:x.row.get()}));
+ for(const b of $('#lkby').children)b.setAttribute('aria-pressed',b.dataset.v===lkBy);
+ const line=(x,t)=>el('button',{class:'lkb',type:'button',title:'Aller à ce réglage',onclick:()=>goTo(x.row.el)},el('span',{},t),x.v?el('b',{},sgn(x.v)):null);
+ if(lkBy==='src'){box.replaceChildren(...LKS.map(([k,t])=>{const M=A.filter(x=>x.src===k),out=alike(M.filter(x=>x.v),(a,b)=>a.to===b.to).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)),free=[];for(const x of M)if(!x.v&&!free.some(o=>o.to===x.to&&(o.g===x.g||OSCG.test(o.g)&&OSCG.test(x.g))))free.push(x);
+   const more=free.length?el('details',{class:'lkm',ontoggle:e=>e.target.open?lkOpen.add(k):lkOpen.delete(k)},el('summary',{},'Peut aussi bouger'),...free.map(x=>line(x,(x.g==='Ring mod et bruit'?'':(OSCG.test(x.g)?tr('Oscillateurs'):tr(x.g))+colon())+tr(x.to)))):null;if(more)more.open=lkOpen.has(k);
+   return el('div',{class:'lkc'+(on.has(k)?' on':''),'data-s':k},el('h4',{},t),...(out.length?out.map(x=>line(x,where(x))):[el('div',{class:'none'},'Ne bouge rien')]),k==='aftertouch'?el('p',{class:'lkn'},'Joue, garde la touche enfoncée et appuie plus fort.'):null,more)}));return}
+ const G=new Map();for(const x of A){if(!x.v)continue;if(!G.has(x.g))G.set(x.g,new Map());const T=G.get(x.g);if(!T.has(x.to))T.set(x.to,[]);T.get(x.to).push(x)}
+ const order=['Oscillateur 1','Oscillateur 2','Oscillateur 3','Ring mod et bruit','Filtre','LFO 1','LFO 2','Enveloppe 1','Enveloppe 2','Enveloppe 3'].filter(g=>G.has(g));
+ box.replaceChildren(...(order.length?order.map(g=>el('div',{class:'lkc','data-g':g},el('h4',{},g),...[...G.get(g)].map(([to,L])=>el('div',{class:'lkd'},el('span',{},to),...L.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).map(x=>el('button',{type:'button',class:'lkt',title:'Voir tout ce que cette source bouge',onclick:()=>{lkBy='src';drawLinks();lightLink(x.src,4000);document.querySelector(`.lkc[data-s="${x.src}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'})}},tr(SRCN[x.src]),' ',el('b',{},sgn(x.v)))))))):[el('div',{class:'none'},'Rien n’est branché dans ce son.')]))}
+const lit={};function lightLink(k,ms=1500){const e=document.querySelector(`.lkc[data-s="${k}"]`);if(!e)return;e.classList.add('on');clearTimeout(lit[k]);lit[k]=setTimeout(()=>document.querySelector(`.lkc[data-s="${k}"]`)?.classList.remove('on'),ms)}
 function ctl(kind,label,g,n){const i=PARAMS.P.findIndex(p=>p[0]===g&&p[1]===n);if(i<0)throw Error('réglage inconnu '+g+' / '+n);used.add(i);const[,,m,l,o,sg]=PARAMS.P[i],z=sg?64:0;
  const c=control(kind,label,tip(g,n),0,127,z,v=>String(v-z),t=>{const x=parseInt(t,10);return isNaN(x)?null:x+z},v=>sendParam(m,l,v));
  byCmd.set(m+'.'+l,v=>c.set(v));rowsOf.push({g,n,i,el:c.root,set(d){if(o>=0&&d[o]!=null)c.set(d[o])},get:()=>c.get()-z,put(x){c.set(x+z,true)},mirror(x){c.set(x+z)}});const lk=sg&&linkOf(g,n);if(lk)LK.push({src:lk[0],to:lk[1],g:lk[2],row:rowsOf.at(-1)});return c.root}
@@ -327,6 +339,7 @@ $('#q').oninput=e=>{const f=e.target.value.toLowerCase().trim();let first;for(co
 let nl=0,nm=0,reread=0;
 function follow(d){const c=+$('#chan').value;if((d[0]&15)!==c)return;const s=d[0]&0xF0;if(s===0xC0){clearTimeout(reread);reread=setTimeout(()=>{if(!busy&&cur&&!$('#t-live').hidden)$('#bread').click()},700);return}if(s===0xD0){lightLink('aftertouch');return}if(s!==0xB0)return;if(d[1]===1)lightLink('molette');
  if(d[1]===98)nl=d[2];else if(d[1]===99)nm=d[2];else if(d[1]===6){(nm===0&&byCmd.get(nl+'='+d[2])||byCmd.get(nm+'.'+nl))?.(d[2])}else byCmd.get('-1.'+d[1])?.(d[2])}
+for(const b of $('#lkby').children)b.onclick=()=>{lkBy=b.dataset.v;drawLinks()};
 async function readSound(){const got=[];const f=(d,i)=>{if(i===inp&&isNova(d)&&(d[7]===0||d[7]===0x1E))got.push(Uint8Array.from(d))};hear.add(f);out.send(sx(3));for(let t=0;t<40&&got.length<2;t++)await sleep(60);hear.delete(f);const a=got.find(m=>m[7]===0),b=got.find(m=>m[7]===0x1E);if(!a||!b)throw Error('Le Nova n’a pas envoyé son son. Vérifie le câble MIDI OUT.');return{a,b,name:txt(a,9),d:[...a.slice(9,-1),...b.slice(9,-1)]}}
 async function findChan(s){const o=211,v=s.d[o],w=v>63?v-1:v+1,order=[...new Set([+$('#chan').value,nova.chan,...Array(16).keys()])],set=(c,x)=>out.send([0xB0|c,105,x]);for(const c of order){set(c,w);await sleep(60);const r=await readSound();if(r.d[o]===w){set(c,v);await sleep(60);$('#chan').value=c;chanOk=true;return true}}return false}
 let chanOk=false;

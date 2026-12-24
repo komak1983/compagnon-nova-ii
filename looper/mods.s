@@ -1,9 +1,11 @@
 ; ------------------------------------------------------------- what is connected to what
 ; Move the modulation wheel: the display tells what it does to this sound, then what the pressure of the keys does, two at a time.
-; Turn a knob: the free second line gives its value before the move; for the filter's two big knobs, also what else moves them.
+; Keep the keys pressed for half a second: the same for the pressure alone.
+; Turn a knob: the free second line gives its value before the move and what else moves it; then what this envelope or LFO moves.
 	.equ WHLMS,      2500		; the text stays that long after the last move
 	.equ WPGMS,      1500		; next two connections
 	.equ KNMS,       2000		; a knob left alone that long starts a new "was"
+	.equ KEEPMS,     20000		; the second line stops turning its pages
 	.equ SNDLEN,     286
 	.equ OSL1,       0x27F000	; the OS's own text, 20 columns
 	.equ OSL2,       0x27F040
@@ -37,22 +39,73 @@ wheel_seen:
 	mov.l	@MSNOW:24,er0
 	mov.l	er0,@wtime:24
 	mov.b	@wshow:24,r0l
-	bne	9f:16
+	cmp.b	#1,r0l
+	beq	9f:16
+	mov.b	#1,r0h
+; r0h = 1 the wheel, 2 the pressure: on the display, from the first page
+wheel_on:
+	mov.b	r0h,@wshow:24
 	mov.l	@MSNOW:24,er0
 	mov.l	er0,@wpgt:24
 	sub.b	r0l,r0l
 	mov.b	r0l,@wpg:24
-	mov.b	#1,r0l
-	mov.b	r0l,@wshow:24
-	jsr	@ask_lcd:24
+	jmp	@ask_lcd:24
 9:	rts
+
+; r1l = pressure on the keys. Playing must not disturb the display: only a pressure that lasts brings it
+	.equ TPRESS,     40
+	.equ TMS,        600
+touch_seen:
+	cmp.b	#TPRESS,r1l
+	bcc	1f:16
+	sub.b	r0l,r0l
+	mov.b	r0l,@tdown:24
+	rts
+1:	mov.b	@tdown:24,r0l
+	bne	9f:16
+	mov.b	#1,r0l
+	mov.b	r0l,@tdown:24
+	mov.l	@MSNOW:24,er0
+	mov.l	er0,@ttime:24
+9:	rts
+; pressed for long enough?
+touch_turn:
+	mov.b	@tdown:24,r0l
+	beq	9f:16
+	mov.l	@MSNOW:24,er0
+	mov.b	@tdown:24,r1l
+	cmp.b	#1,r1l
+	beq	2f:16
+	mov.b	@wshow:24,r1l		; shown already: it stays as long as the keys are pressed
+	cmp.b	#2,r1l
+	bne	9f:16
+	mov.l	er0,@wtime:24
+9:	rts
+2:	mov.l	@ttime:24,er1
+	sub.l	er1,er0
+	cmp.l	#TMS,er0
+	bcs	9b:16
+	mov.b	#2,r0l
+	mov.b	r0l,@tdown:24
+	mov.b	@page:24,r0l
+	bne	9b:16
+	mov.b	@menu:24,r0l
+	bne	9b:16
+	mov.b	@wshow:24,r0l
+	bne	9b:16
+	mov.l	@MSNOW:24,er0
+	mov.l	er0,@wtime:24
+	mov.b	#2,r0h
+	jmp	@wheel_on:24
 
 ; once per turn of the main loop
 mod_turn:
 	push.l	er0
-	mov.b	@wshow:24,r0l
-	beq	9f:16
 	push.l	er1
+	jsr	@touch_turn:24
+	jsr	@knob_turn:24
+	mov.b	@wshow:24,r0l
+	beq	8f:16
 	mov.l	@MSNOW:24,er0
 	mov.l	@wtime:24,er1
 	sub.l	er1,er0
@@ -79,7 +132,7 @@ mod_turn:
 3:	mov.b	r0l,@wpg:24
 2:	jsr	@ask_lcd:24
 8:	pop.l	er1
-9:	pop.l	er0
+	pop.l	er0
 	rts
 ; a button: the display goes back to the OS
 wheel_off:
@@ -103,23 +156,34 @@ wheel_draw:
 	jsr	@cursnd:24
 	mov.l	er4,er5
 	sub.b	r3h,r3h			; connections found
+	mov.b	@wshow:24,r0l
+	cmp.b	#2,r0l
+	beq	2f:16
 	mov.l	#h_wheel,er0
 	mov.l	er0,@mhead:24
 	mov.l	#m_wheel,er2
 	jsr	@mscan:24
-	mov.b	r3h,r3h
-	bne	2f:16
-	mov.l	#(m_none-2),er2
-	mov.w	#0xFF80,r1
-	jsr	@mentry:24
+	jsr	@mnone:24
 2:	mov.l	#h_touch,er0
 	mov.l	er0,@mhead:24
 	mov.l	#m_touch,er2
 	jsr	@mscan:24
+	mov.b	@wshow:24,r0l
+	cmp.b	#2,r0l
+	bne	3f:16
+	jsr	@mnone:24
+3:
 	inc.b	r3h
 	shlr.b	r3h
 	mov.b	r3h,@wpages:24
 	rts
+
+mnone:	mov.b	r3h,r3h
+	bne	9f:16
+	mov.l	#(m_none-2),er2
+	mov.w	#0xFF80,r1
+	jmp	@mentry:24
+9:	rts
 
 ; er2 = table, er5 = sound, r3h = entries so far
 mscan:	mov.b	@er2,r4l
@@ -171,7 +235,15 @@ mentry:	cmp.b	#0x40,r1l
 	rts
 1:	mov.b	r3h,r0h
 	inc.b	r3h
-	mov.l	#LCDBUF,er6
+	mov.b	@mk2nd:24,r0l
+	beq	11f:16
+	mov.b	@mtgt:24,r0l
+	cmp.b	r0l,r0h
+	bne	12f:16
+	mov.l	#kline,er6
+	bra	3f:16
+12:	rts
+11:	mov.l	#LCDBUF,er6
 	shlr.b	r0h
 	bcc	2f:16
 	mov.l	#(LCDBUF+22),er6
@@ -260,18 +332,36 @@ knob_seen:
 	bne	2b
 9:	rts
 
-; before the OS's text goes to the display
+; before the OS's text goes to the display. The free second line has several pages, turned by knob_turn once the knob is left alone:
+; what moves this value and what it was; then, for the knobs of an envelope or an LFO, what that one moves
 knob_line:
 	mov.b	@klast:24,r0l
 	cmp.b	#0xFF,r0l
 	beq	9f:16
 	mov.l	@MSNOW:24,er0
 	mov.l	@ktime:24,er1
-	sub.l	er1,er0
-	cmp.l	#300,er0
+	mov.l	er0,er2
+	sub.l	er1,er2
+	cmp.l	#300,er2
 	bcs	1f:16
+	mov.b	@kforce:24,r1l
+	bne	11f:16
 9:	rts
-1:	mov.l	#OSL2,er4		; free, or holding what we put there?
+1:	mov.l	er0,@kpgt:24		; the knob moves: first page
+	sub.b	r1l,r1l
+	mov.b	r1l,@kpg:24
+	mov.l	#OSL1,er4
+	mov.l	#kl1,er5
+	mov.b	#5,r1l
+12:	mov.l	@er4+,er0
+	mov.l	er0,@er5
+	adds	#4,er5
+	dec.b	r1l
+	bne	12b:16
+11:	sub.b	r1l,r1l
+	mov.b	r1l,@kforce:24
+	mov.b	r1l,@kpages:24
+	mov.l	#OSL2,er4		; free, or holding what we put there?
 	mov.l	#kline,er5
 	mov.b	#5,r1h
 	mov.b	#3,r1l
@@ -295,24 +385,32 @@ knob_line:
 	dec.b	r1h
 	bne	5b:16
 	jsr	@cursnd:24
-	mov.l	er4,er5
-	mov.l	#kline,er6
-	sub.b	r3l,r3l			; columns used
-	mov.l	@OSL1:24,er0
-	cmp.l	#0x46696C74,er0		; "Filt"er
-	bne	7f:16
-	mov.b	@OSL1+7:24,r0l
-	sub.l	er4,er4
-	cmp.b	#'c',r0l		; cutoff
+	mov.l	er4,er5			; er5 = the sound, all along
+	jsr	@kfind:24
+	jsr	@kbase:24
+	sub.w	r3,r3			; r3h connections, r3l columns used
+	mov.l	er2,er2
 	beq	6f:16
-	mov.w	#10,r4
-	cmp.b	#'r',r0l		; resonance
-	bne	7f:16
-6:	add.l	er5,er4
 	jsr	@ksrc:24
-7:	cmp.b	#13,r3l
-	bcc	8f:16
+6:	mov.b	@kpg:24,r0l
+	bne	7f:16
+	cmp.b	#13,r3l
+	bcc	7f:16
+	push.w	r3
 	jsr	@kwas:24
+	pop.w	r3
+7:	mov.b	#1,r2h			; pages so far
+	cmp.b	#4,r3h
+	bcs	71f:16
+	inc.b	r2h
+71:	mov.b	@kpg:24,r0l		; the pages that follow: one connection each
+	sub.b	r2h,r0l			; 0xF0 and more: not there yet
+	mov.b	r0l,@mtgt:24
+	push.w	r2
+	jsr	@kmoves:24
+	pop.w	r2
+	add.b	r3h,r2h
+	mov.b	r2h,@kpages:24
 8:	mov.l	#kline,er5
 	mov.l	#OSL2,er6
 	mov.b	#5,r1h
@@ -323,36 +421,66 @@ knob_line:
 	bne	1b:16
 	rts
 
-; what else moves this value: er4 = sound (+10 for the resonance), er6 = text
-ksrc:	mov.l	#k_src,er2
-1:	mov.b	@er2,r0l
+; next page of the second line, once the knob is left alone; after a while it stops on the first
+knob_turn:
+	mov.b	@kpages:24,r0l
+	cmp.b	#2,r0l
+	bcs	9f:16
+	mov.b	@wshow:24,r0l
+	bne	9f:16
+	mov.b	@page:24,r0l
+	bne	9f:16
+	mov.b	@menu:24,r0l
+	bne	9f:16
+	mov.l	@MSNOW:24,er0
+	mov.l	@kpgt:24,er1
+	sub.l	er1,er0
+	cmp.l	#WPGMS,er0
+	bcs	9f:16
+	mov.l	@MSNOW:24,er0
+	mov.l	er0,@kpgt:24
+	mov.l	@ktime:24,er1
+	sub.l	er1,er0
+	cmp.l	#KEEPMS,er0
+	bcs	1f:16
+	mov.b	@kpg:24,r0l
 	beq	9f:16
-	extu.w	r0
-	extu.l	er0
-	add.l	er4,er0
-	mov.b	@er0,r1l
-	cmp.b	#0x40,r1l
-	beq	3f:16
-	cmp.b	#18,r3l
-	bcs	2f:16
-	mov.w	#0x2E2E,r0		; more than fits
-	mov.w	r0,@er6
-	rts
-2:	mov.b	@(1,er2),r0l
-	mov.b	r0l,@er6
-	adds	#1,er6
-	mov.b	@(2,er2),r0l
-	mov.b	r0l,@er6
-	adds	#1,er6
-	jsr	@signed3:24
-	adds	#1,er6
-	add.b	#6,r3l
-3:	adds	#4,er2
-	bra	1b:16
+1:	push.l	er4
+	push.l	er5
+	mov.l	#OSL1,er4		; the OS has moved on to something else?
+	mov.l	#kl1,er5
+2:	mov.l	@er4+,er0
+	mov.l	@er5+,er1
+	cmp.l	er1,er0
+	bne	3f:16
+	cmp.l	#(OSL1+20),er4
+	bne	2b:16
+	pop.l	er5
+	pop.l	er4
+	mov.b	@kpages:24,r0h
+	mov.b	@kpg:24,r0l
+	inc.b	r0l
+	cmp.b	r0h,r0l
+	bcs	4f:16
+	sub.b	r0l,r0l
+4:	mov.b	r0l,@kpg:24
+	mov.b	#1,r0l
+	mov.b	r0l,@kforce:24
+	jmp	@ask_lcd:24
+3:	pop.l	er5
+	pop.l	er4
+	sub.b	r0l,r0l
+	mov.b	r0l,@kpages:24
 9:	rts
 
-; the value before the move, written like the one on the first line
-kwas:	mov.l	#(OSL1+17),er4
+; which number of the sound does the knob change? -> koff; kfmt = how its value is written: '0' or '1', '+' or '-', 0 = something else
+kfind:	push.l	er5
+	sub.b	r0l,r0l
+	mov.b	r0l,@kfmt:24
+	mov.l	@ksnd:24,er0
+	cmp.l	er0,er5
+	bne	9f:16
+	mov.l	#(OSL1+17),er4
 	mov.b	@(2,er4),r0l
 	add.b	#-'0',r0l
 	cmp.b	#10,r0l
@@ -381,13 +509,11 @@ kwas:	mov.l	#(OSL1+17),er4
 	bhi	9f:16
 	bcs	3f:16
 	add.b	#100,r1l
-3:	mov.l	@ksnd:24,er0
-	cmp.l	er0,er5
-	bne	9f:16
+3:	mov.b	r2l,@kfmt:24
 	mov.w	@koff:24,r3
 	cmp.w	#0xFFFF,r3
-	bne	6f:16
-	sub.w	r3,r3			; which number of the sound took this value?
+	bne	9f:16
+	sub.l	er3,er3
 	mov.l	#ksnap,er4
 4:	mov.w	@er5+,r0
 	mov.w	@er4+,e0
@@ -396,8 +522,8 @@ kwas:	mov.l	#(OSL1+17),er4
 41:	adds	#2,er3
 	cmp.w	#SNDLEN,r3
 	bcs	4b
-9:	rts
-5:	mov.w	e0,r2			; r2l is put back below
+	bra	9f:16
+5:	mov.w	e0,r2
 	cmp.b	r2h,r0h
 	beq	51f
 	cmp.b	r1l,r0h
@@ -408,17 +534,97 @@ kwas:	mov.l	#(OSL1+17),er4
 	bne	41b
 	inc.w	#1,r3
 52:	mov.w	r3,@koff:24
-	mov.b	@OSL1+17:24,r2l
-6:	extu.l	er3
+9:	pop.l	er5
+	rts
+
+; can something move that number? -> er4 = its place, er2 = its sources, or er2 = 0
+kbase:	mov.w	@koff:24,r1
+	cmp.w	#0xFFFF,r1
+	bne	1f:16
+	mov.l	@OSL1:24,er0		; a value that has not changed yet: the filter's two are known by name
+	cmp.l	#0x46696C74,er0		; "Filt"er
+	bne	9f:16
+	mov.b	@OSL1+7:24,r0l
+	mov.w	#211,r1
+	cmp.b	#'c',r0l
+	beq	1f:16
+	mov.w	#221,r1
+	cmp.b	#'r',r0l
+	bne	9f:16
+1:	mov.b	r1h,r1h
+	bne	9f:16
+	mov.l	#kb_tab,er4
+2:	mov.b	@er4+,r0l
+	beq	9f:16
+	mov.b	@er4+,r0h
+	cmp.b	r0l,r1l
+	bne	2b:16
+	mov.b	r0h,r0l
+	extu.w	r0
+	extu.l	er0
+	add.l	#ks_osc,er0
+	mov.l	er0,er2
+	extu.l	er1
+	mov.l	er1,er4
+	add.l	er5,er4
+	rts
+9:	sub.l	er2,er2
+	rts
+
+; its sources, three to a page: er4 = the number's place, er2 = table; adds to r3h and r3l
+ksrc:	mov.l	#kline,er6
+1:	mov.b	@er2,r0l
+	beq	8f:16
+	extu.w	r0
+	extu.l	er0
+	add.l	er4,er0
+	mov.b	@er0,r1l
+	cmp.b	#0x40,r1l
+	beq	3f:16
+	inc.b	r3h
+	mov.b	r3h,r0h			; 1 to 3 on page 0, 4 to 6 on page 1
+	mov.b	@kpg:24,r0l
+	beq	11f:16
+	dec.b	r0l
+	bne	3f:16
+	add.b	#-3,r0h
+	ble	3f:16
+11:	cmp.b	#4,r0h
+	bcc	3f:16
+	mov.b	@(1,er2),r0l
+	mov.b	r0l,@er6
+	adds	#1,er6
+	mov.b	@(2,er2),r0l
+	mov.b	r0l,@er6
+	adds	#1,er6
+	jsr	@signed3:24
+	adds	#1,er6
+	add.b	#6,r3l
+3:	adds	#4,er2
+	bra	1b:16
+8:	cmp.b	#4,r3h
+	bcs	9f:16
+	mov.b	@kpg:24,r0l
+	bne	9f:16
+	mov.w	#0x2E2E,r0		; the rest follows
+	mov.w	r0,@kline+18:24
+9:	rts
+
+; the value before the move, written like the one on the first line
+kwas:	mov.b	@kfmt:24,r2l
+	beq	9f:16
+	mov.w	@koff:24,r3
+	cmp.w	#0xFFFF,r3
+	beq	9f:16
+	extu.l	er3
 	add.l	#ksnap,er3
 	mov.b	@er3,r1l
+	push.l	er5
 	mov.l	#(kline+13),er6
 	mov.l	#t_was,er5
 	jsr	@mcopy:24
-	cmp.b	#'2',r2l
-	bcs	7f:16
-	rts
-7:	cmp.b	#'0',r2l
+	pop.l	er5
+	cmp.b	#'0',r2l
 	bcc	8f:16
 	jmp	@signed3:24
 8:	extu.w	r1
@@ -435,7 +641,55 @@ kwas:	mov.l	#(OSL1+17),er4
 	add.b	#'0',r1h
 	mov.b	r1l,@er6
 	mov.b	r1h,@(1,er6)
-	rts
+9:	rts
+
+; a knob of an envelope or an LFO: what that one moves, the mtgt-th of them into kline -> r3h = how many
+kmoves:	sub.b	r3h,r3h
+	mov.l	@OSL1:24,er0
+	mov.b	@OSL1+4:24,r1l
+	add.b	#-'1',r1l
+	cmp.b	#3,r1l
+	bcc	9f:16
+	cmp.l	#0x4C464F20,er0		; "LFO "
+	beq	1f:16
+	cmp.l	#0x456E7620,er0		; "Env "
+	bne	9f:16
+	dec.b	r1l
+	bpl	2f:16
+	mov.b	#1,r0l			; envelope 1 is the volume's
+	mov.b	r0l,@mk2nd:24
+	mov.l	#h_moves,er0
+	mov.l	er0,@mhead:24
+	mov.l	#(m_vol-2),er2
+	bra	5f:16
+1:	cmp.b	#2,r1l
+	bcc	9f:16
+	add.b	#2,r1l
+2:	mov.b	#1,r0l
+	mov.b	r0l,@mk2nd:24
+	mov.l	#h_moves,er0
+	mov.l	er0,@mhead:24
+	extu.w	r1
+	extu.l	er1
+	push.l	er1
+	push.l	er5
+	add.l	er1,er5			; the four sources follow each other in the sound
+	mov.l	#m_src,er2
+	jsr	@mscan:24
+	pop.l	er5
+	pop.l	er1
+	cmp.b	#1,r1l			; envelope 3 moves the speed of the LFOs as well
+	bne	4f:16
+	mov.l	#m_env3,er2
+	jsr	@mscan:24
+4:	mov.b	r3h,r3h
+	bne	6f:16
+	mov.l	#(m_none-1),er2
+5:	mov.w	#0xFF80,r1
+	jsr	@mentry:24
+6:	sub.b	r0l,r0l
+	mov.b	r0l,@mk2nd:24
+9:	rts
 
 h_wheel: .asciz	"Wheel>"
 h_touch: .asciz	"Touch>"
@@ -443,6 +697,8 @@ t_osc:	.asciz	"Osc "
 t_on:	.asciz	"O1 "
 t_was:	.asciz	"was "
 m_none:	.asciz	" nothing"
+m_vol:	.asciz	"Volume"
+h_moves: .asciz	"moves "
 	.macro MD off,step,name
 9999:	.byte	\off,\step
 	.ascii	"\name"
@@ -478,17 +734,52 @@ m_touch:
 	MD	166,0,"LFO1 speed"
 	MD	176,0,"LFO2 speed"
 	.byte	0
-; what moves the cutoff; the resonance is ten bytes further
-k_src:	.byte	214,'E','2',0, 215,'E','3',0, 216,'L','1',0, 217,'L','2',0, 212,'W','h',0, 213,'T','o',0, 0
+; the same for envelope 2; envelope 3, LFO 1 and LFO 2 are in the next three bytes
+m_src:
+	MD	214,0,"Filter freq"
+	MD	224,0,"Filter reso"
+	MD	29,34,"pitch"
+	MD	126,6,"level"
+	MD	43,34,"width"
+	MD	49,34,"sync"
+	MD	37,34,"harden"
+	MD	144,0,"Ring 1*3"
+	MD	150,0,"Ring 2*3"
+	MD	156,0,"Noise level"
+	MD	203,0,"Noise soft"
+	.byte	0
+m_env3:
+	MD	164,0,"LFO1 speed"
+	MD	174,0,"LFO2 speed"
+	.byte	0
+; numbers that something can move, and their sources: distance from the number, two letters
+; the second byte is the place of the table after ks_osc: 0, 21 (the filter's) or 46 (the LFOs')
+kb_tab:	.irp	b,27,61,95,41,75,109,47,81,115,35,69,103,124,130,136,142,148,154,201
+	.byte	\b,0
+	.endr
+	.byte	211,21, 221,21, 163,46, 173,46, 0
+ks_osc:	.byte	2,'E','2',0, 3,'E','3',0, 4,'L','1',0, 5,'L','2',0, 1,'W','h',0, 0
+ks_flt:	.byte	3,'E','2',0, 4,'E','3',0, 5,'L','1',0, 6,'L','2',0, 1,'W','h',0, 2,'T','o',0, 0
+ks_lfo:	.byte	1,'E','3',0, 2,'W','h',0, 3,'T','o',0, 0
 	.balign	4
 wtime:	.long	0
 wpgt:	.long	0
 mhead:	.long	0
 ktime:	.long	0
+kpgt:	.long	0
+kl1:	.space	20
+ttime:	.long	0
 ksnd:	.long	0
 koff:	.word	0xFFFF
 wshow:	.byte	0
 wlast:	.byte	0
+kpg:	.byte	0
+kpages:	.byte	0
+kforce:	.byte	0
+kfmt:	.byte	0
+mk2nd:	.byte	0
+mtgt:	.byte	0
+tdown:	.byte	0		; 1 the keys are pressed, 2 and that was dealt with
 wpg:	.byte	0
 wpages:	.byte	0
 klast:	.byte	0xFF

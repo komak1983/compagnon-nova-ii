@@ -1276,7 +1276,12 @@ my_wheel:
 	cmp.w	#0xB001,r1
 	bne	4f:16
 	jsr	@wheel_seen:24
-4:	mov.b	@state:24,r0l
+4:	mov.w	e6,r1
+	and.b	#0xF0,r1h
+	cmp.b	#0xD0,r1h
+	bne	5f:16
+	jsr	@touch_seen:24
+5:	mov.b	@state:24,r0l
 	cmp.b	#2,r0l
 	bcs	9f:16
 	mov.w	e6,r1			; r1h status, r1l d1; r6h d2
