@@ -18,7 +18,7 @@ Le réglage de la corde s'oublie quand on éteint. Pour la rallumer sans ordinat
 ## Fabriquer son propre son de corde
 
 1. Allumer la corde (page String osc sur On).
-2. **Oscillateur 3** : onde sur « Input 2 ». C'est ce choix qui en fait une corde. Monter son niveau.
+2. **Oscillateur 3** : bouton **Special**, choisir **String**. C'est l'ancien « Audio input (2) » : il change de nom quand la corde est allumée. Monter son niveau.
 3. **Oscillateurs 1 et 2** : niveau à zéro, pour commencer.
 4. **Le doigt qui pince, c'est le bruit.** On ne l'entend pas lui-même, seulement la corde qu'il met en route. Laisser son niveau à zéro et le faire monter par l'enveloppe 2, avec une attaque à 0, un decay vers 20 et un sustain à 0.
 5. **Enveloppe 1** : attaque à 0 pour un médiator, vers 16 pour un doigt plus doux. Sustain au maximum, sinon elle coupe la corde trop tôt. Son release règle ce qui reste quand on lâche la touche.
@@ -44,7 +44,7 @@ Quelques pistes :
 
 ## Ce qu'il faut savoir
 
-- Les sons ordinaires ne changent pas : la corde ne remplace que l'onde « Input 2 » de l'oscillateur 3. Un son qui écoute vraiment l'entrée audio 2 avec cet oscillateur ne marche donc plus tant que la corde est allumée.
+- Les sons ordinaires ne changent pas : la corde ne remplace que l'onde « Audio input (2) » de l'oscillateur 3. Un son qui écoute vraiment l'entrée audio 2 avec cet oscillateur ne marche donc plus tant que la corde est allumée.
 - Sous le La1 (55 Hz), la mémoire est trop courte : la corde sonne une octave plus haut.
 - Tout en haut du clavier, au-dessus de la note MIDI 93, la corde s'éteint très vite.
 - Mélanger dans un même moment des cordes et des sons ordinaires charge un peu plus les puces que l'OS d'origine (environ 4 %). Si un vrai Nova craque, ce sera sans doute là. Que des cordes : pas plus chargé que l'original.
@@ -69,7 +69,7 @@ The setting is forgotten at power-off. To turn it on again without a computer: *
 ## Making your own string sound
 
 1. Turn the string on (String osc page on On).
-2. **Oscillator 3**: wave on "Input 2". This is what makes it a string. Raise its level.
+2. **Oscillator 3**: **Special** button, choose **String**. It is the old "Audio input (2)", renamed while the string is on. Raise its level.
 3. **Oscillators 1 and 2**: level at zero to begin with.
 4. **The finger that plucks is the noise.** You do not hear it, only the string it sets going. Leave its level at zero and let envelope 2 raise it, with attack 0, decay around 20 and sustain 0.
 5. **Envelope 1**: attack at 0 for a pick, around 16 for a softer finger. Sustain at maximum, or it cuts the string short. Its release sets what is left when you let go of the key.
@@ -88,7 +88,7 @@ Pitch, fine tuning and modulations work as before. Everything is saved in the so
 
 ## Good to know
 
-- Ordinary sounds do not change: the string only replaces the "Input 2" wave of oscillator 3. A sound that really listens to audio input 2 with that oscillator will not work while the string is on.
+- Ordinary sounds do not change: the string only replaces the "Audio input (2)" wave of oscillator 3. A sound that really listens to audio input 2 with that oscillator will not work while the string is on.
 - Below A1 (55 Hz) there is not enough memory: the string plays an octave higher.
 - At the very top, above MIDI note 93, the string dies very quickly.
 - Playing strings and ordinary sounds at the same moment loads the chips slightly more than the original OS (about 4 %). If a real Nova crackles, it will probably be there. Strings alone: no more than the original.

@@ -8,6 +8,7 @@
 	.equ OS_TICK,    0x01936A	; rest of the arpeggiator tick
 	.equ MODE,       0x05C6C4	; 1 program, 2 performance
 	.equ OCTAVE,     0x05DDD8	; keyboard octave, 0x40 = centre
+	.equ SELOSC,     0x05F361	; oscillator being edited, 0 to 2
 	.equ SELPART,    0x05C6FC	; part being edited
 	.equ LEDS,       0x239700	; LED shadow, one byte per row
 	.equ MAXT,       384
@@ -522,6 +523,7 @@ my_lcd:
 	bne	1f:16
 	mov.b	@menu:24,r4l
 	bne	0f:16
+	jsr	@strname:24
 	jmp	@(OS_LCD+10):24
 0:	push.l	er2
 	push.l	er3
@@ -558,6 +560,34 @@ my_lcd:
 9:	pop.l	er3
 	pop.l	er2
 	jmp	@0x00A0E6:24
+
+; oscillator 3 on "Audio input (2)" is the string when the mode is on: the OS's page says so. The OS's own text is at 0x27F000 and 0x27F040
+strname:
+	mov.b	@omode:24,r0l
+	beq	9f:16
+	mov.b	@SELOSC:24,r0l
+	cmp.b	#2,r0l
+	bne	9f:16
+	mov.l	@0x27F000:24,er0	; "Spec"ial waveform
+	cmp.l	#0x53706563,er0
+	bne	9f:16
+	mov.l	@0x27F050:24,er0	; Audio input" (2)"
+	cmp.l	#0x20283229,er0
+	bne	9f:16
+	push.l	er5
+	mov.l	#t_strname,er5
+	mov.l	#0x27F044,er1
+	mov.b	#16,r0h
+1:	mov.b	@er5+,r0l
+	mov.b	r0l,@er1
+	adds	#1,er1
+	dec.b	r0h
+	bne	1b:16
+	pop.l	er5
+9:	rts
+t_strname:
+	.ascii	"          String"
+	.balign 2
 
 ; second line: what each part does
 parts_line:
