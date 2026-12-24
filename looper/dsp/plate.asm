@@ -1,23 +1,19 @@
 ; A plate reverb for the Nova II's effects chips (DSP563xx), in place of Novation's when it is chosen: after Jon Dattorro's
 ; "Effect Design" (1997), with sizes of our own. Jumped to from P:$68B, once per part and per sample, back to P:$71F.
-; X:$33 = 0: Novation's reverb goes on as if nothing had happened. X:$660... = sizes and gains, sent by the main processor.
-; X:$34-3D = notes for the time of a pass, X:$620 + 16 per part = what each part remembers.
-move x:$33,a
-tst a (r7)+
-jeq $68c
+; X:$660... = sizes and gains, sent by the main processor. X:$37-3A = the two lengths that move (platelfo.asm).
+; X:$34-36 and X:$3D = notes for the time of a pass, X:$500 (+$99 per part) = what each part remembers.
+move (r7)+
 move (r7)+
 move (r5)+
-move y:>$40,a
-asl #$4,a,a
+move #>$3e9,n4
 move x:(r0+$1f),x0
-add #>$ff4410,a
 move x:$3e,b
 tst b
 tfr x0,b ifeq
 move b,x:$34
+lua (r4)+n4,r3
 move x:(r0+$22),b
 add #>$1a0000,b
-move a1,r3
 move b,x:$35
 move y:(r6)+,y0
 move y:(r6)+,b
@@ -50,26 +46,8 @@ move b,x:(r1)+n1 b,y0
 tfr x0,b x:(r0)+,n1
 mac y0,x1,b
 move b,x:$36
-; a slow triangle moves two of the lengths, one up while the other goes down
-move x:(r3),a
 move x:(r0)+,x0
-add x0,a x:(r0)+,y0
-nop
-move a1,x:(r3)+
-move a1,a
-abs a
-move y:$0,b
-sub a,b a,x0
-mpy x0,y0,a b,x1
-mpy x1,y0,b
-move a1,x:$37
-move a0,a1
-move b1,x:$39
-move b0,b1
-lsr a
-lsr b
-move a1,x:$38
-move b1,x:$3a
+move x:(r0)+,y0
 ; first half: what comes in, and the end of the other half
 move x:$36,b
 move x:(r3)+,x0

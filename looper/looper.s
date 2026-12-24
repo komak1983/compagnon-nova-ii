@@ -2687,10 +2687,12 @@ kdirty:	.byte 0
 etype:	.byte 0		; our effect in the effects chips: 0 none, 1 lo-fi, 2 ring, 3 sub
 eamt:	.byte 64
 edirty:	.byte 0
+fxk:	.byte 0		; the same, 0 when the amount is 0
+hooked:	.byte 0,0,0,0,0,0,0,0,0,0	; which of our programs are in place in the effects chips
 ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
-	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves, lpcode, ktype, kamt, kdirty, rtype, ramt, tkind, tamt, plates, htype, hamt, stype, samt, snote, turns
+	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves, lpcode, ktype, kamt, kdirty, rtype, ramt, tkind, tamt, plates, htype, hamt, stype, samt, snote, turns, hooktab, hooked, fxk
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF

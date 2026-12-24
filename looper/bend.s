@@ -316,7 +316,7 @@ my_send:
 	mov.w	#LPWORDS,e3
 	jmp	@OS_DSPSEND:24
 
-; the reverb: its sizes, then which one (plate.asm). Amount = how far the lengths move, 64 = as designed
+; the reverb: its sizes (plate.asm). Amount = how far the lengths move, 64 = as designed
 rv_push:
 	mov.b	@rtype:24,r0l
 	beq	5f:16
@@ -355,16 +355,7 @@ rv_push:
 	mov.b	#1,r0l
 	jsr	@sendn:24
 	pop.w	r1
-	bra	6f:16
-5:	mov.b	#7,r1l
-	jsr	@6f:24
-	mov.b	#8,r1l
-6:	sub.l	er0,er0
-	mov.l	er0,@ebuf:24
-	mov.b	@rtype:24,r0l
-	mov.b	r0l,@ebuf+2:24
-	mov.w	#0x0033,r4
-	mov.b	#1,r0h
+5:	rts
 ; r0h words of ebuf to address r4 of chip r1l
 few:	push.w	r0
 	jsr	@aim1:24
@@ -402,7 +393,7 @@ tp_push:
 	mov.b	#2,r0h
 	bra	few:16
 
-; the chorus (chorus1.asm, chorus2.asm): how wide, then the jet's sweep and level
+; the chorus (mirror.asm, wide.asm, jet.asm): how wide, then the jet's sweep and level
 ch_push:
 	mov.l	#ebuf,er2
 	sub.l	er0,er0
@@ -554,6 +545,53 @@ my_note:
 1:	mov.l	@er7,er0
 	jmp	@0x017D4C:24
 
+; Our programs wait behind Novation's. Each runs only if one word of Novation's program is replaced by a call to it: poll.asm does
+; that when we send the word (X:$46), then its address (X:$47). hooked = what is in place; what has changed is sent to both chips
+hooks:
+	mov.l	#hooktab,er6
+	sub.b	r2l,r2l
+1:	mov.l	@er6,er5
+	mov.b	@er5,r1l
+	sub.w	r0,r0
+	mov.b	r2l,r0l
+	extu.l	er0
+	add.l	#hooked,er0
+	mov.b	@er0,r1h
+	cmp.b	r1h,r1l
+	beq	2f:16
+	mov.b	r1l,@er0
+	mov.b	r1l,r0l
+	mov.b	#3,r0h
+	mulxu.b	r0h,r0
+	extu.l	er0
+	add.l	er6,er0
+	mov.b	@(6,er0),r1l
+	mov.b	r1l,@ebuf:24
+	mov.b	@(7,er0),r1l
+	mov.b	r1l,@ebuf+1:24
+	mov.b	@(8,er0),r1l
+	mov.b	r1l,@ebuf+2:24
+	sub.b	r1l,r1l
+	mov.b	r1l,@ebuf+3:24
+	mov.w	@(4,er6),r0
+	mov.w	r0,@ebuf+4:24
+	push.l	er6
+	push.w	r2
+	mov.b	#7,r1l
+	jsr	@3f:24
+	mov.b	#8,r1l
+	jsr	@3f:24
+	pop.w	r2
+	pop.l	er6
+2:	add.l	#18,er6
+	inc.b	r2l
+	cmp.b	#NHOOK,r2l
+	bne	1b:16
+	rts
+3:	mov.w	#0x0046,r4
+	mov.b	#2,r0h
+	jmp	@few:24
+
 ; the loop's three settings (loop.asm) to the mixing chip: (amount / 128)² on the outputs that come back
 lp_push:
 	mov.l	#ebuf,er2
@@ -583,18 +621,20 @@ lp_push:
 	mov.b	#3,r0l
 	jmp	@sendn:24
 
-; our effect's four settings (effect.asm) to both effects chips
+; our effect's four settings (lofi.asm, ring.asm, sub.asm) to both effects chips
 fx_push:
 	mov.l	#ebuf,er2
 	sub.l	er0,er0
 	mov.l	er0,@er2
 	mov.l	er0,@(4,er2)
 	mov.l	er0,@(8,er2)
+	sub.b	r3l,r3l
 	mov.b	@eamt:24,r1l
+	beq	8f:16
+	mov.b	@etype:24,r3l
+8:	mov.b	r3l,@fxk:24		; none at all when the amount is 0
 	beq	9f:16
 	extu.w	r1
-	mov.b	@etype:24,r3l
-	beq	9f:16
 	cmp.b	#2,r3l
 	bcs	1f:16
 	beq	2f:16
@@ -659,6 +699,7 @@ bend_run:
 	sub.b	r0l,r0l
 	mov.b	r0l,@hdirty:24
 	jsr	@ch_push:24
+	jsr	@hooks:24
 	RESTALL
 	rts
 9:	mov.b	@sdirty:24,r6l
@@ -667,6 +708,7 @@ bend_run:
 	sub.b	r0l,r0l
 	mov.b	r0l,@sdirty:24
 	jsr	@st_push:24
+	jsr	@hooks:24
 	RESTALL
 	rts
 9:	mov.b	@rdirty:24,r6l
@@ -675,6 +717,7 @@ bend_run:
 	sub.b	r0l,r0l
 	mov.b	r0l,@rdirty:24
 	jsr	@rv_push:24
+	jsr	@hooks:24
 	RESTALL
 	rts
 9:	mov.b	@tdirty:24,r6l
@@ -683,6 +726,7 @@ bend_run:
 	sub.b	r0l,r0l
 	mov.b	r0l,@tdirty:24
 	jsr	@tp_push:24
+	jsr	@hooks:24
 	RESTALL
 	rts
 9:	mov.b	@kdirty:24,r6l
@@ -699,6 +743,7 @@ bend_run:
 	sub.b	r0l,r0l
 	mov.b	r0l,@edirty:24
 	jsr	@fx_push:24
+	jsr	@hooks:24
 	RESTALL
 	rts
 8:
@@ -1531,6 +1576,30 @@ g_nil:	sub.b	r0l,r0l
 	.balign 4
 steps:	.word	32767,-22937,11468,-32767,26214,-6553,19660,32767	; broken; both ends whole, so that it comes in with the knob
 	.word	32767,8192,8192,32767,32767,8192,8192,32767			; holes
+	.macro HOOK var,addr,w0,w1,w2=0,w3=0	; which choice, where, Novation's word, then ours
+	.long	\var
+	.word	\addr
+	.irp	w,\w0,\w1,\w2,\w3
+	.byte	(\w)>>16,((\w)>>8)&255,(\w)&255
+	.endr
+	.endm
+	.equ JSR,  0x0D0000
+	.equ JMP,  0x0C0000
+	.equ NHOOK, 10
+	.include "chips.s"
+	.balign 4
+hooktab:
+	HOOK	fxk,0x55F,0x4DDD00,JSR+P_LOFI,JSR+P_RING,JSR+P_SUB	; just after the distortion
+	HOOK	fxk,HOOK_C,0,0,JSR+P_RINGLFO,0
+	HOOK	tkind,0x731,0x566161,JSR+P_TAPE				; where the delay line is written
+	HOOK	tkind,HOOK_A,0,JSR+P_TAPELFO
+	HOOK	rtype,HOOK_B,0,JSR+P_PLATELFO,JSR+P_PLATELFO,JSR+P_PLATELFO
+	HOOK	rtype,0x68B,0x205F00,JMP+P_PLATE,JMP+P_PLATE,JMP+P_PLATE	; start of the reverb, back at 71F
+	HOOK	htype,0x393,0x5E6C00,JSR+P_MIRROR,JSR+P_MIRROR,JSR+P_MIRROR	; the four waves of the chorus are ready
+	HOOK	htype,0x40E,0x381100,JSR+P_WIDE,JSR+P_JET,JSR+P_JET		; its delays and levels are written
+	HOOK	stype,0x337,0x682000,JSR+P_TUNE				; the comb's delays are written
+	HOOK	stype,0x5AC,0x6A5C00,JMP+P_STRING			; the comb filter, back at 5CC
+	.balign 4
 turns:	.long	1565819,1477936,1394986,1316691,1242791,1173039,1107201,1045059,986404,931041,878786,829464	; A2 to G#3, in samples x 4096
 filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 16384 = as loud as the input
 	.word	0, 0,22938,16384,16384, 0,11469,8192,8192		; peak: everything passes, the cutoff stands out
@@ -1584,6 +1653,5 @@ l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"
 n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0Table\0Table up\0Table dn\0"
 	.include "shapes.s"
-	.include "chips.s"
 	.include "waves.s"
 	.balign 4
