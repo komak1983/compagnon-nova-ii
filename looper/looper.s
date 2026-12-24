@@ -378,6 +378,7 @@ lcd_late:
 9:	rts
 my_event:
 	jsr	@lcd_late:24
+	jsr	@mod_turn:24
 	jsr	@bend_run:24
 	jsr	@holding:24
 	jsr	@paging:24
@@ -394,6 +395,7 @@ my_event:
 	bne	2f:16
 	rts
 2:	SAVEALL		; stacked ER6 can be edited through er0
+	jsr	@wheel_off:24
 	jsr	@menu_btn:24
 	mov.l	er7,er0
 	mov.b	@mswal:24,r1l
@@ -572,8 +574,21 @@ my_lcd:
 	bne	1f:16
 	mov.b	@menu:24,r4l
 	bne	0f:16
+	.ifndef SN2
+	mov.b	@wshow:24,r4l
+	bne	78f:16
+	SAVEALL
+	jsr	@knob_line:24
+	RESTALL
+	.endif
 	jsr	@strname:24
 	jmp	@(OS_LCD+10):24
+	.ifndef SN2
+78:	push.l	er2
+	push.l	er3
+	jsr	@wheel_draw:24
+	bra	9f:16
+	.endif
 0:	push.l	er2
 	push.l	er3
 	jsr	@menu_draw:24
@@ -703,8 +718,12 @@ my_pot:
 	cmp.b	#POT_DATA2,r6l
 	beq	2f:16
 8:	rts
+78:	SAVEALL
+	jsr	@knob_seen:24
+	RESTALL
+	rts
 7:	mov.b	@menu:24,r5l
-	beq	8b:16
+	beq	78b:16
 	cmp.b	#POT_DATA1,r6l
 	beq	71f:16
 	cmp.b	#POT_DATA2,r6l
@@ -1252,7 +1271,12 @@ my_knob:
 ; wheels and aftertouch of the keyboard: er6 = {status, d1, d2, x}
 my_wheel:
 	SAVEALL
-	mov.b	@state:24,r0l
+	mov.w	e6,r1
+	and.b	#0xF0,r1h
+	cmp.w	#0xB001,r1
+	bne	4f:16
+	jsr	@wheel_seen:24
+4:	mov.b	@state:24,r0l
 	cmp.b	#2,r0l
 	bcs	9f:16
 	mov.w	e6,r1			; r1h status, r1l d1; r6h d2
@@ -2668,6 +2692,7 @@ text:	.ascii	"Part 1 Quantise 1/16  "
 t_free:	.ascii	" Off"
 t_16:	.ascii	"1/16"
 t_8:	.ascii	" 1/8"
+	.include "mods.s"
 	.include "bend.s"
 	.balign 1024		; variables away from the code (emulator requirement)
 state:	.byte 0		; 0 idle, 1 armed, 2 recording, 3 adding a layer
@@ -2811,6 +2836,9 @@ cuser:	.fill 2*NSHAPE,1,0	; the owner's curve: in the file, so that the app can 
 	.section .bss
 	.balign 4
 events:	.space 6*NEV*8
+	.balign 4
+ksnap:	.space 288
+kline:	.space 20
 lanes:	.space 6*NLANE*MAXT
 ulanes:	.space NLANE*MAXT
 ucode:	.space NLANE*2
