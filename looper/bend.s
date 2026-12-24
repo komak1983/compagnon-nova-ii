@@ -183,7 +183,7 @@ my_sysex:
 	jmp	@OS_SYXDONE:24
 ; 13: the comb filter, kind and how long it rings
 20:	mov.b	@SYX+9:24,r6l
-	cmp.b	#1,r6l
+	cmp.b	#2,r6l
 	bhi	9b:16
 	mov.b	r6l,@stype:24
 	mov.b	@SYX+10:24,r6l
@@ -483,7 +483,52 @@ st_note:
 	beq	2f:16
 	sub.b	r1l,r1l
 	mov.b	r1l,@(6,er0)
-	mov.b	@er0,r1l
+	mov.b	@er0,r1l		; one string: the last note on both sides
+	mov.b	r1l,r1h
+	mov.b	@stype:24,r3l
+	cmp.b	#2,r3l
+	bne	3f:16
+	mov.b	@(12,er0),r1l		; two: one note each
+	mov.b	@(18,er0),r1h
+3:	push.w	r1
+	jsr	@turn_len:24
+	mov.w	e0,r3
+	mov.b	r3l,@ebuf:24
+	mov.b	r0h,@ebuf+1:24
+	mov.b	r0l,@ebuf+2:24
+	pop.w	r1
+	mov.b	r1h,r1l
+	jsr	@turn_len:24
+	mov.l	er0,er1			; the right one a hair longer (1/512): they beat slowly, and the sound is wide
+	mov.b	#9,r3l
+4:	shlr.l	er1
+	dec.b	r3l
+	bne	4b:16
+	add.l	er1,er0
+	mov.w	e0,r3
+	mov.b	r3l,@ebuf+3:24
+	mov.b	r0h,@ebuf+4:24
+	mov.b	r0l,@ebuf+5:24
+	mov.b	r2l,r0l			; parts 1 to 3 on one chip, 4 to 6 on the other
+	mov.b	#7,r1l
+	cmp.b	#3,r0l
+	bcs	9f:16
+	add.b	#-3,r0l
+	inc.b	r1l
+9:	mov.b	#0x67,r0h
+	mulxu.b	r0h,r0
+	add.w	#0x0300,r0
+	mov.w	r0,r4
+	push.w	r2
+	mov.b	#2,r0h
+	jsr	@few:24
+	pop.w	r2
+2:	inc.b	r2l
+	cmp.b	#6,r2l
+	bne	1b:16
+	rts
+; note r1l -> er0 = one turn of its string. r2 stays
+turn_len:
 3:	cmp.b	#45,r1l			; Novation's lines hold 384 samples: below A2, an octave or more higher
 	bcc	4f:16
 	add.b	#12,r1l
@@ -507,27 +552,6 @@ st_note:
 	dec.b	r3l
 	bne	7b:16
 8:	sub.l	#2703,er0		; what losing the highs already takes
-	mov.w	e0,r3
-	mov.b	r3l,@ebuf:24
-	mov.b	r0h,@ebuf+1:24
-	mov.b	r0l,@ebuf+2:24
-	mov.b	r2l,r0l			; parts 1 to 3 on one chip, 4 to 6 on the other
-	mov.b	#7,r1l
-	cmp.b	#3,r0l
-	bcs	9f:16
-	add.b	#-3,r0l
-	inc.b	r1l
-9:	mov.b	#0x67,r0h
-	mulxu.b	r0h,r0
-	add.w	#0x0300,r0
-	mov.w	r0,r4
-	push.w	r2
-	mov.b	#1,r0h
-	jsr	@few:24
-	pop.w	r2
-2:	inc.b	r2l
-	cmp.b	#6,r2l
-	bne	1b:16
 	rts
 ; every note of a part passes here: r6l = part, r6h = note, r5l = velocity
 my_note:
@@ -536,12 +560,28 @@ my_note:
 	beq	1f:16
 	cmp.b	#6,r6l
 	bcc	1f:16
+	push.w	r1
 	sub.w	r0,r0
 	mov.b	r6l,r0l
 	extu.l	er0
 	add.l	#snote,er0
 	mov.b	r6h,@er0
+	mov.b	@(12,er0),r1l		; two strings: a note already there keeps its string,
+	cmp.b	r6h,r1l
+	beq	3f:16
+	mov.b	@(18,er0),r1l
+	cmp.b	r6h,r1l
+	beq	5f:16
+	mov.b	@(24,er0),r1l		; another takes the one that played longest ago
+	bne	4f:16
+	mov.b	r6h,@(12,er0)
+3:	mov.b	#1,r1l
+	bra	6f:16
+4:	mov.b	r6h,@(18,er0)
+5:	sub.b	r1l,r1l
+6:	mov.b	r1l,@(24,er0)
 	mov.b	r5l,@(6,er0)
+	pop.w	r1
 1:	mov.l	@er7,er0
 	jmp	@0x017D4C:24
 
@@ -1597,8 +1637,8 @@ hooktab:
 	HOOK	rtype,0x68B,0x205F00,JMP+P_PLATE,JMP+P_PLATE,JMP+P_PLATE	; start of the reverb, back at 71F
 	HOOK	htype,0x393,0x5E6C00,JSR+P_MIRROR,JSR+P_MIRROR,JSR+P_MIRROR	; the four waves of the chorus are ready
 	HOOK	htype,0x40E,0x381100,JSR+P_WIDE,JSR+P_JET,JSR+P_JET		; its delays and levels are written
-	HOOK	stype,0x337,0x682000,JSR+P_TUNE				; the comb's delays are written
-	HOOK	stype,0x5AC,0x6A5C00,JMP+P_STRING			; the comb filter, back at 5CC
+	HOOK	stype,0x337,0x682000,JSR+P_TUNE,JSR+P_TUNE				; the comb's delays are written
+	HOOK	stype,0x5AC,0x6A5C00,JMP+P_STRING,JMP+P_STRING			; the comb filter, back at 5CC
 	.balign 4
 turns:	.long	1565819,1477936,1394986,1316691,1242791,1173039,1107201,1045059,986404,931041,878786,829464	; A2 to G#3, in samples x 4096
 filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 16384 = as loud as the input
@@ -1613,7 +1653,7 @@ i_tt:	ITEM	l_tt,g_tt,s_tt,n_tt,2
 i_ta:	ITEM	l_ta,g_ta,s_ta,0,128
 i_ht:	ITEM	l_ht,g_ht,s_ht,n_ht,4
 i_ha:	ITEM	l_dose,g_ha,s_ha,0,128
-i_st:	ITEM	l_st,g_st,s_st,n_st,2
+i_st:	ITEM	l_st,g_st,s_st,n_st,3
 i_sa:	ITEM	l_sa,g_sa,s_sa,0,128
 i_kt:	ITEM	l_kt,g_kt,s_kt,n_kt,4
 i_ka:	ITEM	l_dose,g_ka,s_ka,0,128
@@ -1639,7 +1679,9 @@ l_ta:	.asciz	"Wear"
 l_ht:	.asciz	"Chorus all"
 n_ht:	.ascii	"Normal\0Wide\0Jet\0Jet neg\0"
 l_st:	.asciz	"Comb all"
-n_st:	.ascii	"Normal\0String\0"
+n_st:	.asciz	"Normal"
+	.asciz	"String"
+	.asciz	"2 strings"
 l_sa:	.asciz	"Ring"
 l_kt:	.asciz	"Feedback"
 n_kt:	.ascii	"Off\0Main outs\0Aux A\0Aux B\0"

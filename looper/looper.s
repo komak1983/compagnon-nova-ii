@@ -2675,12 +2675,15 @@ tdirty:	.byte 0
 htype:	.byte 0		; chorus: 0 Novation's, 1 wide, 2 jet, 3 jet upside down
 hamt:	.byte 127
 hdirty:	.byte 0
-stype:	.byte 0		; comb filter: 0 Novation's, 1 a string tuned to the notes
+stype:	.byte 0		; comb filter: 0 Novation's, 1 a string tuned to the notes, 2 two of them
 samt:	.byte 90
 sdirty:	.byte 0
+	.balign 2		; snew must be even, and right behind
 snote:	.byte 60,60,60,60,60,60	; last note of each part, then: is it new?
-	.balign 2
 snew:	.byte 0,0,0,0,0,0
+	.byte 60,60,60,60,60,60	; with two strings: the note of the left one
+	.byte 60,60,60,60,60,60	; of the right one
+sturn:	.byte 0,0,0,0,0,0	; which one plays next
 ktype:	.byte 0		; feedback through the mixing chip: 0 none, 1 main outputs, 2 and 3 the others
 kamt:	.byte 32
 kdirty:	.byte 0
@@ -2692,7 +2695,7 @@ hooked:	.byte 0,0,0,0,0,0,0,0,0,0	; which of our programs are in place in the ef
 ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
-	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves, lpcode, ktype, kamt, kdirty, rtype, ramt, tkind, tamt, plates, htype, hamt, stype, samt, snote, turns, hooktab, hooked, fxk
+	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves, lpcode, ktype, kamt, kdirty, rtype, ramt, tkind, tamt, plates, htype, hamt, stype, samt, snote, turns, hooktab, hooked, fxk, sturn, snew
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF
