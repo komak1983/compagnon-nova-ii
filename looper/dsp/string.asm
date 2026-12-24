@@ -3,8 +3,27 @@
 ; goes in, because a tuned comb rings much louder than a chance one.
 ; In: y0 and y1 = left and right, x0 = the gate, r2 = the line (n2 to the other one), r4 = what comes back, r7 = where the result
 ; goes, r5 = length, left over and strength of the left one, then the right one (tune.asm).
-; X:$43 = highs kept each turn, X:$44 = how much goes in.
+; X:$50A-50B (+$99 per part) = what is below 26 Hz. X:$43 = highs kept each turn, X:$44 = how much goes in.
 move r2,y:(r4)+
+; nothing below 26 Hz: a string would hold it like a note
+move x:(r5+$42c),b
+tfr y0,a
+sub b,a
+nop
+move a,y0
+asr #$8,a,a
+add a,b
+tfr y1,a
+move b,x:(r5+$42c)
+move x:(r5+$42d),b
+nop
+sub b,a
+nop
+move a,y1
+asr #$8,a,a
+add a,b
+nop
+move b,x:(r5+$42d)
 move x:>$44,x1
 mpy x0,x1,b
 move y1,x:$36

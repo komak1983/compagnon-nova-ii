@@ -29,7 +29,7 @@ def asm(text):
         out.append((w,s))
     return out
 # labels: "name:" alone on a line, "jmp name", "jeq name", "jne name" ... are short jumps
-CC={'jcc':0,'jge':1,'jne':2,'jpl':3,'jcs':8,'jlt':9,'jeq':10,'jmi':11}
+CC={'jcc':0,'jge':1,'jne':2,'jpl':3,'jcs':8,'jlt':9,'jgt':7,'jeq':10,'jmi':11}
 def assemble(text,org):
     items=[];code=[]
     for l in text.split('\n'):
