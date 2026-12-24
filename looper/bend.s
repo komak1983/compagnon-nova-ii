@@ -1573,8 +1573,9 @@ filt_ptr: dec.b	r0l
 	rts
 ; inside the OS routine that starts a note: it sends the same nine words in a row
 my_filt2:
-	mov.b	@(90,er6),r0l		; er6 = the sound: does its oscillator 3 want to be a string?
-	cmp.b	#23,r0l
+	mov.b	@(90,er6),r0l		; er6 = the sound: does its oscillator 3 want to be a string (23) or a tube (22)?
+	and.b	#0xFE,r0l
+	cmp.b	#22,r0l
 	bne	9f:16
 	mov.b	#1,r0l
 	mov.b	r0l,@oseen:24
@@ -1839,10 +1840,10 @@ n_et:	.ascii	"Off\0Lo-fi\0Ring\0Sub\0"
 l_ft:	.asciz	"Notch filter"
 l_ft2:	.asciz	"From the"
 n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
-l_ot:	.asciz	"String osc"
+l_ot:	.asciz	"String/Tube"
 n_ot:	.ascii	"Off\0On\0"
 l_ot2:	.asciz	"Osc 3 wave"
-n_ot2:	.ascii	"String\0"
+n_ot2:	.ascii	"Special\0"
 n_ft2:	.ascii	"next note\0"
 l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"

@@ -1,8 +1,8 @@
-# Le mode corde
+# Le mode corde et tube
 
-[English below](#the-string-mode)
+[English below](#the-string-and-tube-mode)
 
-L'oscillateur 3 du Nova devient une corde : on la pince, ou on la frotte à l'archet. Chaque note a la sienne, avec son filtre et ses enveloppes, comme un oscillateur ordinaire. Les 24 notes de polyphonie restent (12 sans la carte d'extension).
+L'oscillateur 3 du Nova devient une corde, pincée ou frottée à l'archet, ou un tube dans lequel on souffle. Chaque note a le sien, avec son filtre et ses enveloppes, comme un oscillateur ordinaire. Les 24 notes de polyphonie restent (12 sans la carte d'extension).
 
 **Essayé seulement sur le Nova simulé**, jamais encore sur un vrai.
 
@@ -10,14 +10,14 @@ L'oscillateur 3 du Nova devient une corde : on la pince, ou on la frotte à l'ar
 
 1. **Vérifier l'alimentation, puis faire une sauvegarde complète.** Une coupure pendant le changement d'OS peut bloquer le synthé.
 2. Dans l'application, onglet **Firmware** : envoyer d'abord l'OS officiel, puis l'OS modifié. La page guide pas à pas.
-3. Onglet **Cordes** : cliquer **Écouter** à côté d'un son. La page allume la corde et envoie le son. Rien n'est écrit dans le Nova.
+3. Onglet **Cordes et tubes** : cliquer **Écouter** à côté d'un son. La page allume la corde et envoie le son. Rien n'est écrit dans le Nova.
 4. Pour le garder : **Ranger…**, et choisir un emplacement.
 
-Le réglage de la corde s'oublie quand on éteint. Pour la rallumer sans ordinateur : bouton **Harden**, puis **Page ▲** jusqu'à la page **String osc**, et mettre **On**.
+Le réglage de la corde s'oublie quand on éteint. Pour la rallumer sans ordinateur : bouton **Harden**, puis **Page ▲** jusqu'à la page **String/Tube**, et mettre **On**.
 
 ## Fabriquer son propre son de corde
 
-1. Allumer la corde (page String osc sur On).
+1. Allumer la corde (page String/Tube sur On).
 2. **Oscillateur 3** : bouton **Special**, choisir **String**. C'est l'ancien « Audio input (2) » : il change de nom quand la corde est allumée. Monter son niveau.
 3. **Oscillateurs 1 et 2** : niveau à zéro, pour commencer.
 4. **Le doigt qui pince, c'est le bruit.** On ne l'entend pas lui-même, seulement la corde qu'il met en route. Laisser son niveau à zéro et le faire monter par l'enveloppe 2, avec une attaque à 0, un decay vers 20 et un sustain à 0.
@@ -42,18 +42,28 @@ Quelques pistes :
 - LFO 1 sur le pitch : le vibrato.
 - Un peu d'oscillateur 1 : il pousse la corde lui aussi, et s'entend en plus.
 
+## Fabriquer son propre son de tube
+
+1. Mode allumé, **oscillateur 3**, bouton **Special**, choisir **Tube** (l'ancien « Audio input (1) »). Oscillateurs 1 et 2 à zéro.
+2. **Sync, c'est le souffle.** Trop bas, le tube ne chante pas ; il démarre vers 100. Le mieux : Sync à 64, et l'enveloppe 2 qui le pousse à fond, avec une attaque vers 25 et un sustain au maximum.
+3. **Le bruit, c'est l'air.** Vers 6 pour une clarinette, 20 pour une flûte.
+4. **Harden** : la brillance. Vers 100, une clarinette ; vers 40, une flûte. Width ne sert pas.
+5. Pour une flûte, fermer un peu le filtre passe-bas (vers 90) et ajouter un léger vibrato.
+
+Le tube n'a que les harmoniques impairs, comme une clarinette ou une flûte de Pan. Une flûte traversière ou un saxophone en ont d'autres : ce n'est pas encore ça.
+
 ## Ce qu'il faut savoir
 
-- Les sons ordinaires ne changent pas : la corde ne remplace que l'onde « Audio input (2) » de l'oscillateur 3. Un son qui écoute vraiment l'entrée audio 2 avec cet oscillateur ne marche donc plus tant que la corde est allumée.
+- Les sons ordinaires ne changent pas : la corde ne remplace que l'onde « Audio input (2) » de l'oscillateur 3, et le tube l'onde « Audio input (1) ». Un son qui écoute vraiment une entrée audio avec cet oscillateur ne marche donc plus tant que la corde est allumée.
 - Sous le La1 (55 Hz), la mémoire est trop courte : la corde sonne une octave plus haut.
 - Tout en haut du clavier, au-dessus de la note MIDI 93, la corde s'éteint très vite.
-- Mélanger dans un même moment des cordes et des sons ordinaires charge un peu plus les puces que l'OS d'origine (environ 4 %). Si un vrai Nova craque, ce sera sans doute là. Que des cordes : pas plus chargé que l'original.
+- Mélanger dans un même moment des cordes et des sons ordinaires charge un peu plus les puces que l'OS d'origine (environ 4 %). Si un vrai Nova craque, ce sera sans doute là. Que des cordes : pas plus chargé que l'original. Que des tubes : environ 1 % de plus.
 
 ---
 
-# The string mode
+# The string and tube mode
 
-The Nova's oscillator 3 becomes a string: you pluck it, or you bow it. Every note has its own, with its own filter and envelopes, like an ordinary oscillator. You keep all 24 notes (12 without the expansion board).
+The Nova's oscillator 3 becomes a string, plucked or bowed, or a tube you blow into. Every note has its own, with its own filter and envelopes, like an ordinary oscillator. You keep all 24 notes (12 without the expansion board).
 
 **Only tried on the simulated Nova**, never yet on a real one.
 
@@ -61,14 +71,14 @@ The Nova's oscillator 3 becomes a string: you pluck it, or you bow it. Every not
 
 1. **Check the power supply, then make a full backup.** A power cut while the OS is changing can lock up the synth.
 2. In the app, **Firmware** tab: send the official OS first, then the modified OS. The page guides you.
-3. **Strings** tab: click **Listen** next to a sound. The page turns the string on and sends the sound. Nothing is written in the Nova.
+3. **Strings and tubes** tab: click **Listen** next to a sound. The page turns the string on and sends the sound. Nothing is written in the Nova.
 4. To keep it: **Store…**, and pick a slot.
 
-The setting is forgotten at power-off. To turn it on again without a computer: **Harden** button, then **Page ▲** up to the **String osc** page, and choose **On**.
+The setting is forgotten at power-off. To turn it on again without a computer: **Harden** button, then **Page ▲** up to the **String/Tube** page, and choose **On**.
 
 ## Making your own string sound
 
-1. Turn the string on (String osc page on On).
+1. Turn the string on (String/Tube page on On).
 2. **Oscillator 3**: **Special** button, choose **String**. It is the old "Audio input (2)", renamed while the string is on. Raise its level.
 3. **Oscillators 1 and 2**: level at zero to begin with.
 4. **The finger that plucks is the noise.** You do not hear it, only the string it sets going. Leave its level at zero and let envelope 2 raise it, with attack 0, decay around 20 and sustain 0.
@@ -86,9 +96,19 @@ The knobs of oscillator 3:
 
 Pitch, fine tuning and modulations work as before. Everything is saved in the sound.
 
+## Making your own tube sound
+
+1. Mode on, **oscillator 3**, **Special** button, choose **Tube** (the old "Audio input (1)"). Oscillators 1 and 2 at zero.
+2. **Sync is the breath.** Too low and the tube stays silent; it starts around 100. Best: Sync at 64 and envelope 2 pushing it all the way, with attack around 25 and sustain at maximum.
+3. **The noise is the air.** Around 6 for a clarinet, 20 for a flute.
+4. **Harden**: how bright it is. Around 100 for a clarinet, 40 for a flute. Width does nothing.
+5. For a flute, close the low-pass filter a little (around 90) and add a light vibrato.
+
+The tube only has odd harmonics, like a clarinet or a pan flute. A concert flute or a saxophone has others: this is not quite that yet.
+
 ## Good to know
 
-- Ordinary sounds do not change: the string only replaces the "Audio input (2)" wave of oscillator 3. A sound that really listens to audio input 2 with that oscillator will not work while the string is on.
+- Ordinary sounds do not change: the string only replaces the "Audio input (2)" wave of oscillator 3, and the tube its "Audio input (1)" wave. A sound that really listens to an audio input with that oscillator will not work while the string is on.
 - Below A1 (55 Hz) there is not enough memory: the string plays an octave higher.
 - At the very top, above MIDI note 93, the string dies very quickly.
-- Playing strings and ordinary sounds at the same moment loads the chips slightly more than the original OS (about 4 %). If a real Nova crackles, it will probably be there. Strings alone: no more than the original.
+- Playing strings and ordinary sounds at the same moment loads the chips slightly more than the original OS (about 4 %). If a real Nova crackles, it will probably be there. Strings alone: no more than the original. Tubes alone: about 1 % more.

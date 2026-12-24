@@ -4,8 +4,9 @@
 ; m7 = $5ff from here on: the turn of the lines, and as good as $ffff for what Novation does with r7.
 ; n3 = the voice's place in Y. Free: a, b, x0, x1, y0, y1, r1, n0.
 move x:<(r0+$1e),x0
-btst #$1,x0
-jcc back
+move x0,a
+and #<$3,a
+jeq back
 move #>$36f,n0
 move #>$5ff,m7
 lua (r0)+n0,r1
@@ -97,6 +98,10 @@ btst #$3,x1
 jcs loss
 ; the length of the line: a turn, less what losing the highs takes
 move x:<(r1+$7),b
+; a tube is half as long
+move x:<(r0+$1e),x0
+btst #$0,x0
+asr b ifcs
 move x:<(r1+$8),x0
 sub x0,b
 add #>$2000,b

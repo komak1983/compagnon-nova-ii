@@ -561,7 +561,7 @@ my_lcd:
 	pop.l	er2
 	jmp	@0x00A0E6:24
 
-; oscillator 3 on "Audio input (2)" is the string when the mode is on: the OS's page says so. The OS's own text is at 0x27F000 and 0x27F040
+; oscillator 3 on "Audio input (2)" is the string, on "(1)" the tube, when the mode is on: the OS's page says so. The OS's own text is at 0x27F000 and 0x27F040
 strname:
 	mov.b	@omode:24,r0l
 	beq	9f:16
@@ -572,10 +572,14 @@ strname:
 	cmp.l	#0x53706563,er0
 	bne	9f:16
 	mov.l	@0x27F050:24,er0	; Audio input" (2)"
-	cmp.l	#0x20283229,er0
-	bne	9f:16
 	push.l	er5
 	mov.l	#t_strname,er5
+	cmp.l	#0x20283229,er0
+	beq	2f:16
+	mov.l	#t_tubename,er5
+	cmp.l	#0x20283129,er0		; " (1)"
+	bne	8f:16
+2:
 	mov.l	#0x27F044,er1
 	mov.b	#16,r0h
 1:	mov.b	@er5+,r0l
@@ -583,10 +587,12 @@ strname:
 	adds	#1,er1
 	dec.b	r0h
 	bne	1b:16
-	pop.l	er5
+8:	pop.l	er5
 9:	rts
 t_strname:
 	.ascii	"          String"
+t_tubename:
+	.ascii	"            Tube"
 	.balign 2
 
 ; second line: what each part does

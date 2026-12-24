@@ -20,7 +20,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 
 **Dans le Nova, avec l'OS modifié** (expérimental, essayé seulement sur le Nova simulé) :
 
-- **Mode corde** : l'oscillateur 3 devient une vraie corde, pincée ou frottée à l'archet, une par note, avec sept sons prêts à jouer. [Le tuto](docs/corde.md).
+- **Mode corde et tube** : l'oscillateur 3 devient une vraie corde, pincée ou frottée à l'archet, ou un tube dans lequel on souffle (clarinette, flûte de Pan). Un par note, avec onze sons prêts à jouer. [Le tuto](docs/corde.md).
 - **Couleur** : une autre matière pour les oscillateurs (Métal, Verre, Voix…), ta propre courbe, ou une matière qui suit la note : elle s'ouvre tant que tu tiens la touche, ou part sauvage et se calme.
 - **Table d'ondes** : la courbe devient l'onde entière, et la position glisse dans une table de huit ondes, à la main ou avec la note. Voyelles, orgue, cloches, au hasard, ou une table tirée de ta voix ou d'un petit son (.wav, .mp3).
 - **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM, ou la casse en morceaux. L'effet Distorsion peut plier tout l'accord.
@@ -84,7 +84,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 
 **In the Nova, with the modified OS** (experimental, only tried on the simulated Nova):
 
-- **String mode** (physical modelling): oscillator 3 becomes a real string, plucked or bowed, one per note, with seven sounds ready to play. [How to](docs/corde.md#the-string-mode).
+- **String and tube mode** (physical modelling): oscillator 3 becomes a real string, plucked or bowed, or a tube you blow into (clarinet, pan flute). One per note, with eleven sounds ready to play. [How to](docs/corde.md#the-string-and-tube-mode).
 - **Colour**: another material for the oscillators (Metal, Glass, Voice…), your own curve, or a material that follows the note: it opens as long as you hold the key, or starts wild and settles.
 - **Wavetable synthesis**: the curve becomes the whole wave, and the position glides through a table of eight waves, by hand or with the note. Vowels, organ, bells, random, or a table made from your voice or any short sound (.wav, .mp3).
 - **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM, or breaks it to pieces. The Distortion effect can fold the whole chord.

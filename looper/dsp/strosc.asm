@@ -1,6 +1,6 @@
 ; A string in place of oscillator 3, for the Nova II's voice chips (DSP563xx). Jumped to from P:$65C, once per voice and per
 ; sample, just before oscillator 3; back at P:$65D when the voice wants its oscillator 3, at P:$6C7 (the mixer) when it wants a string,
-; which is when the wave of oscillator 3 is "audio input 2". What oscillators 1 and 2 and the noise send to the mixer plucks it.
+; which is when the wave of oscillator 3 is "audio input 2" (word 6), or a tube, "audio input 1" (word 5). What oscillators 1 and 2 and the noise send to the mixer plucks it.
 ; In: r0 = the settings of oscillator 3 (wave +A, level +C, noise level +E), r4 = just behind what oscillator 2 has written,
 ; r2 = noise, m7 = $5ff (strslow.asm). Free: a, b, x0, x1, y0, y1, r1, r7, n0, n1.
 ; X:$480 (+$10E per voice) = what a voice remembers: 0 place in its line, 1 length, 2 what is left over, 3 highs kept, 4 softened
@@ -8,12 +8,14 @@
 ; A and B = 3 and 5 as the settings want them, C = what is slow in what plucks, D = what never moves in the string,
 ; E how round the finger is, F the rounded sound that plucks.
 ; The lines: X:$800, $B00, $1000, $1300, 768 samples each.
-move x:<(r0+$a),x0
-btst #$1,x0
-jcs strg
+move x:<(r0+$a),a
+and #<$3,a
+jne strg
 move x:(r0)+,x0
 jmp $65d
 strg:
+lsr a
+jcs tube
 move #>$35b,n0
 move y:(r4)-,x1
 move x:<(r0+$e),y1
@@ -67,6 +69,72 @@ move a,x0
 mpy x0,y0,a x0,y:(r4)+
 move x:(r2),x0
 mac -x0,y1,a
+move r7,x1
+move x1,x:<(r1-$6)
+move a,y:(r4)+
+move #$d,n0
+lua (r0)+n0,r0
+jmp $6c7
+; A blown tube, when the wave of oscillator 3 is "audio input 1": the same line, half as long because the sound turns over at the open
+; end, so that only the odd harmonics stay, as in a clarinet. The reed is the usual textbook one (Cook, Scavone): a door that the breath
+; pushes shut.
+tube:
+move #>$35b,n0
+move y:(r4)-,x1
+move x:<(r0+$e),y1
+lua (r0)+n0,r1
+move x:(r1)+,r7
+move x:(r1)+,n7
+move x:(r1)+,x1
+move y:<(r4-$4),b
+move (r7)+n7
+move x:(r7)+,y0
+mpy -x1,y0,a
+add y0,a x:(r7)-,y0
+mac x1,y0,a x:(r1)+,y0
+move (r7)-n7
+; kept highs: old + kept x (new - old). y0 = kept
+move x:(r1),x1
+move a,x0
+tfr x1,a
+mac -x1,y0,a
+mac x0,y0,a x:(r2),x0
+; the breath: the knob of the bow, up to 0.8 or the reed stays shut, then the noise and oscillators 1 and 2
+mac x0,y1,b y:(r4)+,x1
+add x1,b a,y0
+move a,x:(r1)+
+move x:<(r1+$6),a
+asl #$4,a,a
+move #>$666666,x0
+cmp x0,a
+tgt x0,a
+add a,b (r4)+
+nop
+move b,x1
+; what the reed feels: what comes back upside down, less the breath
+neg b
+move #>$866667,x0
+mac x0,y0,b
+; it opens by 0.7 - 0.3 x that, and lets that much through
+move #>$599999,a
+move b,x0
+move #>$266666,y1
+mac -x0,y1,a
+tfr x1,b
+move a,y1
+mac x0,y1,b x:(r1)+,x0
+nop
+move b,x:(r7)-
+; the breath itself is not heard
+move x:<(r1+$6),y1
+sub y1,b (r4)+
+nop
+move b,x0
+asr #$8,b,b
+add y1,b
+move x:<(r0+$c),y0
+move b,x:<(r1+$6)
+mpy x0,y0,a x0,y:(r4)+
 move r7,x1
 move x1,x:<(r1-$6)
 move a,y:(r4)+

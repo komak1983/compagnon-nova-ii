@@ -61,7 +61,7 @@ main.wide{max-width:1560px;padding:14px}
 .pair{display:flex;gap:10px 26px;flex-wrap:wrap;margin-bottom:4px}
 </style></head><body>
 <header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn"></button><button class="b alt" id="blang"></button></div>
-<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="corde">Cordes</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
+<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="corde">Cordes et tubes</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
 <main>
 <section id="t-sons">
  <div class="card"><h2>Sauvegarder le Nova</h2><p>Copie tout ce qui est dans le synthé : sons, performances, batteries, patterns et réglages. Compte environ 6 minutes.</p>
@@ -74,12 +74,12 @@ main.wide{max-width:1560px;padding:14px}
  <div class="nova" id="params"></div>
 </section>
 <section id="t-corde" hidden>
- <div class="card" id="bstring"><h2>Une corde comme oscillateur</h2><p>L’oscillateur 3 devient une vraie corde : on la pince, ou on la frotte à l’archet. Chaque note a la sienne, avec son filtre et ses enveloppes.</p>
-  <p class="soft">Choisis un son : la page allume la corde et envoie le son au Nova, sans rien écrire. Pour l’instant, c’est essayé seulement en simulation.</p>
+ <div class="card" id="bstring"><h2>Une corde ou un tube comme oscillateur</h2><p>L’oscillateur 3 devient une vraie corde, pincée ou frottée à l’archet, ou un tube dans lequel on souffle. Chaque note a le sien, avec son filtre et ses enveloppes.</p>
+  <p class="soft">Choisis un son : la page allume le mode et envoie le son au Nova, sans rien écrire. Pour l’instant, c’est essayé seulement en simulation.</p>
   <div id="bstrs"></div>
-  <div class="row" style="margin-top:12px"><b>Corde</b><button class="b alt" data-os="0" data-need>Éteinte</button><button class="b alt" data-os="1" data-need>Allumée</button><small>Allumée, elle remplace l’oscillateur 3 dans les sons où son onde est « Entrée audio 2 ». Les autres sons ne changent pas.</small></div>
+  <div class="row" style="margin-top:12px"><b>Corde et tube</b><button class="b alt" data-os="0" data-need>Éteints</button><button class="b alt" data-os="1" data-need>Allumés</button><small>Allumés, ils remplacent l’oscillateur 3 dans les sons où son onde est « Entrée audio 2 » pour la corde, « Entrée audio 1 » pour le tube. Les autres sons ne changent pas.</small></div>
   <p class="soft" id="bstrinfo" role="status" style="margin:8px 0 0;min-height:1.5em"></p>
-  <h3 style="margin-top:14px">Les boutons de l’oscillateur 3</h3><p><kbd>Width</kbd> : la tenue. <kbd>Harden</kbd> : la brillance. <kbd>Sync</kbd> : l’archet, à zéro la corde est pincée. <kbd>Level</kbd> : le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.</p>
+  <h3 style="margin-top:14px">Les boutons de l’oscillateur 3</h3><p><kbd>Width</kbd> : la tenue, pour la corde. <kbd>Harden</kbd> : la brillance. <kbd>Sync</kbd> : l’archet, à zéro la corde est pincée ; pour le tube, le souffle. <kbd>Level</kbd> : le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.</p>
   <p>Ensuite, le filtre, l’Overdrive et les enveloppes marchent comme d’habitude. Ces sons ont le filtre grand ouvert : ferme-le un peu, la corde devient plus ronde.</p></div>
 </section>
 <section id="t-bend" hidden>

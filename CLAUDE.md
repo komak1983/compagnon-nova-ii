@@ -22,7 +22,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - `simulateur/`: `board.hpp` the machine, `rig.hpp` helpers, `srv.cpp` a Nova on stdin/stdout (commands in its first line), and the looper's tests.
 - `tests/`: `bend.js` circuit bending (needs Chrome only, no simulator), `bend_nova.js` the same page driving a simulated Nova, `e2l.js` short page test, `e2e.js` everything (about 7 min), `sane.syx` a full dump of random but valid data, no real sound in it.
 - `docs/menu-arp.md`: the arpeggiator menu, page by page.
-- `docs/corde.md`: how to use the string oscillator, French and English. `source/strings.json`: its seven sounds, ours.
+- `docs/corde.md`: how to use the string and tube oscillator, French and English. `source/strings.json`: its eleven sounds, ours.
 - `docs/couleur.md`: the "colour" of the oscillators and the folding overdrive. How the audio chips work, what was tried, what Simon decided.
 
 ## Commands
