@@ -16,11 +16,12 @@ Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à cla
 
 Le Nova II est entièrement numérique. On peut donc le détourner par le logiciel : on change les courbes que lisent ses puces audio, et on y ajoute même un programme à nous, sans ouvrir le synthé.
 
-**Dans l'ordinateur, même sans Nova** : ouvre `index.html`, onglet « Circuit bending ». Choisis une matière ou dessine la courbe à la souris, joue au clavier, plie l'onde, enregistre et partage ta courbe.
+**Dans l'ordinateur, même sans Nova** : ouvre `index.html`, onglet « Circuit bending ». Choisis une matière, ouvre une table d'ondes ou dessine la courbe à la souris, joue au clavier, plie l'onde, enregistre et partage ta courbe.
 
 **Dans le Nova, avec l'OS modifié** (expérimental, essayé seulement sur le Nova simulé) :
 
 - **Couleur** : une autre matière pour les oscillateurs (Métal, Verre, Voix…), ta propre courbe, ou une matière qui suit la note : elle s'ouvre tant que tu tiens la touche, ou part sauvage et se calme.
+- **Table d'ondes** : la courbe devient l'onde entière, et la position glisse dans une table de huit ondes, à la main ou avec la note. Voyelles, orgue, cloches, au hasard, ou ton propre fichier .wav.
 - **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM, ou la casse en morceaux. L'effet Distorsion peut plier tout l'accord.
 - **Notre effet** : un petit programme à nous dans les puces d'effets, avec Lo-fi, Ring (modulation en anneau) et Sub (une octave en dessous).
 - **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
@@ -75,11 +76,12 @@ A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesize
 
 The Nova II is entirely digital, so it can be bent in software: we change the curves its audio chips read, and even add a program of our own, without opening the synth.
 
-**In the computer, even without a Nova**: open `index.html`, "Circuit bending" tab. Pick a material or draw the curve with the mouse, play the keyboard, fold the wave, save and share your curve.
+**In the computer, even without a Nova**: open `index.html`, "Circuit bending" tab. Pick a material, open a wavetable or draw the curve with the mouse, play the keyboard, fold the wave, save and share your curve.
 
 **In the Nova, with the modified OS** (experimental, only tried on the simulated Nova):
 
 - **Colour**: another material for the oscillators (Metal, Glass, Voice…), your own curve, or a material that follows the note: it opens as long as you hold the key, or starts wild and settles.
+- **Wavetable synthesis**: the curve becomes the whole wave, and the position glides through a table of eight waves, by hand or with the note. Vowels, organ, bells, random, or your own .wav file.
 - **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM, or breaks it to pieces. The Distortion effect can fold the whole chord.
 - **Our own effect**: a small program of ours in the effects chips, with Lo-fi, Ring (ring modulation) and Sub (an octave down).
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.

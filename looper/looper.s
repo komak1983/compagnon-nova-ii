@@ -2672,7 +2672,7 @@ edirty:	.byte 0
 ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
-	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode
+	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF
@@ -2701,6 +2701,8 @@ apos:	.space 12			; how far each voice chip has travelled, in ms
 ashown:	.space 12			; what it has been given
 aidle:	.space 12			; since when nothing is held on it
 aq:	.space 2
+cway:	.space 1
+	.space 1
 ebuf:	.space 12
 alast:	.space 2
 achip:	.space 1

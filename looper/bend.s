@@ -22,9 +22,13 @@
 	.equ FXPROG,     0x03366E	; the effects chips' program in the OS: length, address, words
 	.equ OS_DSPSEND, 0x004776	; e3 words from er4 to chip er5
 	.equ NSHAPE,     254		; points kept, one in four
-	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 and 10 follow the keys
+	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 and 10 follow the keys, 11 to 13 the wavetable
 	.equ COL_BLOOM,  9
 	.equ COL_SETTLE, 10
+	.equ COL_TABLE,  11		; the amount is the place in the table
+	.equ COL_TUP,    12		; the note goes up it, like Bloom
+	.equ COL_TDOWN,  13		; or down, like Settle
+	.equ WPOINTS,    127		; points of a wave, one in four, the rest of the curve stays level
 	.equ TOURMS,     3072		; from one end of the tour to the other
 	.equ VKEY,       0x039C4A	; bit 6: the key of voice 1 is held; 24 bytes a voice
 
@@ -47,6 +51,8 @@ my_sysex:
 	beq	11f:16
 	cmp.b	#7,r6l
 	beq	12f:16
+	cmp.b	#8,r6l
+	beq	13f:16
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -89,7 +95,7 @@ my_sysex:
 	bra	7f:16
 ; 2: colour and amount
 5:	mov.b	@SYX+9:24,r6l
-	cmp.b	#COL_SETTLE,r6l
+	cmp.b	#COL_TDOWN,r6l
 	bhi	9b:16
 	mov.b	r6l,@cmat:24
 	mov.b	@SYX+10:24,r6l
@@ -128,6 +134,44 @@ my_sysex:
 	mov.b	#1,r6l
 	mov.b	r6l,@mdirty:24
 	jmp	@OS_SYXDONE:24
+; 8: one of the table's eight waves: its number, 127 points of 14 bits, then the sum
+13:	mov.w	@SYXLEN:24,r5
+	cmp.w	#266,r5
+	bne	9b:16
+	mov.b	@SYX+9:24,r6l
+	cmp.b	#7,r6l
+	bhi	9b:16
+	mov.l	#(SYX+10),er5
+	mov.w	#(2*WPOINTS),r4
+	sub.b	r0l,r0l
+14:	mov.b	@er5+,r0h
+	add.b	r0h,r0l
+	dec.w	#1,r4
+	bne	14b:16
+	and.b	#0x7F,r0l
+	mov.b	@er5,r0h
+	cmp.b	r0h,r0l
+	bne	9b:16
+	sub.b	r6h,r6h
+	mov.w	#(2*WPOINTS),r4
+	mulxu.w	r4,er6
+	add.l	#waves,er6
+	mov.l	er6,er4
+	mov.l	#(SYX+10),er5
+	mov.b	#WPOINTS,r0l
+15:	mov.b	@er5+,r6h
+	mov.b	@er5+,r6l
+	shll.b	r6l
+	shll.w	r6
+	xor.b	#0x80,r6h
+	mov.w	r6,@er4
+	adds	#2,er4
+	dec.b	r0l
+	bne	15b:16
+	mov.b	@cmat:24,r6l
+	cmp.b	#COL_TABLE,r6l
+	bcs	9b:16
+	bra	7b:16
 ; 7: our own effect, kind and amount
 12:	mov.b	@SYX+9:24,r6l
 	cmp.b	#3,r6l
@@ -279,6 +323,8 @@ bend_run:
 	mov.b	@cmat:24,r6l		; nothing left to write: the colours that follow the keys take a step
 	cmp.b	#COL_BLOOM,r6l
 	bcs	7f:16
+	cmp.b	#COL_TABLE,r6l
+	beq	7f:16
 	mov.b	@cdose:24,r6l
 	beq	7f:16
 	SAVEALL
@@ -304,6 +350,11 @@ bend_run:
 	sub.b	r0l,r0l
 	mov.b	r0l,@cdirty:24
 	mov.b	r0l,@aleft:24
+	mov.b	@cmat:24,r1l		; the tables travel like Bloom and Settle
+	cmp.b	#COL_TABLE,r1l
+	bcs	10f:16
+	add.b	#(COL_BLOOM-COL_TUP),r1l
+10:	mov.b	r1l,@cway:24
 	sub.w	r0,r0			; every chip starts at the beginning of the travel
 	mov.l	#apos,er1
 	mov.b	#12,r2l
@@ -363,8 +414,20 @@ bend_mix:
 	mov.b	#1,r0l
 	mov.b	r0l,@corg:24
 	mov.b	@cdose:24,r1l
-	beq	9f:16
 	mov.b	@cmat:24,r2l
+	beq	9f:16
+	cmp.b	#COL_TABLE,r2l
+	bne	10f:16
+	extu.w	r1			; still table: the amount says where, 0 to 3072
+	mov.w	#3096,r0
+	mulxu.w	r1,er0
+	shll.l	er0
+	mov.b	r0h,r0l
+	mov.w	e0,r1
+	mov.b	r1l,r0h
+	mov.w	r0,@aq:24
+	mov.b	#127,r1l
+10:	mov.b	r1l,r1l
 	beq	9f:16
 	sub.b	r0l,r0l
 	mov.b	r0l,@corg:24
@@ -420,7 +483,10 @@ bend_mix:
 9:	rts
 
 ; calive = the shape at place aq of the tour: 0 the first, 1024 the second, 2048, 3072
-alive:	mov.w	@aq:24,r1
+alive:	mov.b	@cmat:24,r1l
+	cmp.b	#COL_TABLE,r1l
+	bcc	wave:16
+	mov.w	@aq:24,r1
 	mov.w	r1,r2
 	shlr.w	r1
 	shlr.w	r1
@@ -459,8 +525,61 @@ alive:	mov.w	@aq:24,r1
 	bne	1b:16
 	rts
 
+; the same, through the eight waves of the table
+wave:	mov.w	@aq:24,r1
+	mov.w	#598,r2			; 3072 -> a little over 7 x 1024
+	mulxu.w	r1,er2
+	mov.b	r2h,r2l			; / 256
+	mov.w	e2,r1
+	mov.b	r1l,r2h
+	mov.w	r2,r1
+	shlr.w	r1
+	shlr.w	r1
+	shlr.w	r1
+	and.w	#127,r1
+	mov.w	r1,e1
+	mov.b	r2h,r2l
+	shlr.b	r2l
+	shlr.b	r2l
+	cmp.b	#7,r2l
+	bcs	1f:16
+	mov.b	#6,r2l			; the very end: all of the last wave
+	mov.w	#128,e1
+1:	extu.w	r2
+	mov.w	#(2*WPOINTS),r3
+	mulxu.w	r3,er2
+	add.l	#waves,er2
+	mov.l	er2,er3
+	mov.l	er2,er4
+	add.l	#(2*WPOINTS),er4
+	mov.l	#calive,er5
+	mov.b	#WPOINTS,r1l
+2:	mov.w	@er3+,r0
+	mov.w	@er4+,r2
+	mov.w	r0,e0
+	shar.w	r2
+	shar.w	r0
+	sub.w	r0,r2
+	mulxs.w	e1,er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	shar.l	er2
+	add.w	e0,r2
+	mov.w	r2,@er5
+	adds	#2,er5
+	dec.b	r1l
+	bne	2b:16
+	mov.b	#(NSHAPE-WPOINTS),r1l
+3:	mov.w	r2,@er5
+	adds	#2,er5
+	dec.b	r1l
+	bne	3b:16
+	rts
 ; place r0 of the travel -> aq. Settle goes the other way, twice as fast
-place:	mov.b	@cmat:24,r1l
+place:	mov.b	@cway:24,r1l
 	cmp.b	#COL_BLOOM,r1l
 	beq	1f:16
 	shll.w	r0
@@ -492,7 +611,7 @@ alive_step:
 	dec.b	r1h
 	bne	3b:16
 	mov.w	@er3,r5
-	mov.b	@cmat:24,r4h
+	mov.b	@cway:24,r4h
 	btst	#6,r4l
 	beq	5f:16
 	sub.w	r6,r6			; held: forward, then it stays there
@@ -980,7 +1099,7 @@ i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,6
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
-i_col:	ITEM	l_col,g_col,s_col,n_col,11
+i_col:	ITEM	l_col,g_col,s_col,n_col,14
 i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
 l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
@@ -993,7 +1112,8 @@ n_ft:	.ascii	"Normal\0Peak\0Vowel\0Phaser\0"
 n_ft2:	.ascii	"next note\0"
 l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"
-n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0"
+n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0Table\0Table up\0Table dn\0"
 	.include "shapes.s"
 	.include "effect.s"
+	.include "waves.s"
 	.balign 4

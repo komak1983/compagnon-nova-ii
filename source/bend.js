@@ -5,7 +5,7 @@ function bendCore(rate){
  let H=64,h=64,F=0,g=1,kind=0,d=0,X=0,xd=0,wave=0,move=2,vol=.8,lfo=0,w=0,seq=null,pos=0,first=true,tour=null,settle=false,ek=0,ea=0,ep=1,eh=0,er=0,el=0,ef=false;
  const edge=(p,K,c)=>{const x=Math.min(N-2,(1-Math.abs(p))/2*K),i=x|0;return p*(c[i]+(c[i+1]-c[i])*(x-i))};
  // a voice's own curve: it goes through the tour while the note is held (3 s), and back when it is let go; settle = the other way, twice as fast
- const travel=(v,ms)=>{const M=settle?1536:3072;v.go=v.on?Math.min(M,v.go+ms):settle?v.go:Math.max(0,v.go-4*ms);const q=(settle?3072-2*v.go:v.go)/1024,k=Math.min(2,q|0),u=q-k,a=tour[k],b=tour[k+1],c=v.c||(v.c=new Float32Array(N));for(let i=0;i<N;i++)c[i]=a[i]+(b[i]-a[i])*u;return c};
+ const travel=(v,ms)=>{const M=settle?1536:3072;v.go=v.on?Math.min(M,v.go+ms):settle?v.go:Math.max(0,v.go-4*ms);const L=tour.length-1,q=(settle?3072-2*v.go:v.go)/3072*L,k=Math.min(L-1,q|0),u=q-k,a=tour[k],b=tour[k+1],c=v.c||(v.c=new Float32Array(N));for(let i=0;i<N;i++)c[i]=a[i]+(b[i]-a[i])*u;return c};
  const fold=x=>{let v=(x*g+1)/2;v-=2*Math.floor((v+1)/2);return 2*Math.abs(v)-1};
  // the Nova's own overdrive, s/(1-d(1-|s|)), whose table we make turn: kind = turns every time the bottom doubles
  const STEPS=[[1,-.7,.35,-1,.8,-.2,.6,1],[1,.25,.25,1,1,.25,.25,1]]; // both ends at 1: a quiet sound stays whole. No 0: the knob would mute the sound on its way
@@ -17,7 +17,7 @@ function bendCore(rate){
   render(out){const n=out.length,s=1-Math.exp(-n/rate/.03);out.fill(0);
    for(let i=0;i<N;i++)cur[i]+=(tgt[i]-cur[i])*s;h+=(H-h)*s;g+=(2**(F/127*4)-g)*s;d+=(1-((127-F)/128)**2-d)*s;xd+=(1-((127-X)/128)**2-xd)*s;lfo+=n/rate*.5;w=.5+.3*Math.sin(lfo*2.1);
    if(seq){const a=pos/rate,b=(pos+n)/rate;for(const[k,t,d]of seq.notes)if(t>=a&&t<b)start(k,d);pos+=n;if(pos/rate>=seq.length)pos=0}
-   for(const v of V){const k=move===1?h*(.12+.88*Math.exp(-v.t/.35)):move===2?h*(.62-.38*Math.cos(lfo*Math.PI*2)):h,K=Math.min(61*(2**(k/16+1)-1),cap/v.f),dp=2*v.f/rate;
+   for(const v of V){const k=move===1?h*(.12+.88*Math.exp(-v.t/.35)):move===2?h*(.62-.38*Math.cos(lfo*Math.PI*2)):h,K=Math.min(61*(2**(k*127/2048+1)-1),cap/v.f),dp=2*v.f/rate;
     const a=1-Math.exp(-1/rate/.004),r=1-Math.exp(-1/rate/.09);if(v.t>v.len)v.on=false;v.t+=n/rate;const c=tour?travel(v,n/rate*1000):cur;
     for(let i=0;i<n;i++){v.p+=dp;if(v.p>=1)v.p-=2;let x=edge(v.p,K,c);if(wave){let q=v.p+(wave===1?1:2*w);if(q>=1)q-=2;x=wave===1?x-edge(q,K,c):(x+edge(q,K,c))*.7}
      v.e+=v.on?(1-v.e)*a:-v.e*r;out[i]+=(kind?bent(x,d,kind):g>1.001?fold(x):x)*v.e}}
@@ -39,12 +39,36 @@ const BEND=(()=>{const N=1012,L=.822,E=(i,t)=>Math.exp(-i/t),C=(i,p)=>Math.cos(2
  const chance=(r=Math.random)=>{const k=1+(r()*3|0),a=Array.from({length:k},()=>[50*2**(r()*3.2),(.15+.6*r())/k**.6,250+900*r()]),teeth=r()<.25?60+r()*200:0,steps=r()<.25?25+r()*90:0;
   return make(i=>{const j=steps?Math.floor(i/steps)*steps+24:i;let y=.1*E(j,300);for(const[p,d,t]of a)y-=d*(1-C(j,p))*E(j,t);if(teeth)y-=.6*((j%teeth)/teeth)*E(j,700);return y})};
  const TOUR=['metal','voix','verre','extreme']; // what a held note goes through
- return{N,M,chance,TOUR}})();
+ // wavetable: at Harden 50 the chip reads 494 points in half a wave and plays p x curve, so the curve can be any whole wave made of sines.
+ // A table = 8 waves of 127 points (one in four, as the synth gets them). What follows the 494th point is never read at Harden 50.
+ const HALF=494,P=Float64Array.from({length:127},(_,i)=>Math.max(1e-6,1-i*4/HALF));
+ const wave=a=>Array.from(P,p=>{let w=0;for(let k=0;k<a.length;k++)if(a[k])w+=a[k]*Math.sin((k+1)*Math.PI*p);return w/p});
+ // the ear does not hear the sign of a harmonic, but some signs give a much louder wave: keep the best draw
+ const table=frames=>{let seed=7,best=null;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,H=Math.max(...frames.map(f=>f.length));
+  for(let t=0;t<120;t++){const g=Array.from({length:H},(_,k)=>t===0?1:t===1?(k%2?-1:1):rnd()<.5?-1:1),W=frames.map(f=>wave(f.map((x,k)=>x*g[k]))),L=W.map(w=>{const m=Math.max(...w.map(Math.abs),1e-9);return Math.sqrt(w.reduce((s,x,i)=>s+(x*P[i])**2,0)/124)/m}),low=Math.min(...L);
+   if(!best||low>best.low)best={low,W,L}}
+  return best.W.map((w,i)=>{const m=Math.max(...w.map(Math.abs),1e-9),clip=k=>w.map((x,j)=>j?Math.round(Math.max(-.97,Math.min(.97,x*k))*8192)/8192:0),level=c=>Math.sqrt(c.reduce((s,x,i)=>s+(x*P[i])**2,0)/124);
+   let k=.97/m*Math.min(1,.36/best.L[i]);for(let q=0;q<12&&level(clip(k))<.27;q++)k*=1.1;return clip(k)})}; // a weak wave is pushed up to three times, its middle flattens a little
+ const at=(T,pos)=>{const q=Math.max(0,Math.min(6.9999,pos/127*7)),k=q|0,u=q-k;return T[k].map((x,i)=>x+(T[k+1][i]-x)*u)};
+ const full=w=>Float32Array.from({length:N},(_,i)=>{const j=Math.min(125,i>>2),u=Math.min(1,(i-j*4)/4);return w[j]+(w[j+1]-w[j])*u});
+ const F8=f=>Array.from({length:8},(_,i)=>Array.from({length:32},(_,k)=>f(i/7,k+1)));
+ const vowels=[[5,9,21],[4,14,20],[3,17,24],[4,7,20],[3,6,19]]; // where the harmonics stand out: a, e, i, o, u
+ const TABLES={voyelles:()=>F8((t,k)=>{const v=t*4,j=Math.min(3,v|0),u=v-j;let s=.25/k;for(let q=0;q<3;q++){const c=vowels[j][q]+(vowels[j+1][q]-vowels[j][q])*u;s+=[1,.6,.3][q]*Math.exp(-(((k-c)/1.3)**2))}return s}),
+  ouverture:()=>F8((t,k)=>Math.exp(-(k-1)*(3.2*(1-t)**2+.03))/k**.7),
+  orgue:()=>F8((t,k)=>[1,2,3,4,5,6,8,10].reduce((s,h,i)=>s+(k===h?Math.max(0,1-Math.abs(i/7-t)*1.6)+(i<2?.5:0):0),0)),
+  sirene:()=>F8((t,k)=>(k===1?.5:0)+Math.exp(-(((k-1-t*13)/1.1)**2))),
+  cloches:()=>F8((t,k)=>[[1,.8],[4,1],[7,.8],[9,.7],[11,.6],[14,.5]].reduce((s,[h,a],i)=>s+(k===h?a*(.5+.5*Math.cos(6.3*(t*(1+i*.4)+i*.27))):0),k===1?.2:0))};
+ const luck=(r=Math.random)=>{const a=Array.from({length:3},()=>Array.from({length:32},(_,k)=>r()<.35+.6/(k+1)?r()/(k+1)**(.2+r()*.6):0));return F8((t,k)=>{const j=t<.5?0:1,u=t*2-j;return a[j][k-1]*(1-u)+a[j+1][k-1]*u+(k===1?.3:0)})};
+ // a sound file: a table made of waves of 2048 points if it can be cut that way, else a single wave
+ const fromSound=x=>{const size=x.length>=4096&&x.length%2048===0?2048:x.length,n=Math.floor(x.length/size);
+  return Array.from({length:8},(_,i)=>{const o=Math.round(i/7*(n-1))*size;return Array.from({length:32},(_,k)=>{let s=0,c=0;for(let j=0;j<size;j++){const w=2*Math.PI*(k+1)*j/size;s+=x[o+j]*Math.sin(w);c+=x[o+j]*Math.cos(w)}return Math.hypot(s,c)/size})})};
+ return{N,M,chance,TOUR,TABLES,table,at,full,luck,fromSound}})();
 if(typeof document!=='undefined'){
- const N=BEND.N,cv=$('#bcurve'),wv=$('#bwave'),S={m:'metal',mat:BEND.M.metal.slice(),dose:100,harden:64,fold:0,kind:0,dist:0,eff:0,effa:64,filt:0,wave:0,move:2,vol:80};let ctx=null,node=null,playing=false,told2='',msgs=0;
+ const N=BEND.N,cv=$('#bcurve'),wv=$('#bwave'),S={m:'metal',mat:BEND.M.metal.slice(),dose:100,harden:64,fold:0,kind:0,dist:0,eff:0,effa:64,filt:0,tab:null,tabn:'',pos:0,ride:0,wave:0,move:2,vol:80};let ctx=null,node=null,playing=false,told2='',msgs=0;
  const say=t=>$('#binfo').textContent=tr(told2=t),q3=a=>Array.from(a,x=>Math.round(x*1000)/1000);
  const dosed=m=>{const d=S.dose/127,o=BEND.M.origine;return m.map((x,i)=>o[i]+(x-o[i])*d)},curve=()=>dosed(S.mat);
- const MOVE={ouvre:9,calme:10},ends=m=>BEND.M[BEND.TOUR[m==='calme'?3:0]],shape=()=>({curve:curve(),tour:MOVE[S.m]?BEND.TOUR.map(k=>dosed(BEND.M[k])):null,settle:S.m==='calme'});
+ const MOVE={ouvre:9,calme:10},ends=m=>BEND.M[BEND.TOUR[m==='calme'?3:0]],isT=()=>S.m==='table',shape=()=>({curve:curve(),tour:isT()&&S.ride?S.tab.map(BEND.full):MOVE[S.m]?BEND.TOUR.map(k=>dosed(BEND.M[k])):null,settle:S.m==='calme'||isT()&&S.ride===2});
+ const setPos=()=>{S.mat=BEND.full(BEND.at(S.tab,S.ride===1?0:S.ride===2?127:S.pos))},setTab=(f,name)=>{S.tab=f;S.tabn=name;S.m='table';S.dose=127;S.fold=0;S.harden=50;S.move=0;setPos();post({harden:50,fold:0,move:0})};
  const post=m=>{if(node){node.port.postMessage(m);msgs++}};
  const wake=async()=>{if(node){if(ctx.state!=='running')await ctx.resume();return true}if(ctx)return false;
   try{ctx=new AudioContext();const src=`${bendCore}\nregisterProcessor('bend',class extends AudioWorkletProcessor{constructor(){super();this.c=bendCore(sampleRate);this.port.onmessage=e=>this.c.set(e.data)}process(_,o){this.c.render(o[0][0]);for(let k=1;k<o[0].length;k++)o[0][k].set(o[0][0]);return true}})`;
@@ -61,15 +85,16 @@ if(typeof document!=='undefined'){
    let m=0,z=1;for(const v of a)m=Math.max(m,Math.abs(v));while(z<430&&!(a[z-1]-a[z]>m*.35))z++;line(x,W,H,a.slice(z,z+436).map(v=>v/(m||1)*.92),'#1a2408',2)})};
  let wait=0;const later=()=>{if(!wait)wait=requestAnimationFrame(()=>{wait=0;paint();post(shape());if(onNova)toNova()})};
  // to the synth, with our OS only: message 60, 0 and 1 = half a curve each, 2 = colour and amount, 3 = where are you?
- const ORDER=['origine','metal','verre','voix','creux','rauque','sale','extreme'];let onNova=false,dirty=false,going=null,lastCurve='';
+ const ORDER=['origine','metal','verre','voix','creux','rauque','sale','extreme'];let onNova=false,dirty=false,going=null,lastCurve='',lastTab='';
  const halves=m=>{const p=Array.from({length:254},(_,i)=>Math.max(0,Math.min(16383,Math.round(m[Math.min(N-1,i*4)]*8192)+8192)));return[0,1].map(h=>{const d=p.slice(h*127,h*127+127).flatMap(v=>[v>>7,v&127]);return sx(0x60,h,...d,d.reduce((a,x)=>a+x,0)&127)})};
  const askNova=async()=>{let r=null;const f=(d,i)=>{if(i===inp&&isNova(d)&&d[7]===0x60&&d[8]===3)r={m:d[9],dose:d[10],busy:d[11]}};hear.add(f);out.send(sx(0x60,3));for(let t=0;t<15&&!r;t++)await sleep(60);hear.delete(f);return r};
- const toNova=()=>{dirty=true;return going||=(async()=>{try{while(dirty&&onNova&&nova&&!busy){dirty=false;const m=S.m==='pliee'?0:MOVE[S.m]?MOVE[S.m]:ORDER.indexOf(S.m),dose=S.dose;
+ const toNova=()=>{dirty=true;return going||=(async()=>{try{while(dirty&&onNova&&nova&&!busy){dirty=false;if(isT()){const k=S.tabn+JSON.stringify(S.tab);if(k!==lastTab){lastTab=k;for(let i=0;i<8;i++){const d=S.tab[i].flatMap(v=>{const q=Math.max(0,Math.min(16383,Math.round(v*8192)+8192));return[q>>7,q&127]});out.send(sx(0x60,8,i,...d,d.reduce((a,x)=>a+x,0)&127));await sleep(95)}}}
+    const m=isT()?11+S.ride:S.m==='pliee'?0:MOVE[S.m]?MOVE[S.m]:ORDER.indexOf(S.m),dose=isT()&&!S.ride?S.pos:S.dose;
     if(m<0){const h=halves(S.mat),k=h.map(x=>x.join()).join();if(k!==lastCurve){lastCurve=k;for(const x of h){out.send(x);await sleep(90)}}}
     out.send(sx(0x60,2,m<0?8:m,dose));out.send(sx(0x60,4,S.fold?S.kind:0,127));out.send(sx(0x60,5,S.dist?S.kind||1:0,127));out.send(sx(0x60,7,S.eff,S.effa));out.send(sx(0x60,6,S.filt));await sleep(40)}}finally{going=null;if(onNova&&(!nova||busy))follow(false)}})()};
- const follow=v=>{onNova=v;lastCurve='';$('#bnova').setAttribute('aria-pressed',v)};
- const show=()=>{document.querySelectorAll('#t-bend [data-e]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.e===S.eff));document.querySelectorAll('#t-bend [data-f]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===S.filt));document.querySelectorAll('#bmats [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));document.querySelectorAll('#t-bend [data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===S.wave));document.querySelectorAll('#t-bend [data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.move));document.querySelectorAll('#t-bend [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.kind));
-  for(const k of['dose','harden','fold','dist','effa','vol']){$('#b'+k).value=S[k];const o=$('#b'+k+'v');if(o)o.textContent=S[k]}pref.set('bend',JSON.stringify({...S,mat:S.m?null:q3(S.mat)}));later()};
+ const follow=v=>{onNova=v;lastCurve='';lastTab='';$('#bnova').setAttribute('aria-pressed',v)};
+ const show=()=>{document.querySelectorAll('#btabs [data-t]').forEach(b=>b.setAttribute('aria-pressed',isT()&&b.dataset.t===S.tabn));document.querySelectorAll('#t-bend [data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===S.ride));$('#bpos').disabled=!isT()||S.ride>0;document.querySelectorAll('#t-bend [data-e]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.e===S.eff));document.querySelectorAll('#t-bend [data-f]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===S.filt));document.querySelectorAll('#bmats [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));document.querySelectorAll('#t-bend [data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===S.wave));document.querySelectorAll('#t-bend [data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.move));document.querySelectorAll('#t-bend [data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.kind));
+  for(const k of['dose','harden','fold','dist','effa','pos','vol']){$('#b'+k).value=S[k];const o=$('#b'+k+'v');if(o)o.textContent=S[k]}pref.set('bend',JSON.stringify({...S,mat:S.m?null:q3(S.mat)}));later()};
  const pick=m=>{S.m=m;S.fold=0;S.dose=127;if(m==='pliee'){S.mat=BEND.M.origine.slice();S.fold=72;S.harden=110}else S.mat=(BEND.M[m]||ends(m)).slice();post({fold:S.fold,harden:S.harden});show()};
  document.querySelectorAll('#bmats [data-m]').forEach(b=>b.onclick=()=>{pick(b.dataset.m);say(m2[b.dataset.m])});
  const m2={origine:'Le son du Nova tel qu’il est.',metal:'Une résonance discrète, assez proche de l’origine.',verre:'Une résonance plus haute, plus marquée.',voix:'Deux résonances qui bougent ensemble.',creux:'Une grosse bosse dans les bas-médiums.',rauque:'De petites dents dans le front : des aigus râpeux.',sale:'Des marches au hasard.',extreme:'De grandes vagues qui ne se calment jamais.',ouvre:'Simple au départ. Tiens la note : le son s’ouvre en trois secondes, et se referme quand tu lâches.',calme:'Sauvage à l’attaque, puis le son se calme en une seconde et demie.',pliee:'L’onde se replie sur elle-même. Le réglage Pliage fait tout le travail.'};
@@ -78,11 +103,19 @@ if(typeof document!=='undefined'){
  $('#bnova').onclick=async()=>{if(onNova){follow(false);return say('Le Nova garde cette courbe. Il ne suit plus les changements.')}
   const r=await askNova();if(!r)return say('Ce Nova ne sait pas recevoir de courbe : il lui faut l’OS modifié, version avec la couleur.');follow(true);await toNova();if(onNova)say(S.kind?'Le Nova joue cette courbe et ce pli. Tourne son bouton Overdrive pour plier.':'Le Nova joue cette courbe et suit tes changements. Harden et Overdrive se règlent sur sa façade.')};
  $('#bnovab').onclick=()=>{follow(false);out.send(sx(0x60,2,0,127));out.send(sx(0x60,4,0,127));out.send(sx(0x60,5,0,127));out.send(sx(0x60,6,0));out.send(sx(0x60,7,0,0));say('Le Nova a retrouvé son son d’origine.')};
- for(const k of['dose','harden','fold','dist','effa','vol'])$('#b'+k).oninput=e=>{S[k]=+e.target.value;if(k!=='dose')post({[k]:k==='vol'?S.vol/100:S[k]});show()};
+ for(const k of['dose','harden','fold','dist','effa','pos','vol'])$('#b'+k).oninput=e=>{S[k]=+e.target.value;if(k==='pos'){if(isT())setPos()}else if(k!=='dose')post({[k]:k==='vol'?S.vol/100:S[k]});show()};
  document.querySelectorAll('#t-bend [data-w]').forEach(b=>b.onclick=()=>{S.wave=+b.dataset.w;post({wave:S.wave});show()});document.querySelectorAll('#t-bend [data-v]').forEach(b=>b.onclick=()=>{S.move=+b.dataset.v;post({move:S.move});show()});
  document.querySelectorAll('#t-bend [data-k]').forEach(b=>b.onclick=()=>{S.kind=+b.dataset.k;post({kind:S.kind});if(!S.fold)say('Monte le réglage Pliage pour l’entendre.');show()});
  document.querySelectorAll('#t-bend [data-e]').forEach(b=>b.onclick=()=>{S.eff=+b.dataset.e;post({eff:S.eff});show()});
  document.querySelectorAll('#t-bend [data-f]').forEach(b=>b.onclick=()=>{S.filt=+b.dataset.f;show();say(onNova?'Le filtre Notch du Nova change à la prochaine note.':'Ce filtre s’entend seulement sur le Nova, quand il suit.')});
+ // wavetables
+ const told={voyelles:'De A à OU, en passant par É, I et O.',ouverture:'D’une onde ronde à une onde brillante, comme un filtre qui s’ouvre.',orgue:'Les tirettes d’un orgue, du grave à l’aigu.',sirene:'Un harmonique qui grimpe tout seul au-dessus de la note.',cloches:'Des harmoniques éloignés, qui vont et viennent.'};
+ document.querySelectorAll('#btabs [data-t]').forEach(b=>b.onclick=()=>{setTab(BEND.table(BEND.TABLES[b.dataset.t]()),b.dataset.t);show();say(told[b.dataset.t])});
+ $('#btluck').onclick=()=>{setTab(BEND.table(BEND.luck()),'');show();say('Une table au hasard. S’il te plaît, enregistre-la : elle ne reviendra pas.')};
+ document.querySelectorAll('#t-bend [data-r]').forEach(b=>b.onclick=()=>{S.ride=+b.dataset.r;if(isT())setPos();else say('Choisis d’abord une table.');show()});
+ $('#btopen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const x=readWav(new Uint8Array(await f.arrayBuffer()));if(x.length<16||x.length>2048*512)throw 0;const a=BEND.fromSound(x);if(!a.some(w=>w.some(v=>v>1e-5)))throw 0;setTab(BEND.table(a),'');show();say('Table ouverte. Harden est à 50 : c’est là que l’onde est juste.')}catch(_){say('Ce fichier n’est pas une table d’ondes : il faut un .wav court, une onde seule ou des ondes de 2048 points.')}};
+ const readWav=d=>{const v=new DataView(d.buffer,d.byteOffset,d.length),id=o=>String.fromCharCode(...d.slice(o,o+4));if(id(0)!=='RIFF'||id(8)!=='WAVE')throw 0;let o=12,F=null;while(o+8<=d.length){const n=v.getUint32(o+4,true),b=o+8;if(id(o)==='fmt '){F={k:v.getUint16(b,true),c:v.getUint16(b+2,true),w:v.getUint16(b+14,true)/8};if(F.k===0xFFFE)F.k=v.getUint16(b+24,true)}
+   else if(id(o)==='data'&&F&&F.c&&F.w){const N=Math.floor(Math.min(n,d.length-b)/(F.w*F.c)),x=new Float64Array(N);if(N>2048*512)throw 0;for(let i=0;i<N;i++){const q=b+i*F.w*F.c;x[i]=F.k===3?(F.w===8?v.getFloat64(q,true):v.getFloat32(q,true)):F.w===1?(d[q]-128)/128:F.w===2?v.getInt16(q,true)/32768:F.w===3?(v.getUint16(q,true)|v.getInt8(q+2)<<16)/8388608:v.getInt32(q,true)/2147483648;if(!Number.isFinite(x[i]))throw 0}return x}o=b+n+(n&1)}throw 0};
  // draw on the curve
  let last=null;const at=e=>{const r=cv.getBoundingClientRect();return[Math.max(1,Math.min(N-1,Math.round((e.clientX-r.left)/r.width*(N-1)))),Math.max(-.98,Math.min(.98,(r.height/2-(e.clientY-r.top))/(r.height/2-8)))]};
  const ink=p=>{const[a,b]=last[0]<p[0]?[last,p]:[p,last];for(let i=a[0];i<=b[0];i++)S.mat[i]=(b[0]===a[0]?p[1]:a[1]+(b[1]-a[1])*(i-a[0])/(b[0]-a[0]))*Math.min(1,i/12);last=p;later()};
@@ -98,9 +131,10 @@ if(typeof document!=='undefined'){
  const KEYS=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK'];
  addEventListener('keydown',e=>{const i=KEYS.indexOf(e.code);if(i<0||e.repeat||e.metaKey||e.ctrlKey||e.altKey||$('#t-bend').hidden||$('#dlg').open)return;down(e.code,48+i)});addEventListener('keyup',e=>up(e.code));addEventListener('blur',()=>{for(const id of[...held.keys()])up(id)});
  // files
- $('#bkeepc').onclick=()=>{download('NovaII_courbe_'+fstamp(new Date())+'.json',JSON.stringify({nova2curve:1,curve:q3(curve()),harden:S.harden,fold:S.fold,kind:S.kind,dist:S.dist,eff:S.eff,effa:S.effa,wave:S.wave,move:S.move,filt:S.filt,...(MOVE[S.m]?{follow:S.m,dose:S.dose}:{})}));say('Courbe enregistrée dans tes Téléchargements.')};
+ $('#bkeepc').onclick=()=>{download('NovaII_courbe_'+fstamp(new Date())+'.json',JSON.stringify({nova2curve:1,curve:q3(curve()),harden:S.harden,fold:S.fold,kind:S.kind,dist:S.dist,eff:S.eff,effa:S.effa,wave:S.wave,move:S.move,filt:S.filt,...(MOVE[S.m]?{follow:S.m,dose:S.dose}:{}),...(isT()?{table:S.tab,pos:S.pos,ride:S.ride}:{})}));say('Courbe enregistrée dans tes Téléchargements.')};
+ const goodTab=t=>Array.isArray(t)&&t.length===8&&t.every(w=>Array.isArray(w)&&w.length===127&&w.every(x=>Number.isFinite(x)&&Math.abs(x)<=1));
  $('#bopen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),lim=(v,m,d)=>Number.isFinite(v)?Math.max(0,Math.min(m,Math.round(v))):d;if(o.nova2curve!==1||!Array.isArray(o.curve)||o.curve.length!==N||!o.curve.every(Number.isFinite))throw 0;
-  Object.assign(S,{m:'',mat:Float32Array.from(o.curve,x=>Math.max(-.98,Math.min(.98,x))),dose:127,harden:lim(o.harden,127,64),fold:lim(o.fold,127,0),kind:lim(o.kind,5,0),dist:lim(o.dist,127,0),eff:lim(o.eff,3,0),effa:lim(o.effa,127,64),filt:lim(o.filt,3,0),wave:lim(o.wave,2,0),move:lim(o.move,2,0)});if(MOVE.hasOwnProperty(o.follow)){S.m=o.follow;S.mat=ends(o.follow).slice();S.dose=lim(o.dose,127,127)}post({harden:S.harden,fold:S.fold,kind:S.kind,dist:S.dist,eff:S.eff,effa:S.effa,wave:S.wave,move:S.move});show();say('Courbe ouverte.')}catch(_){say('Ce fichier n’est pas une courbe du Compagnon.')}};
- try{const o=JSON.parse(pref.get('bend')||'null');if(o){for(const k of['dose','harden','fold','kind','dist','eff','effa','filt','wave','move','vol'])if(Number.isFinite(o[k]))S[k]=o[k];if(o.m&&(BEND.M[o.m]||o.m==='pliee'||MOVE[o.m])){S.m=o.m;S.mat=(BEND.M[o.m]||(MOVE[o.m]?ends(o.m):BEND.M.origine)).slice()}else if(Array.isArray(o.mat)&&o.mat.length===N){S.m='';S.mat=Float32Array.from(o.mat)}}}catch(_){}
+  Object.assign(S,{m:'',mat:Float32Array.from(o.curve,x=>Math.max(-.98,Math.min(.98,x))),dose:127,harden:lim(o.harden,127,64),fold:lim(o.fold,127,0),kind:lim(o.kind,5,0),dist:lim(o.dist,127,0),eff:lim(o.eff,3,0),effa:lim(o.effa,127,64),filt:lim(o.filt,3,0),wave:lim(o.wave,2,0),move:lim(o.move,2,0)});if(MOVE.hasOwnProperty(o.follow)){S.m=o.follow;S.mat=ends(o.follow).slice();S.dose=lim(o.dose,127,127)}if(goodTab(o.table)){S.m='table';S.tab=o.table;S.tabn='';S.pos=lim(o.pos,127,0);S.ride=lim(o.ride,2,0);setPos()}post({harden:S.harden,fold:S.fold,kind:S.kind,dist:S.dist,eff:S.eff,effa:S.effa,wave:S.wave,move:S.move});show();say('Courbe ouverte.')}catch(_){say('Ce fichier n’est pas une courbe du Compagnon.')}};
+ try{const o=JSON.parse(pref.get('bend')||'null');if(o){for(const k of['dose','harden','fold','kind','dist','eff','effa','filt','pos','ride','wave','move','vol'])if(Number.isFinite(o[k]))S[k]=o[k];if(goodTab(o.tab))S.tab=o.tab;S.tabn=typeof o.tabn==='string'?o.tabn:'';if(o.m==='table'){if(S.tab){S.m='table';setPos()}}else if(o.m&&(BEND.M[o.m]||o.m==='pliee'||MOVE[o.m])){S.m=o.m;S.mat=(BEND.M[o.m]||(MOVE[o.m]?ends(o.m):BEND.M.origine)).slice()}else if(Array.isArray(o.mat)&&o.mat.length===N){S.m='';S.mat=Float32Array.from(o.mat)}}}catch(_){}
  new ResizeObserver(later).observe(cv);show();if(S.m)say(m2[S.m]);BEND.S=S;BEND.stop=stop;BEND.halves=halves;BEND.probe=()=>({onNova,going,ctx,node,msgs,playing});
 }
