@@ -86,6 +86,7 @@ Le son qui sort du Nova revient dans son entrée audio, sans câble : un deuxiè
 - Il faut un son dont un oscillateur est sur « Entrée audio 1 » ou 2 (gauche ou droite). Les autres oscillateurs, eux, nourrissent la boucle.
 - Avec Aux A ou Aux B, seules les parts envoyées sur ces sorties tournent en rond ; les autres restent propres. Laquelle des deux paires est « Aux 1 » : à vérifier sur un vrai Nova.
 - Un delay, une réverbe ou Ring dans la boucle changent tout, puisque chaque tour y repasse.
+- **La corde comme oscillateur** (idée de Simon) : avec Comb sur String dans la boucle, c'est la corde qui choisit la note. Elle s'entretient toute seule, monte comme sous un archet, et s'éteint quand on lâche la touche, parce que la boucle passe par l'enveloppe du son. En simulation, elle reste juste à 3 centièmes de demi-ton près. Réglage essayé : oscillateur 1 sur « Entrée audio 1 », presque à fond ; oscillateur 2 très bas (14), juste pour lancer la corde ; filtre ouvert à 100, Distorsion 40, Comb String avec Ring 100, Feedback Main outs avec Amount vers 110. Moins de retour : elle monte plus lentement. Plus de distorsion : elle part tout de suite et devient plus rauque. Tout se joue une note à la fois.
 - **Volume bas, sans casque** : une boucle peut hurler d'un coup. Le son est limité et la tension continue retirée, mais il peut être très fort. Éteindre remet la boucle à zéro.
 - Sans notre OS, un câble d'une sortie vers une entrée audio fait la même chose.
 
