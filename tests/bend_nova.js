@@ -13,7 +13,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ck=(c,n)=>{cons
  const cdp=await page.createCDPSession();fs.rmSync('dl',{recursive:true,force:true});fs.mkdirSync('dl');await cdp.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:process.cwd()+'/dl'});
  let sent=0;await page.exposeFunction('__tx',async h=>{sent++;await cmd('S '+h)});
  await page.evaluateOnNewDocument(()=>{window.__novaSpeed=60;const mk=(id,name,type)=>({id,name,type,state:'connected'});const i=mk('i1','Nova IN','input'),i2=mk('i2','Autre','input'),o=mk('o1','Autre sortie','output'),o2=mk('o2','Interface MIDI','output');o.send=()=>{};let ch=Promise.resolve();o2.send=d=>{const h=[...d].map(x=>x.toString(16).padStart(2,'0')).join('');if(window.__nofail===undefined||1)ch=ch.then(()=>window.__tx(h))};
-  window.__rx=a=>{for(const h of a){const d=Uint8Array.from(h.match(/../g),x=>parseInt(x,16));i.onmidimessage&&i.onmidimessage({data:d})}};window.__idle=()=>ch;
+  window.__rx=a=>{for(const h of a){const d=Uint8Array.from(h.match(/../g),x=>parseInt(x,16));if(d[1]===0x7E&&d[3]===6&&window.__kin)d[10]=window.__kin;i.onmidimessage&&i.onmidimessage({data:d})}};window.__idle=()=>ch;
   navigator.requestMIDIAccess=async()=>({inputs:new Map([['i2',i2],['i1',i]]),outputs:new Map([['o1',o],['o2',o2]])})});
  let run=true;(async()=>{while(run){await cmd('R 60');await sleep(q.length>3?20:2)}})();
  await page.goto('file://'+require('path').resolve(BUILD,'../index.html'));
@@ -27,6 +27,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ck=(c,n)=>{cons
  const sym=Object.fromEntries(fs.readFileSync(__dirname+'/../looper/sym.h','utf8').split('\n').map(l=>l.split(' ')).filter(x=>x[2]).map(x=>[x[1].slice(2),+x[2]])),peek=async a=>+(await raw('B '+a.toString(16))).match(/B (\d+)/)[1];
  const curve=async()=>{const o=[];for(let i=0;i<252;i+=5){const v=await peek(sym.ceff+2*i)<<8|await peek(sym.ceff+2*i+1);o.push((v>32767?v-65536:v)/32768)}return o},want=()=>page.evaluate(()=>{const d=BEND.S.dose/127,o=[];for(let i=0;i<252;i+=5)o.push(BEND.S.mat[i*4]);return[o,d]});
  const idle=async()=>{for(let i=0;i<100&&await page.evaluate(()=>!!BEND.probe().going);i++)await sleep(60);await sleep(900)};
+ for(const[k,w]of[[0x22,'Supernova II à clavier'],[0x24,'Supernova II en rack'],[0x21,'un autre appareil Novation']]){await page.evaluate(k=>window.__kin=k,k);await click('Connecter');const d=await dlg('Ce n’est pas un Nova II',8000);await click('OK','#dlg');ck(d.includes(w)&&await page.evaluate(()=>!nova&&!sure&&[...document.querySelectorAll('[data-need]')].every(b=>b.disabled)),'machine refusee : '+w)}
+ await page.evaluate(()=>{flash({name:'x',data:new Uint8Array(448)},'looper')});await dlg('Connecte d’abord',5000);await click('OK','#dlg');ck(true,'OS modifie refuse sans Nova II reconnu');await page.evaluate(()=>window.__kin=0);
  await click('Connecter');await sleep(1500);ck((await text('#lcd')).includes('looper'),'connecte : '+(await text('#lcd')).replace('\n',' / '));await tab('bend');
  await page.click('#bmats [data-m=voix]');await click('Suivre sur le Nova');await sleep(1200);await idle();ck((await text('#binfo')).startsWith('Le Nova joue'),await text('#binfo'));ck(await peek(sym.cmat)===3&&await peek(sym.cdose)===127,'matiere Voix recue');
  let[w]=await want(),g=await curve();ck(g.every((x,i)=>Math.abs(x-w[i])<.001),'la courbe du Nova est celle de la page');

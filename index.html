@@ -114,6 +114,7 @@ main.wide{max-width:1560px;padding:14px}
 </section>
 <section id="t-fw" hidden>
  <div class="note warn"><b>L’alimentation doit être fiable avant de changer d’OS.</b> Une coupure pendant l’écriture peut bloquer le synthé.</div>
+ <div class="note warn"><b>L’OS modifié est un projet amateur, sans lien avec Novation.</b> Il est fait pour le Nova II à clavier seulement, et essayé uniquement en simulation, jamais encore sur un vrai synthé. Il est fourni sans garantie : tu l’installes à tes risques.</div>
  <div class="card"><h2>Changer d’OS</h2><p>L’OS se remplace, tes sons restent en place. Fais quand même une sauvegarde complète avant.</p><div id="fwlist"></div></div>
 </section>
 <section id="t-help" hidden>
@@ -389,7 +390,6 @@ const EN={
 "Tu n’as encore aucune sauvegarde complète de tes sons sur cet ordinateur.": "You have no full backup of your sounds on this computer yet.",
 "Envoi par « {0} ». Compte environ 7 minutes.": "Sending through “{0}”. Takes about 7 minutes.",
 "Envoyer": "Send",
-"Les trois points doivent être cochés avant l’envoi.": "All three points must be ticked before sending.",
 "Envoi de l’OS": "Sending the OS",
 "Le Nova écrit l’OS. Ne coupe pas le courant ! {0} s": "The Nova is writing the OS. Do not cut the power! {0} s",
 "Le Nova n’a rien écrit : il attend le fichier complet. Éteins-le et rallume-le.": "The Nova wrote nothing: it waits for the complete file. Switch it off and on again.",
@@ -693,7 +693,22 @@ const EN={
 "Clarinette, du médium au très grave": "Clarinet, from the middle to the very low",
 "Flûte douce, avec un peu d’air": "Soft flute, with a little air",
 "Flûte de Pan, un souffle qui retombe": "Pan flute, a puff that falls away",
-"Un tuyau par note, pour les accords": "One pipe per note, for chords"
+"Un tuyau par note, pour les accords": "One pipe per note, for chords",
+"Supernova II à clavier": "Supernova II keyboard",
+"Nova II à clavier": "Nova II keyboard",
+"Supernova II en rack": "Supernova II rack",
+"un autre appareil Novation": "another Novation device",
+"Ce n’est pas un Nova II": "This is not a Nova II",
+"Ce n’est pas un Nova II à clavier": "This is not a Nova II keyboard",
+"Cette application et son OS modifié sont faits pour le Nova II à clavier seulement. Rien n’a été envoyé, et les boutons restent bloqués. N’installe surtout pas cet OS sur une autre machine.": "This app and its modified OS are made for the Nova II keyboard only. Nothing was sent, and the buttons stay locked. Never install this OS on another machine.",
+"Connecte d’abord le Nova": "Connect the Nova first",
+"Avant d’installer un OS modifié, l’application doit reconnaître un Nova II à clavier. Allume-le normalement, clique sur Connecter, puis reviens ici.": "Before a modified OS can be installed, the app must recognise a Nova II keyboard. Switch it on normally, click Connect, then come back here.",
+"C’est bien un Nova II à clavier, pas un Nova, ni une Supernova.": "This really is a Nova II keyboard, not a Nova, nor a Supernova.",
+"J’ai compris : cet OS est un projet amateur, essayé seulement en simulation. Je l’installe à mes risques.": "I understand: this OS is an amateur project, only tried in simulation. I install it at my own risk.",
+"Tous les points doivent être cochés avant l’envoi.": "All the boxes must be ticked before sending.",
+"L’OS modifié est un projet amateur, sans lien avec Novation.": "The modified OS is an amateur project, not affiliated with Novation.",
+"Il est fait pour le Nova II à clavier seulement, et essayé uniquement en simulation, jamais encore sur un vrai synthé. Il est fourni sans garantie : tu l’installes à tes risques.": "It is made for the Nova II keyboard only, and has only been tried in simulation, never yet on a real synth. It comes with no warranty: you install it at your own risk.",
+"Le synthé branché répond : {0}.": "The connected synth answers: {0}."
 };let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
 function tr(s){if(lang==='fr'||typeof s!=='string')return s;if(Object.hasOwn(EN,s))return EN[s];if(s.includes('\n'))return s.split('\n').map(tr).join('\n');for(const[r,v]of forms){const m=r.exec(s);if(m)return v.replace(/\{(\d)\}/g,(_,i)=>tr(m[+i+1]))}return s}
@@ -747,12 +762,15 @@ const lcd=t=>$('#lcd').textContent=tr(said=t),info=t=>$('#liveinfo').textContent
 function idle(){lcd(nova?`Nova II connecté\n${nova.os}`:'Nova non connecté\nBranche les deux câbles MIDI');document.querySelectorAll('[data-need]').forEach(b=>b.disabled=!nova||busy);$('#bconn').disabled=busy;$('#bconn').textContent=tr(nova?'Vérifier':'Connecter');$('#blang').disabled=busy}
 function setBusy(b){busy=b;idle();document.querySelectorAll('[data-idle]').forEach(x=>x.disabled=b||(x.dataset.idle==='nova'&&!nova))}
 function listen(){for(const i of access.inputs.values())i.onmidimessage=e=>{const d=e.data;if(d[0]===0xF0){for(const f of[...hear])f(d,i)}else if(i===inp&&d[0]>=0x80&&d[0]<0xF0)follow(d)}}
-async function openMidi(){if(access)return;if(!navigator.requestMIDIAccess)throw Error('Ce navigateur ne gère pas le MIDI. Ouvre ce fichier avec Chrome ou Edge.');access=await navigator.requestMIDIAccess({sysex:true});listen();access.onstatechange=()=>{listen();ports();if(out&&out.state==='disconnected'){nova=out=inp=null;idle()}};ports()}
+async function openMidi(){if(access)return;if(!navigator.requestMIDIAccess)throw Error('Ce navigateur ne gère pas le MIDI. Ouvre ce fichier avec Chrome ou Edge.');access=await navigator.requestMIDIAccess({sysex:true});listen();access.onstatechange=()=>{listen();ports();if(out&&out.state==='disconnected'){nova=out=inp=null;sure=false;idle()}};ports()}
 function ports(){for(const[s,l]of[['#pout',access.outputs],['#pin',access.inputs]]){const v=$(s).value;$(s).replaceChildren(...[...l.values()].map(p=>el('option',{value:p.id},p.name)));if(v)$(s).value=v}}
 const osName=r=>{const v=r[12],c=r[15];return c===0x4C?'OS 2.0 + looper':v===0x28?'OS 2.0 officiel':'OS de version '+v};
-async function probe(){for(const o of access.outputs.values()){let r=null;const f=(d,i)=>{if(d[1]===0x7E&&d[3]===6&&d[4]===2&&d[5]===0&&d[6]===0x20&&d[7]===0x29&&d[10]===0x23)r=[d,i]};hear.add(f);try{o.send([0xF0,0x7E,0x7F,6,1,0xF7])}catch(e){}for(let t=0;t<12&&!r;t++)await sleep(60);hear.delete(f);if(r)return{o,i:r[1],r:r[0]}}return null}
+/* the tenth byte of the answer tells the machines apart: read in their three OS 2.0 files */
+const KIN={0x22:'Supernova II à clavier',0x23:'Nova II à clavier',0x24:'Supernova II en rack'};let sure=false;
+async function probe(){let other=null;for(const o of access.outputs.values()){let r=null;const f=(d,i)=>{if(d[1]===0x7E&&d[3]===6&&d[4]===2&&d[5]===0&&d[6]===0x20&&d[7]===0x29)r=[d,i]};hear.add(f);try{o.send([0xF0,0x7E,0x7F,6,1,0xF7])}catch(e){}for(let t=0;t<12&&!r;t++)await sleep(60);hear.delete(f);if(r&&r[0][8]===1&&r[0][10]===0x23)return{o,i:r[1],r:r[0]};if(r)other={wrong:r[0][8]===1&&KIN[r[0][10]]||'un autre appareil Novation'}}return other}
 async function connect(quiet){if(busy)return false;try{await openMidi();lcd('Je cherche le Nova…');const p=await probe();if(!p){nova=null;idle();if(!quiet)tell('Nova introuvable','Aucune réponse du synthé. L’onglet « Secours » explique quoi vérifier : les deux câbles, le bon navigateur, et les réglages du menu Global.');return false}
-  out=p.o;inp=p.i;nova={os:osName(p.r),chan:p.r[2]&15};if(p.r[2]<16&&!$('#chan').dataset.touched)$('#chan').value=nova.chan;idle();if(nova.os==='OS 2.0 officiel'&&pref.get('sent')==='official'){pref.set('safe','1');pref.set('sent','')}drawFw();return true}
+  if(p.wrong){nova=null;sure=false;idle();lcd('Ce n’est pas un Nova II\n'+p.wrong);if(!quiet)tell('Ce n’est pas un Nova II à clavier',[`Le synthé branché répond : ${p.wrong}.`,'Cette application et son OS modifié sont faits pour le Nova II à clavier seulement. Rien n’a été envoyé, et les boutons restent bloqués. N’installe surtout pas cet OS sur une autre machine.']);return false}
+  sure=true;out=p.o;inp=p.i;nova={os:osName(p.r),chan:p.r[2]&15};if(p.r[2]<16&&!$('#chan').dataset.touched)$('#chan').value=nova.chan;idle();if(nova.os==='OS 2.0 officiel'&&pref.get('sent')==='official'){pref.set('safe','1');pref.set('sent','')}drawFw();return true}
  catch(e){nova=null;idle();if(!quiet)tell('MIDI indisponible',e.name==='SecurityError'||e.name==='NotAllowedError'?'Le navigateur a refusé l’accès au MIDI. Autorise-le dans la barre d’adresse, puis recommence.':e.message);return false}}
 /* ---- transfers ---- */
 let stopIt=false,lock=null;
@@ -870,10 +888,10 @@ async function drawFw(){const L=(await all()).filter(x=>x.kind==='os'),off=L.fin
  $('#fwlist').replaceChildren(it('1. OS 2.0 officiel',off?'Prêt à envoyer. Installe-le une première fois pour vérifier que la manœuvre marche chez toi.':'Télécharge « NOVA II Keyboard OS » sur le site de Novation, décompresse-le, puis ouvre ici le fichier n2kos2.mid.',off?el('button',{class:'b','data-idle':'x',onclick:()=>flash(off,'official')},'Installer…'):el('a',{class:'b alt',href:'https://downloads.focusrite.com/novation/synthesisers-legacy/nova-ii-keyboard',target:'_blank',rel:'noopener'},'Site de Novation'),off?null:load),
   it('2. OS 2.0 + looper, menu Arp, couleurs et pliage',!off?'Il se fabrique à partir de l’OS officiel : ouvre-le d’abord.':safe?'Prêt. Il n’a tourné qu’en simulation, jamais encore sur un vrai Nova.':'Bloqué tant que l’OS officiel n’a pas été réinstallé avec succès une fois. C’est ta porte de sortie si le looper plante.',el('button',{class:'b red','data-idle':off&&safe?'x':null,disabled:!off||!safe,onclick:async()=>{try{flash({name:'OS 2.0 + looper',data:await makeLooper(off.data)},'looper')}catch(e){fail(e)}}},'Installer…')),
   ...L.filter(x=>x!==off).map(x=>it(x.name,'Ajouté le '+stamp(x.date),el('button',{class:'b alt','data-idle':'x',onclick:()=>flash(x,'other')},'Installer…'),el('button',{class:'b alt',onclick:()=>download('NovaII_'+x.name.replace(/[^\w.-]+/g,'_')+'.syx',join(osMessages(x.data)))},'Fichier'))));setBusy(busy)}
-async function flash(o,what){const hasB=(await all()).some(x=>x.kind==='full'&&x.ok),ck=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{class:'ck'},i,t)]},c=[ck('L’alimentation du Nova est fiable, il ne s’éteint pas tout seul.'),ck('J’ai éteint le Nova, puis rallumé en tenant la touche MUTE de la section Part Edit.'),ck('L’écran affiche « Waiting for midi O/S ».')];
+async function flash(o,what){const hasB=(await all()).some(x=>x.kind==='full'&&x.ok),ck=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{class:'ck'},i,t)]},mod=what!=='official';if(mod&&!sure)return tell('Connecte d’abord le Nova','Avant d’installer un OS modifié, l’application doit reconnaître un Nova II à clavier. Allume-le normalement, clique sur Connecter, puis reviens ici.');const c=[...(sure?[]:[ck('C’est bien un Nova II à clavier, pas un Nova, ni une Supernova.')]),...(what==='looper'?[ck('J’ai compris : cet OS est un projet amateur, essayé seulement en simulation. Je l’installe à mes risques.')]:[]),ck('L’alimentation du Nova est fiable, il ne s’éteint pas tout seul.'),ck('J’ai éteint le Nova, puis rallumé en tenant la touche MUTE de la section Part Edit.'),ck('L’écran affiche « Waiting for midi O/S ».')];
  try{await openMidi()}catch(e){return fail(e)}if(!out){const o2=[...access.outputs.values()];out=o2.find(p=>p.id===$('#pout').value)||o2[0]}if(!out)return tell('Aucune interface MIDI','Branche ton interface MIDI à l’ordinateur, puis recommence.');
  const a=await tell('Installer '+o.name,[hasB?null:el('div',{class:'note bad'},'Tu n’as encore aucune sauvegarde complète de tes sons sur cet ordinateur.'),...c.map(x=>x[1]),el('p',{class:'soft'},`Envoi par « ${out.name} ». Compte environ 7 minutes.`)].filter(Boolean),['go','Envoyer','red'],['no','Annuler','alt']);if(a!=='go')return;
- if(c.some(x=>!x[0].checked))return tell('Pas encore','Les trois points doivent être cochés avant l’envoi.');
+ if(c.some(x=>!x[0].checked))return tell('Pas encore','Tous les points doivent être cochés avant l’envoi.');
  const j=job('Envoi de l’OS');try{const ms=osMessages(o.data);await sendAll(ms,+$('#gapos').value,j,'Paquet');j.stop(false);for(let t=60;t>0;t--){j.at(1,`Le Nova écrit l’OS. Ne coupe pas le courant ! ${t} s`);await sleep(1000)}j.end();pref.set('sent',what);nova=null;idle()}catch(e){j.end();if(e.message==='stop')tell('Envoi arrêté','Le Nova n’a rien écrit : il attend le fichier complet. Éteins-le et rallume-le.');else fail(e);return}
  const b=await tell('Le Nova a redémarré ?','Il doit revenir tout seul à son écran habituel. Je lui demande alors quel OS il utilise.',['y','Oui, vérifier'],['n','Non','alt']);if(b==='y'){if(await connect())tell('OS installé','Le Nova répond : '+nova.os+'.')}else tell('Que faire','« Packet error » : éteins, rallume avec MUTE et recommence avec une pause plus longue. S’il reste bloqué, l’onglet Secours explique comment remettre l’OS d’origine avec Part 6.')}
 $('#bgetos').onclick=async()=>{try{await openMidi()}catch(e){return fail(e)}const j=job('Réception de l’OS'),got=[];let n=0;const f=d=>{if(isNova(d)&&d[7]>=0x7D){got.push(Uint8Array.from(d));if(d[7]===0x7F)n=d[13]|d[14]<<7}};hear.add(f);try{while(true){await sleep(200);if(stopIt)throw Error('stop');j.at(n?got.length/(n+2):0,got.length?`${got.length} paquets sur ${n+2}`:'Allume le Nova en tenant Part SOLO, jusqu’à voir « Send midi OS »');if(got.some(m=>m[7]===0x7D))break}j.end();const img=osImage(got);download('NovaII_OS_memoire_morte.syx',join(got));await importOS(got)}catch(e){j.end();fail(e)}hear.delete(f)};

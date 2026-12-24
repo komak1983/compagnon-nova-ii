@@ -44,6 +44,8 @@ Rien n'est gardé : éteins le Nova, le son d'origine revient. Comment ça march
 
 ## À savoir
 
+> **Attention.** Projet amateur, sans lien avec Novation, fourni sans garantie. L'OS modifié n'a tourné qu'en simulation, jamais encore sur un vrai synthé : tu l'installes à tes risques. Il est fait pour le **Nova II à clavier seulement**. Ne l'installe jamais sur un Nova, une Supernova ou une Supernova II. L'application demande au synthé qui il est et refuse les autres machines.
+
 - Testé sur un Nova II simulé (l'OS 2.0 d'origine qui tourne dans un émulateur), **pas encore sur un vrai synthé**.
 - Changer d'OS est l'opération la plus délicate. À ne faire qu'avec une alimentation fiable, et en renvoyant d'abord l'OS officiel.
 - L'OS de Novation n'est pas fourni ici : le logiciel demande ton propre fichier `n2kos2.mid`, à télécharger [chez Novation](https://downloads.focusrite.com/novation/synthesisers-legacy/nova-ii-keyboard). Il ne contient que nos modifications.
@@ -105,6 +107,8 @@ Nothing is kept: switch the Nova off and the original sound comes back. How it w
 3. Click **Connect**, then start with a backup.
 
 ## Good to know
+
+> **Warning.** Amateur project, not affiliated with Novation, provided with no warranty. The modified OS has only run in simulation, never yet on a real synth: you install it at your own risk. It is made for the **Nova II keyboard only**. Never install it on a Nova, a Supernova or a Supernova II. The app asks the synth what it is and refuses other machines.
 
 - Tested on a simulated Nova II (the original OS 2.0 running in an emulator), **not yet on a real synth**.
 - Changing the OS is the most delicate operation. Only do it with a reliable power supply, and send the official OS first.

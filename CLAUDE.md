@@ -37,6 +37,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - Several switches share a packed NRPN (msb 0, lsb 0, 1, 84, 100): the value picks both the setting and its state.
 - The Nova sends its own knob moves, so the page follows them. In Performance mode the effects are not in the dump of the sound.
 - The looper answers the identity request with a last byte of 4C (`L`).
+- The tenth byte of that answer is the machine: 22 Supernova II keyboard, 23 Nova II keyboard, 24 Supernova II rack (read in their OS 2.0 files, not checked on real ones). The app refuses all but 23.
 - Keys held at power-up: Part 5 version and RAM test; Part 6 put the ROM's OS back (Page up = yes); SOLO send the ROM's OS (about 1.5 s); MUTE wait for an OS; Octave - calibrate the wheels. Only MUTE is in Novation's notes. The ROM of a real unit may be older than the one simulated.
 
 ## Firmware facts
