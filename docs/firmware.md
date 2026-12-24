@@ -1,0 +1,77 @@
+# Un firmware modifié pour le Novation Nova II
+
+**Français** · [English](#custom-firmware-for-the-novation-nova-ii)
+
+Le Nova II (2000) n'est plus suivi par Novation depuis longtemps. Son dernier OS est le 2.0. Ici, on le modifie : un **firmware alternatif, non officiel**, qui s'installe par MIDI comme une mise à jour normale, et qui se retire de la même façon.
+
+État : tout tourne sur un Nova II **simulé** (l'OS 2.0 d'origine dans un émulateur). Le premier essai sur une vraie machine est en cours. Rien n'est garanti.
+
+![Le logo de démarrage du firmware modifié](img/logo.png)
+
+## L'idée : un synthé qu'on comprend en le regardant
+
+Le Nova II sonne très bien, mais son interface cache beaucoup de choses : des sous-menus partout, des modulations qu'on ne retrouve plus, un écran qui n'affiche que des chiffres. Le firmware modifié change ça, sans ajouter de menus.
+
+![L'écran du Nova dessine les enveloppes, les LFO et le filtre](img/ecran.png)
+
+- **L'écran dessine.** Tourne un bouton d'enveloppe, de LFO ou de filtre : sa forme se trace en direct sur la deuxième ligne.
+- **Qui bouge quoi, dans les deux sens.** Pousse la molette : l'écran dit ce qu'elle module dans ce son. Garde les touches bien enfoncées : pareil pour l'aftertouch. Tourne la coupure : l'écran dit ce qui la fait bouger (enveloppes, LFO, molette). Tourne un bouton d'enveloppe ou de LFO : il dit ce que celui-ci fait bouger.
+- **La valeur d'avant.** Quand tu tournes un bouton, sa valeur de départ reste affichée à côté de la nouvelle.
+- **Un tempo qui tient.** Tourner un bouton ne fait plus trembler l'arpégiateur.
+- **Un looper MIDI** et un [menu d'arpégiateur refait](menu-arp.md), en trois modes simples : OFF, ARP, LOOP.
+- **Du son en plus** : un oscillateur à [corde et à tube](corde.md), des effets refaits, du [circuit bending](couleur.md) sans fer à souder.
+
+L'application qui va avec (une page web) montre la même chose en grand : un tableau « Qui bouge quoi » pour tout le son, et la liste des sons d'une sauvegarde qui réagissent à l'aftertouch ou à la molette.
+
+## Pour les bidouilleurs : ce qu'on a trouvé dans la machine
+
+Tout ça vient de la lecture de l'OS 2.0. Les détails et les adresses sont dans [CLAUDE.md](../CLAUDE.md) et dans `looper/`.
+
+- **Processeur principal** : un H8/300H à 16 MHz. L'OS est copié de la mémoire flash vers la mémoire vive et tourne là. Il restait environ 78 Ko libres : c'est là que vit notre code.
+- **Le son** : des puces DSP563xx. Une pour le mixage, une par groupe de 4 voix, deux pour les effets. L'OS leur envoie leurs programmes à l'allumage, donc on peut y glisser les nôtres.
+- **L'écran** : ce n'est pas un afficheur à lettres, c'est une grille de 132 × 18 points. La puce de mixage la dessine à partir d'une table de 169 caractères (8 lignes de 6 points) que l'OS lui envoie à l'allumage. On lui prête les nôtres : 20 caractères côte à côte font une image de 120 × 8 points.
+- **La mise à jour** : le fichier MIDI est reçu en entier et vérifié avant d'écrire la flash. Un OS abîmé retombe sur l'OS de secours en mémoire morte. La touche MUTE tenue à l'allumage attend un nouvel OS : c'est la porte de retour.
+- **Touches cachées à l'allumage** : Part 5 (version et test mémoire), Part 6 (remettre l'OS de secours), SOLO (envoyer cet OS par MIDI), Octave − (calibrer les molettes).
+- **Méthode** : notre code s'accroche à l'OS par une vingtaine de petits détours (lecture des boutons, horloge, écran, MIDI). On ne publie que nos modifications : chacun fournit son propre fichier `n2kos2.mid` de Novation.
+- **Supernova II** (clavier et rack) : ses trois programmes de puces sont identiques à ceux du Nova II. Une partie du firmware y est portée.
+
+Pour tester sans synthé : `simulateur/` fait tourner l'OS dans un émulateur ([Gearmulator](https://github.com/dsp56300/gearmulator) pour le processeur), avec des tests automatiques.
+
+Tu as un Nova II, une Supernova II, des idées ou des trouvailles ? [Écris ici](https://github.com/komak1983/compagnon-nova-ii/issues).
+
+---
+
+# Custom firmware for the Novation Nova II
+
+Novation stopped supporting the Nova II (2000) long ago; its last OS is 2.0. This project modifies it: an **unofficial, alternative firmware** (a firmware hack, or mod), installed over MIDI like a normal OS update and removed the same way.
+
+Status: everything runs on a **simulated** Nova II (the original OS 2.0 in an emulator). The first test on a real unit is under way. No warranty.
+
+## The idea: a synth you understand by looking at it
+
+The Nova II sounds great, but its interface hides a lot: submenus everywhere, modulation routings you cannot find again, a display that only shows numbers. The custom firmware changes that without adding menus.
+
+- **The display draws.** Turn an envelope, LFO or filter knob: its shape is drawn live on the second line.
+- **What moves what, both ways.** Push the mod wheel: the display says what it modulates in this patch. Keep the keys pressed hard: the same for aftertouch. Turn the cutoff: the display says what moves it (envelopes, LFOs, wheel). Turn an envelope or LFO knob: it says what that one moves.
+- **The previous value.** While you turn a knob, the value it started from stays next to the new one.
+- **A steady tempo.** Turning a knob no longer makes the arpeggiator shake.
+- **A MIDI looper** and a [redesigned arpeggiator menu](menu-arp.md) with three simple modes: OFF, ARP, LOOP.
+- **More sound**: a [string and tube oscillator](corde.md#the-string-and-tube-mode) (physical modelling), rebuilt effects, [circuit bending](couleur.md) without a soldering iron.
+
+The companion app (one web page) shows the same on a big screen: a "What moves what" board for the whole patch, and the list of sounds in a backup that react to aftertouch or to the wheel.
+
+## For tinkerers: what we found inside
+
+All of this comes from reading OS 2.0. Details and addresses are in [CLAUDE.md](../CLAUDE.md) and in `looper/`.
+
+- **Main processor**: an H8/300H at 16 MHz. The OS is copied from flash to RAM and runs there. About 78 KB were free: our code lives there.
+- **Sound**: DSP563xx chips. One for mixing, one per group of 4 voices, two for effects. The OS sends them their programs at power-up, so ours can be slipped in.
+- **Display**: not a character display but a grid of 132 × 18 dots. The mixing chip draws it from a table of 169 characters (8 rows of 6 dots) that the OS sends at power-up. We lend it our own: 20 characters side by side make a 120 × 8 picture.
+- **Updating**: the MIDI file is received whole and checked before flash is written. A damaged OS falls back to the rescue OS in ROM. Holding MUTE at power-up waits for a new OS: that is the way back.
+- **Hidden power-up keys**: Part 5 (version and RAM test), Part 6 (restore the rescue OS), SOLO (send that OS over MIDI), Octave − (calibrate the wheels).
+- **Method**: our code hooks into the OS through about twenty small detours (knob reading, clock, display, MIDI). Only our changes are published: each owner supplies their own `n2kos2.mid` from Novation.
+- **Supernova II** (keyboard and rack): its three chip programs are identical to the Nova II's. Part of the firmware is ported.
+
+To test without a synth: `simulateur/` runs the OS in an emulator ([Gearmulator](https://github.com/dsp56300/gearmulator) for the processor), with automatic tests.
+
+Own a Nova II or a Supernova II, have ideas or findings? [Write here](https://github.com/komak1983/compagnon-nova-ii/issues).
