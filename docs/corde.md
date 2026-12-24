@@ -10,7 +10,7 @@ L'oscillateur 3 du Nova devient une corde : on la pince, ou on la frotte à l'ar
 
 1. **Vérifier l'alimentation, puis faire une sauvegarde complète.** Une coupure pendant le changement d'OS peut bloquer le synthé.
 2. Dans l'application, onglet **Firmware** : envoyer d'abord l'OS officiel, puis l'OS modifié. La page guide pas à pas.
-3. Onglet **Circuit bending**, carte « Une corde comme oscillateur » : cliquer **Écouter** à côté d'un son. La page allume la corde et envoie le son. Rien n'est écrit dans le Nova.
+3. Onglet **Cordes** : cliquer **Écouter** à côté d'un son. La page allume la corde et envoie le son. Rien n'est écrit dans le Nova.
 4. Pour le garder : **Ranger…**, et choisir un emplacement.
 
 Le réglage de la corde s'oublie quand on éteint. Pour la rallumer sans ordinateur : bouton **Harden**, puis **Page ▲** jusqu'à la page **String osc**, et mettre **On**.
@@ -61,7 +61,7 @@ The Nova's oscillator 3 becomes a string: you pluck it, or you bow it. Every not
 
 1. **Check the power supply, then make a full backup.** A power cut while the OS is changing can lock up the synth.
 2. In the app, **Firmware** tab: send the official OS first, then the modified OS. The page guides you.
-3. **Circuit bending** tab, "A string as an oscillator" card: click **Listen** next to a sound. The page turns the string on and sends the sound. Nothing is written in the Nova.
+3. **Strings** tab: click **Listen** next to a sound. The page turns the string on and sends the sound. Nothing is written in the Nova.
 4. To keep it: **Store…**, and pick a slot.
 
 The setting is forgotten at power-off. To turn it on again without a computer: **Harden** button, then **Page ▲** up to the **String osc** page, and choose **On**.

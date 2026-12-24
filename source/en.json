@@ -493,5 +493,7 @@
 ": la tenue.": ": how long it rings.",
 ": la brillance.": ": how bright it is.",
 ": l’archet, à zéro la corde est pincée.": ": the bow; at zero the string is plucked.",
-": le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.": ": the volume. What plucks the string is the noise, shaped by envelope 2."
+": le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.": ": the volume. What plucks the string is the noise, shaped by envelope 2.",
+"Cordes": "Strings",
+"Ensuite, le filtre, l’Overdrive et les enveloppes marchent comme d’habitude. Ces sons ont le filtre grand ouvert : ferme-le un peu, la corde devient plus ronde.": "After that, the filter, the Overdrive and the envelopes work as usual. These sounds have the filter wide open: close it a little and the string gets rounder."
 }

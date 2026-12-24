@@ -61,7 +61,7 @@ main.wide{max-width:1560px;padding:14px}
 .pair{display:flex;gap:10px 26px;flex-wrap:wrap;margin-bottom:4px}
 </style></head><body>
 <header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn"></button><button class="b alt" id="blang"></button></div>
-<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
+<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="corde">Cordes</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
 <main>
 <section id="t-sons">
  <div class="card"><h2>Sauvegarder le Nova</h2><p>Copie tout ce qui est dans le synthé : sons, performances, batteries, patterns et réglages. Compte environ 6 minutes.</p>
@@ -72,6 +72,15 @@ main.wide{max-width:1560px;padding:14px}
 <section id="t-live" hidden>
  <div class="bar"><button class="b" id="bread" data-need>Lire le son du Nova</button><button class="b alt" id="brev" disabled>Revenir au son lu</button><button class="b alt" id="bstore" data-need>Ranger dans le Nova…</button><button class="b alt" id="bcut" data-need>Couper les notes</button><label>Canal <select id="chan"></select></label><input type="search" id="q" placeholder="Trouver un réglage" aria-label="Trouver un réglage"><p class="soft" id="liveinfo">Tourne un bouton à la souris, de haut en bas, ou tape sa valeur. Rien n’est écrit dans le Nova tant que tu ne ranges pas le son.</p></div>
  <div class="nova" id="params"></div>
+</section>
+<section id="t-corde" hidden>
+ <div class="card" id="bstring"><h2>Une corde comme oscillateur</h2><p>L’oscillateur 3 devient une vraie corde : on la pince, ou on la frotte à l’archet. Chaque note a la sienne, avec son filtre et ses enveloppes.</p>
+  <p class="soft">Choisis un son : la page allume la corde et envoie le son au Nova, sans rien écrire. Pour l’instant, c’est essayé seulement en simulation.</p>
+  <div id="bstrs"></div>
+  <div class="row" style="margin-top:12px"><b>Corde</b><button class="b alt" data-os="0" data-need>Éteinte</button><button class="b alt" data-os="1" data-need>Allumée</button><small>Allumée, elle remplace l’oscillateur 3 dans les sons où son onde est « Entrée audio 2 ». Les autres sons ne changent pas.</small></div>
+  <p class="soft" id="bstrinfo" role="status" style="margin:8px 0 0;min-height:1.5em"></p>
+  <h3 style="margin-top:14px">Les boutons de l’oscillateur 3</h3><p><kbd>Width</kbd> : la tenue. <kbd>Harden</kbd> : la brillance. <kbd>Sync</kbd> : l’archet, à zéro la corde est pincée. <kbd>Level</kbd> : le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.</p>
+  <p>Ensuite, le filtre, l’Overdrive et les enveloppes marchent comme d’habitude. Ces sons ont le filtre grand ouvert : ferme-le un peu, la corde devient plus ronde.</p></div>
 </section>
 <section id="t-bend" hidden>
  <div class="card"><h2>Tordre le son à la source</h2><p>Le Nova dessine chaque saut de l’onde avec cette petite courbe. Change la courbe, et la matière du son change, avant même le filtre.</p>
@@ -101,12 +110,6 @@ main.wide{max-width:1560px;padding:14px}
   <div class="row" style="margin-top:12px"><b>Écho</b><button class="b alt" data-ec="0">Novation</button><button class="b alt" data-ec="1">Bande</button><label class="row">Usure <input type="range" min="0" max="127" id="bechoa" style="accent-color:var(--led)"> <span id="bechoav"></span></label><small>Chaque répétition perd des aigus, sature et flotte un peu, comme sur une vieille bande.</small></div>
   <div class="row" style="margin-top:12px"><b>Boucle</b><button class="b alt" data-l="0">Coupée</button><button class="b alt" data-l="1">Sorties principales</button><button class="b alt" data-l="2">Aux A</button><button class="b alt" data-l="3">Aux B</button><label class="row">Force <input type="range" min="0" max="127" id="bloopa" style="accent-color:var(--led)"> <span id="bloopav"></span></label><small>Le son qui sort revient dans l’entrée audio. Il faut un son dont un oscillateur est sur « Entrée audio 1 ». Volume bas, sans casque.</small></div>
   <div class="row" style="margin-top:12px"><b>Le filtre Notch devient</b><button class="b alt" data-f="0">Notch</button><button class="b alt" data-f="1">Peak</button><button class="b alt" data-f="2">Vowel</button><button class="b alt" data-f="3">Phaser</button><small>Choisis le type Notch dans un son, et tourne la fréquence.</small></div></div>
- <div class="card" id="bstring"><h2>Une corde comme oscillateur</h2><p>L’oscillateur 3 devient une vraie corde : on la pince, ou on la frotte à l’archet. Chaque note a la sienne, avec son filtre et ses enveloppes.</p>
-  <p class="soft">Choisis un son : la page allume la corde et envoie le son au Nova, sans rien écrire. Pour l’instant, c’est essayé seulement en simulation.</p>
-  <div id="bstrs"></div>
-  <div class="row" style="margin-top:12px"><b>Corde</b><button class="b alt" data-os="0" data-need>Éteinte</button><button class="b alt" data-os="1" data-need>Allumée</button><small>Allumée, elle remplace l’oscillateur 3 dans les sons où son onde est « Entrée audio 2 ». Les autres sons ne changent pas.</small></div>
-  <p class="soft" id="bstrinfo" role="status" style="margin:8px 0 0;min-height:1.5em"></p>
-  <h3 style="margin-top:14px">Les boutons de l’oscillateur 3</h3><p><kbd>Width</kbd> : la tenue. <kbd>Harden</kbd> : la brillance. <kbd>Sync</kbd> : l’archet, à zéro la corde est pincée. <kbd>Level</kbd> : le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.</p></div>
  <div class="card"><h3>Garder et partager</h3><p>La courbe et ses réglages tiennent dans un petit fichier.</p><div class="row"><button class="b" id="bkeepc">Enregistrer la courbe</button><label class="b alt">Ouvrir une courbe<input type="file" id="bopen" accept=".json" hidden></label></div></div>
 </section>
 <section id="t-fw" hidden>
@@ -663,7 +666,9 @@ const EN={
 ": la tenue.": ": how long it rings.",
 ": la brillance.": ": how bright it is.",
 ": l’archet, à zéro la corde est pincée.": ": the bow; at zero the string is plucked.",
-": le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.": ": the volume. What plucks the string is the noise, shaped by envelope 2."
+": le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.": ": the volume. What plucks the string is the noise, shaped by envelope 2.",
+"Cordes": "Strings",
+"Ensuite, le filtre, l’Overdrive et les enveloppes marchent comme d’habitude. Ces sons ont le filtre grand ouvert : ferme-le un peu, la corde devient plus ronde.": "After that, the filter, the Overdrive and the envelopes work as usual. These sounds have the filter wide open: close it a little and the string gets rounder."
 };let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
 function tr(s){if(lang==='fr'||typeof s!=='string')return s;if(Object.hasOwn(EN,s))return EN[s];if(s.includes('\n'))return s.split('\n').map(tr).join('\n');for(const[r,v]of forms){const m=r.exec(s);if(m)return v.replace(/\{(\d)\}/g,(_,i)=>tr(m[+i+1]))}return s}
