@@ -20,6 +20,7 @@
 	.equ OS_DSPWORD, 0x00499A	; word e1:r1h to address r4 of the current chip
 	.equ OS_DSPNEXT, 0x004A0A	; word e1:r1h to the next address
 	.equ FXPROG,     0x03366E	; the effects chips' program in the OS: length, address, words
+	.equ MIXPROG,    0x030910	; the same for the mixing chip
 	.equ OS_DSPSEND, 0x004776	; e3 words from er4 to chip er5
 	.equ NSHAPE,     254		; points kept, one in four
 	.equ COL_USER,   8		; colours: 0 original, 1-7 ours, 8 received, 9 and 10 follow the keys, 11 to 13 the wavetable
@@ -53,6 +54,8 @@ my_sysex:
 	beq	12f:16
 	cmp.b	#8,r6l
 	beq	13f:16
+	cmp.b	#9,r6l
+	beq	16f:16
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -132,6 +135,18 @@ my_sysex:
 	bhi	9b:16
 	mov.b	r6l,@ftype:24
 	mov.b	#1,r6l
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 9: the loop, which outputs and how much
+16:	mov.b	@SYX+9:24,r6l
+	cmp.b	#3,r6l
+	bhi	9b:16
+	mov.b	r6l,@ktype:24
+	mov.b	@SYX+10:24,r6l
+	and.b	#0x7F,r6l
+	mov.b	r6l,@kamt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@kdirty:24
 	mov.b	r6l,@mdirty:24
 	jmp	@OS_SYXDONE:24
 ; 8: one of the table's eight waves: its number, 127 points of 14 bits, then the sum
@@ -226,6 +241,8 @@ my_sysex:
 
 ; the OS sends a chip its program, at power-up: the effects chips get ours behind it
 my_send:
+	cmp.l	#MIXPROG,er4
+	beq	2f:16
 	cmp.l	#FXPROG,er4
 	bne	1f:16
 	mov.w	e3,r0			; the length in the OS already counts our words
@@ -235,6 +252,42 @@ my_send:
 	mov.l	#fxcode,er4
 	mov.w	#FXWORDS,e3
 1:	jmp	@OS_DSPSEND:24
+2:	mov.w	e3,r0
+	sub.w	#LPWORDS,r0
+	mov.w	r0,e3
+	jsr	@OS_DSPSEND:24
+	mov.l	#lpcode,er4
+	mov.w	#LPWORDS,e3
+	jmp	@OS_DSPSEND:24
+
+; the loop's three settings (loop.asm) to the mixing chip: (amount / 128)² on the outputs that come back
+lp_push:
+	mov.l	#ebuf,er2
+	sub.l	er0,er0
+	mov.l	er0,@er2
+	mov.l	er0,@(4,er2)
+	mov.l	er0,@(8,er2)
+	mov.b	@ktype:24,r1l
+	beq	1f:16
+	dec.b	r1l
+	extu.w	r1
+	mov.w	r1,r0
+	add.w	r1,r1
+	add.w	r0,r1
+	extu.l	er1
+	add.l	er1,er2
+	mov.b	@kamt:24,r0l
+	mov.b	r0l,r0h
+	mulxu.b	r0h,r0
+	shll.w	r0			; squares are 14 bits, a word starts with its sign
+	mov.b	r0h,@er2
+	mov.b	r0l,@(1,er2)
+1:	sub.b	r1l,r1l
+	mov.w	#0x87F0,r4
+	jsr	@aim1:24
+	mov.l	#ebuf,er6
+	mov.b	#3,r0l
+	jmp	@sendn:24
 
 ; our effect's four settings (effect.asm) to both effects chips
 fx_push:
@@ -297,7 +350,15 @@ fx_push:
 
 ; once per turn of the main loop: a little of the work, if there is any
 bend_run:
-	mov.b	@edirty:24,r6l
+	mov.b	@kdirty:24,r6l
+	beq	9f:16
+	SAVEALL
+	sub.b	r0l,r0l
+	mov.b	r0l,@kdirty:24
+	jsr	@lp_push:24
+	RESTALL
+	rts
+9:	mov.b	@edirty:24,r6l
 	beq	8f:16
 	SAVEALL
 	sub.b	r0l,r0l
@@ -1066,6 +1127,16 @@ s_xa:	mov.b	r1l,@xamt:24
 3:	mov.b	#1,r0l
 	mov.b	r0l,@xdirty:24
 	rts
+g_kt:	mov.b	@ktype:24,r0l
+	rts
+s_kt:	mov.b	r1l,@ktype:24
+	bra	5f:16
+g_ka:	mov.b	@kamt:24,r0l
+	rts
+s_ka:	mov.b	r1l,@kamt:24
+5:	mov.b	#1,r0l
+	mov.b	r0l,@kdirty:24
+	rts
 g_et:	mov.b	@etype:24,r0l
 	rts
 s_et:	mov.b	r1l,@etype:24
@@ -1091,12 +1162,14 @@ filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 
 	.word	3, 0,-16384,16384,16384, 0,-16384,16384,16384		; phaser: two holes
 i_xt:	ITEM	l_xt,g_xt,s_xt,n_drv,6
 i_xa:	ITEM	l_dose,g_xa,s_xa,0,128
+i_kt:	ITEM	l_kt,g_kt,s_kt,n_kt,4
+i_ka:	ITEM	l_dose,g_ka,s_ka,0,128
 i_et:	ITEM	l_et,g_et,s_et,n_et,4
 i_ea:	ITEM	l_dose,g_ea,s_ea,0,128
 i_ft:	ITEM	l_ft,g_ft,s_ft,n_ft,4
 i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 	.balign 4
-bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_ft,i_ft2
+bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_kt,i_ka, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,6
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
 i_col:	ITEM	l_col,g_col,s_col,n_col,14
@@ -1104,6 +1177,8 @@ i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
 l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
 l_xt:	.asciz	"Distortion all"
+l_kt:	.asciz	"Feedback"
+n_kt:	.ascii	"Off\0Main outs\0Aux A\0Aux B\0"
 l_et:	.asciz	"Extra effect"
 n_et:	.ascii	"Off\0Lo-fi\0Ring\0Sub\0"
 l_ft:	.asciz	"Notch filter"
@@ -1115,5 +1190,6 @@ n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"
 n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0Table\0Table up\0Table dn\0"
 	.include "shapes.s"
 	.include "effect.s"
+	.include "loop.s"
 	.include "waves.s"
 	.balign 4

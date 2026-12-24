@@ -436,5 +436,14 @@
 "Une table au hasard. S’il te plaît, enregistre-la : elle ne reviendra pas.": "A random table. If you like it, save it: it will not come back.",
 "Choisis d’abord une table.": "Choose a table first.",
 "Table ouverte. Harden est à 50 : c’est là que l’onde est juste.": "Table opened. Harden is at 50: that is where the wave is right.",
-"Ce fichier n’est pas une table d’ondes : il faut un .wav court, une onde seule ou des ondes de 2048 points.": "This file is not a wavetable: it takes a short .wav, a single wave or waves of 2048 points."
+"Ce fichier n’est pas une table d’ondes : il faut un .wav court, une onde seule ou des ondes de 2048 points.": "This file is not a wavetable: it takes a short .wav, a single wave or waves of 2048 points.",
+"Boucle": "Loop",
+"Coupée": "Off",
+"Sorties principales": "Main outputs",
+"Aux A": "Aux A",
+"Aux B": "Aux B",
+"Le son qui sort revient dans l’entrée audio. Il faut un son dont un oscillateur est sur « Entrée audio 1 ». Volume bas, sans casque.": "What goes out comes back into the audio input. It takes a sound with an oscillator set to \"Audio input 1\". Low volume, no headphones.",
+"Boucle coupée.": "Loop off.",
+"La boucle est fermée. Monte doucement : elle peut hurler d’un coup.": "The loop is closed. Turn it up slowly: it can scream all at once.",
+"Cette boucle existe seulement dans le Nova, quand il suit.": "This loop only exists in the Nova, when it follows."
 }

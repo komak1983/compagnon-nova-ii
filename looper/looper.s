@@ -1532,8 +1532,8 @@ menu_btn:
 	bne	31f:16
 	cmp.b	#BTN_NEXT,r6l
 	bne	32f:16
-	mov.b	@mpg:24,r1l		; colour, overdrive, distortion, our effect, filter
-	cmp.b	#4,r1l
+	mov.b	@mpg:24,r1l		; colour, overdrive, distortion, our effect, feedback, filter
+	cmp.b	#5,r1l
 	bcc	swpr:16
 	inc.b	r1l
 	mov.b	r1l,@mpg:24
@@ -1673,7 +1673,7 @@ menu_leds:
 	mov.b	@LEDS+10:24,r1h
 	bset	#7,r1h
 	mov.b	@mpg:24,r1l
-	cmp.b	#4,r1l
+	cmp.b	#5,r1l
 	bcs	4f:16
 	bclr	#7,r1h
 4:
@@ -2666,13 +2666,16 @@ xamt:	.byte 127
 xdirty:	.byte 0
 xleft:	.byte 0
 xslice:	.byte 0
+ktype:	.byte 0		; feedback through the mixing chip: 0 none, 1 main outputs, 2 and 3 the others
+kamt:	.byte 32
+kdirty:	.byte 0
 etype:	.byte 0		; our effect in the effects chips: 0 none, 1 lo-fi, 2 ring, 3 sub
 eamt:	.byte 64
 edirty:	.byte 0
 ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
-	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves
+	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves, lpcode, ktype, kamt, kdirty
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF
