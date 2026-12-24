@@ -51,6 +51,7 @@ def main(mid,out,s='looper.s'):
     patch(0x240B0,bytes.fromhex('5e009b20'),b'\x5e'+a3(sym['my_pot']))
     patch(0x9FEA,bytes.fromhex('6df401006df1'),b'\x5a'+a3(sym['my_lcd'])+b'\x00\x00')
     patch(0x1F200,bytes.fromhex('5800175a'),b'\x5a'+a3(sym['my_sysex']))
+    patch(0x17D48,bytes.fromhex('01006df0'),b'\x5a'+a3(sym['my_note']))
     patch(0x3F64,bytes.fromhex('5c000a32'),b'\x5e'+a3(sym['my_filt']))
     patch(0x63F6,bytes.fromhex('19995c00e60e'),b'\x5a'+a3(sym['my_filt2'])+b'\x00\x00')
     # the chips' programs: longer by ours (my_send), and an instruction becomes a call to it
@@ -61,6 +62,10 @@ def main(mid,out,s='looper.s'):
     patch(FX+3*0x55F,bytes.fromhex('4ddd00'),call(P['P_EFFECT']))        # just after the distortion
     patch(FX+3*0x68B,bytes.fromhex('205f00'),call(P['P_PLATE'],True))    # start of the reverb, back at 71F
     patch(FX+3*0x731,bytes.fromhex('566161'),call(P['P_TAPE']))          # where the delay line is written
+    patch(FX+3*0x393,bytes.fromhex('5e6c00'),call(P['P_CHORUS1']))       # the four waves of the chorus are ready
+    patch(FX+3*0x40E,bytes.fromhex('381100'),call(P['P_CHORUS2']))       # its delays and levels are written
+    patch(FX+3*0x5AC,bytes.fromhex('6a5c00'),call(P['P_STRING'],True))   # the comb filter, back at 5CC (5AE when it is off)
+    patch(FX+3*0x337,bytes.fromhex('682000'),call(P['P_TUNE']))          # its delays are written
     patch(0x30911,bytes.fromhex('07bd'),(0x7BD+P['LPWORDS']).to_bytes(2,'big'))
     patch(MIX+3*0x24B,bytes.fromhex('560800'),call(P['P_LOOP']))         # the audio inputs, left then right
     patch(MIX+3*0x278,bytes.fromhex('560900'),call(P['P_RIGHT']))

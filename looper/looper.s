@@ -1532,8 +1532,8 @@ menu_btn:
 	bne	31f:16
 	cmp.b	#BTN_NEXT,r6l
 	bne	32f:16
-	mov.b	@mpg:24,r1l		; colour, overdrive, distortion, our effect, reverb, echo, feedback, filter
-	cmp.b	#7,r1l
+	mov.b	@mpg:24,r1l		; colour, overdrive, distortion, our effect, chorus, comb, reverb, echo, feedback, filter
+	cmp.b	#9,r1l
 	bcc	swpr:16
 	inc.b	r1l
 	mov.b	r1l,@mpg:24
@@ -1673,7 +1673,7 @@ menu_leds:
 	mov.b	@LEDS+10:24,r1h
 	bset	#7,r1h
 	mov.b	@mpg:24,r1l
-	cmp.b	#7,r1l
+	cmp.b	#9,r1l
 	bcs	4f:16
 	bclr	#7,r1h
 4:
@@ -2672,6 +2672,15 @@ rdirty:	.byte 0
 tkind:	.byte 0		; echo: 0 Novation's, 1 tape
 tamt:	.byte 64
 tdirty:	.byte 0
+htype:	.byte 0		; chorus: 0 Novation's, 1 wide, 2 jet, 3 jet upside down
+hamt:	.byte 127
+hdirty:	.byte 0
+stype:	.byte 0		; comb filter: 0 Novation's, 1 a string tuned to the notes
+samt:	.byte 90
+sdirty:	.byte 0
+snote:	.byte 60,60,60,60,60,60	; last note of each part, then: is it new?
+	.balign 2
+snew:	.byte 0,0,0,0,0,0
 ktype:	.byte 0		; feedback through the mixing chip: 0 none, 1 main outputs, 2 and 3 the others
 kamt:	.byte 32
 kdirty:	.byte 0
@@ -2681,7 +2690,7 @@ edirty:	.byte 0
 ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
-	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves, lpcode, ktype, kamt, kdirty, rtype, ramt, tkind, tamt, plates
+	.global xtype, xamt, xdirty, xleft, ftype, filters, turn, dtype, damt, ddirty, dleft, shapes, cmat, cdose, cdirty, cleft, ceff, cuser, calive, tour, apos, aleft, etype, eamt, edirty, fxcode, waves, lpcode, ktype, kamt, kdirty, rtype, ramt, tkind, tamt, plates, htype, hamt, stype, samt, snote, turns
 	.balign 4
 lastv:	.fill 6*NLANE,1,0xFF
 pendv:	.fill 6*NLANE,1,0xFF

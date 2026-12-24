@@ -60,6 +60,10 @@ my_sysex:
 	beq	17f:16
 	cmp.b	#11,r6l
 	beq	18f:16
+	cmp.b	#12,r6l
+	beq	19f:16
+	cmp.b	#13,r6l
+	beq	20f:16
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -163,6 +167,30 @@ my_sysex:
 	mov.b	r6l,@tamt:24
 	mov.b	#1,r6l
 	mov.b	r6l,@tdirty:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 12: the chorus, kind and amount
+19:	mov.b	@SYX+9:24,r6l
+	cmp.b	#3,r6l
+	bhi	9b:16
+	mov.b	r6l,@htype:24
+	mov.b	@SYX+10:24,r6l
+	and.b	#0x7F,r6l
+	mov.b	r6l,@hamt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@hdirty:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 13: the comb filter, kind and how long it rings
+20:	mov.b	@SYX+9:24,r6l
+	cmp.b	#1,r6l
+	bhi	9b:16
+	mov.b	r6l,@stype:24
+	mov.b	@SYX+10:24,r6l
+	and.b	#0x7F,r6l
+	mov.b	r6l,@samt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@sdirty:24
 	mov.b	r6l,@mdirty:24
 	jmp	@OS_SYXDONE:24
 ; 9: the loop, which outputs and how much
@@ -374,6 +402,158 @@ tp_push:
 	mov.b	#2,r0h
 	bra	few:16
 
+; the chorus (chorus1.asm, chorus2.asm): how wide, then the jet's sweep and level
+ch_push:
+	mov.l	#ebuf,er2
+	sub.l	er0,er0
+	mov.l	er0,@er2
+	mov.l	er0,@(4,er2)
+	mov.l	er0,@(8,er2)
+	mov.b	@hamt:24,r0l
+	mov.b	@htype:24,r1l
+	beq	1f:16
+	dec.b	r1l
+	beq	2f:16
+	mov.b	r0l,r0l			; jet: as wide as can be
+	bne	3f:16
+	mov.b	#1,r0l
+3:	mov.b	r0l,@(6,er2)
+	mov.b	#0x58,r0h
+	dec.b	r1l
+	beq	4f:16
+	mov.b	#0xA8,r0h
+4:	mov.b	r0h,@(9,er2)
+	mov.b	#127,r0l
+2:	mov.b	r0l,@er2		; wide: amount / 128
+	cmp.b	#127,r0l
+	bne	1f:16
+	mov.w	#0xFFFF,r0
+	mov.b	r0h,@(1,er2)
+	mov.b	r0l,@(2,er2)
+1:	mov.b	#7,r1l
+	jsr	@5f:24
+	mov.b	#8,r1l
+5:	mov.w	#0x003F,r4
+	mov.b	#4,r0h
+	bra	few:16
+
+; the comb filter as a string (string.asm, tune.asm): highs kept, what goes in, what comes back. u = 127 - amount
+st_push:
+	mov.l	#ebuf,er2
+	sub.l	er0,er0
+	mov.l	er0,@er2
+	mov.l	er0,@(4,er2)
+	mov.b	r0l,@(8,er2)
+	mov.b	@stype:24,r1l
+	beq	1f:16
+	mov.w	#0x4CCC,r0		; 0.6
+	mov.b	r0h,@er2
+	mov.b	r0l,@(1,er2)
+	mov.b	#127,r1l
+	mov.b	@samt:24,r0l
+	sub.b	r0l,r1l
+	extu.w	r1
+	mov.w	r1,r0			; goes in: 0.008 + 0.07 u/127
+	mov.w	#4624,r3
+	mulxu.w	r3,er0
+	add.l	#67109,er0
+	mov.w	e0,r3
+	mov.b	r3l,@(3,er2)
+	mov.b	r0h,@(4,er2)
+	mov.b	r0l,@(5,er2)
+	mov.w	r1,r0			; comes back: 0.998 - 0.1 (u/127)²
+	mulxu.w	r1,er0
+	mov.w	#52,r3
+	mulxu.w	r3,er0
+	mov.l	#0x7FBE76,er1
+	sub.l	er0,er1
+	mov.w	e1,r3
+	mov.b	r3l,@(6,er2)
+	mov.b	r1h,@(7,er2)
+	mov.b	r1l,@(8,er2)
+	mov.l	#0x01010101,er0		; and every part's note
+	mov.l	er0,@snew:24
+	mov.w	r0,@snew+4:24
+1:	mov.b	#7,r1l
+	jsr	@5f:24
+	mov.b	#8,r1l
+5:	mov.w	#0x0043,r4
+	mov.b	#3,r0h
+	bra	few:16
+
+; the length of the string of each part that has just played: one turn of the note, in samples x 4096
+st_note:
+	sub.b	r2l,r2l
+1:	sub.w	r0,r0
+	mov.b	r2l,r0l
+	extu.l	er0
+	add.l	#snote,er0
+	mov.b	@(6,er0),r1l
+	beq	2f:16
+	sub.b	r1l,r1l
+	mov.b	r1l,@(6,er0)
+	mov.b	@er0,r1l
+3:	cmp.b	#45,r1l			; Novation's lines hold 384 samples: below A2, an octave or more higher
+	bcc	4f:16
+	add.b	#12,r1l
+	bra	3b:16
+4:	add.b	#-45,r1l
+	sub.b	r3l,r3l
+5:	cmp.b	#12,r1l
+	bcs	6f:16
+	add.b	#-12,r1l
+	inc.b	r3l
+	bra	5b:16
+6:	extu.w	r1
+	extu.l	er1
+	shll.l	er1
+	shll.l	er1
+	add.l	#turns,er1
+	mov.l	@er1,er0
+	mov.b	r3l,r3l
+	beq	8f:16
+7:	shlr.l	er0
+	dec.b	r3l
+	bne	7b:16
+8:	sub.l	#2703,er0		; what losing the highs already takes
+	mov.w	e0,r3
+	mov.b	r3l,@ebuf:24
+	mov.b	r0h,@ebuf+1:24
+	mov.b	r0l,@ebuf+2:24
+	mov.b	r2l,r0l			; parts 1 to 3 on one chip, 4 to 6 on the other
+	mov.b	#7,r1l
+	cmp.b	#3,r0l
+	bcs	9f:16
+	add.b	#-3,r0l
+	inc.b	r1l
+9:	mov.b	#0x67,r0h
+	mulxu.b	r0h,r0
+	add.w	#0x0300,r0
+	mov.w	r0,r4
+	push.w	r2
+	mov.b	#1,r0h
+	jsr	@few:24
+	pop.w	r2
+2:	inc.b	r2l
+	cmp.b	#6,r2l
+	bne	1b:16
+	rts
+; every note of a part passes here: r6l = part, r6h = note, r5l = velocity
+my_note:
+	push.l	er0			; the instruction the hook replaced
+	mov.b	r5l,r5l
+	beq	1f:16
+	cmp.b	#6,r6l
+	bcc	1f:16
+	sub.w	r0,r0
+	mov.b	r6l,r0l
+	extu.l	er0
+	add.l	#snote,er0
+	mov.b	r6h,@er0
+	mov.b	r5l,@(6,er0)
+1:	mov.l	@er7,er0
+	jmp	@0x017D4C:24
+
 ; the loop's three settings (loop.asm) to the mixing chip: (amount / 128)² on the outputs that come back
 lp_push:
 	mov.l	#ebuf,er2
@@ -464,7 +644,32 @@ fx_push:
 
 ; once per turn of the main loop: a little of the work, if there is any
 bend_run:
-	mov.b	@rdirty:24,r6l
+	mov.b	@stype:24,r6l		; the string follows the notes: first
+	beq	9f:16
+	mov.l	@snew:24,er6
+	bne	10f:16
+	mov.w	@snew+4:24,r6
+	beq	9f:16
+10:	SAVEALL
+	jsr	@st_note:24
+	RESTALL
+9:	mov.b	@hdirty:24,r6l
+	beq	9f:16
+	SAVEALL
+	sub.b	r0l,r0l
+	mov.b	r0l,@hdirty:24
+	jsr	@ch_push:24
+	RESTALL
+	rts
+9:	mov.b	@sdirty:24,r6l
+	beq	9f:16
+	SAVEALL
+	sub.b	r0l,r0l
+	mov.b	r0l,@sdirty:24
+	jsr	@st_push:24
+	RESTALL
+	rts
+9:	mov.b	@rdirty:24,r6l
 	beq	9f:16
 	SAVEALL
 	sub.b	r0l,r0l
@@ -1277,6 +1482,26 @@ s_ta:	mov.b	r1l,@tamt:24
 7:	mov.b	#1,r0l
 	mov.b	r0l,@tdirty:24
 	rts
+g_ht:	mov.b	@htype:24,r0l
+	rts
+s_ht:	mov.b	r1l,@htype:24
+	bra	8f:16
+g_ha:	mov.b	@hamt:24,r0l
+	rts
+s_ha:	mov.b	r1l,@hamt:24
+8:	mov.b	#1,r0l
+	mov.b	r0l,@hdirty:24
+	rts
+g_st:	mov.b	@stype:24,r0l
+	rts
+s_st:	mov.b	r1l,@stype:24
+	bra	9f:16
+g_sa:	mov.b	@samt:24,r0l
+	rts
+s_sa:	mov.b	r1l,@samt:24
+9:	mov.b	#1,r0l
+	mov.b	r0l,@sdirty:24
+	rts
 g_kt:	mov.b	@ktype:24,r0l
 	rts
 s_kt:	mov.b	r1l,@ktype:24
@@ -1306,6 +1531,7 @@ g_nil:	sub.b	r0l,r0l
 	.balign 4
 steps:	.word	32767,-22937,11468,-32767,26214,-6553,19660,32767	; broken; both ends whole, so that it comes in with the knob
 	.word	32767,8192,8192,32767,32767,8192,8192,32767			; holes
+turns:	.long	1565819,1477936,1394986,1316691,1242791,1173039,1107201,1045059,986404,931041,878786,829464	; A2 to G#3, in samples x 4096
 filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 16384 = as loud as the input
 	.word	0, 0,22938,16384,16384, 0,11469,8192,8192		; peak: everything passes, the cutoff stands out
 	.word	1, 0,29491,16384,3932,  0,14746,8192,1966		; vowel: two peaks, the width sets them apart
@@ -1316,6 +1542,10 @@ i_rt:	ITEM	l_rt,g_rt,s_rt,n_rt,4
 i_ra:	ITEM	l_ra,g_ra,s_ra,0,128
 i_tt:	ITEM	l_tt,g_tt,s_tt,n_tt,2
 i_ta:	ITEM	l_ta,g_ta,s_ta,0,128
+i_ht:	ITEM	l_ht,g_ht,s_ht,n_ht,4
+i_ha:	ITEM	l_dose,g_ha,s_ha,0,128
+i_st:	ITEM	l_st,g_st,s_st,n_st,2
+i_sa:	ITEM	l_sa,g_sa,s_sa,0,128
 i_kt:	ITEM	l_kt,g_kt,s_kt,n_kt,4
 i_ka:	ITEM	l_dose,g_ka,s_ka,0,128
 i_et:	ITEM	l_et,g_et,s_et,n_et,4
@@ -1323,7 +1553,7 @@ i_ea:	ITEM	l_dose,g_ea,s_ea,0,128
 i_ft:	ITEM	l_ft,g_ft,s_ft,n_ft,4
 i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 	.balign 4
-bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_rt,i_ra, i_tt,i_ta, i_kt,i_ka, i_ft,i_ft2
+bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_ht,i_ha, i_st,i_sa, i_rt,i_ra, i_tt,i_ta, i_kt,i_ka, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,6
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
 i_col:	ITEM	l_col,g_col,s_col,n_col,14
@@ -1337,6 +1567,11 @@ l_ra:	.asciz	"Movement"
 l_tt:	.asciz	"Delay all"
 n_tt:	.ascii	"Normal\0Tape\0"
 l_ta:	.asciz	"Wear"
+l_ht:	.asciz	"Chorus all"
+n_ht:	.ascii	"Normal\0Wide\0Jet\0Jet neg\0"
+l_st:	.asciz	"Comb all"
+n_st:	.ascii	"Normal\0String\0"
+l_sa:	.asciz	"Ring"
 l_kt:	.asciz	"Feedback"
 n_kt:	.ascii	"Off\0Main outs\0Aux A\0Aux B\0"
 l_et:	.asciz	"Extra effect"
