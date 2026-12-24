@@ -54,15 +54,17 @@ def main(mid,out,s='looper.s'):
     patch(0x3F64,bytes.fromhex('5c000a32'),b'\x5e'+a3(sym['my_filt']))
     patch(0x63F6,bytes.fromhex('19995c00e60e'),b'\x5a'+a3(sym['my_filt2'])+b'\x00\x00')
     # the chips' programs: longer by ours (my_send), and an instruction becomes a call to it
-    words=lambda f:sum(l.count('0x')//3 for l in open(f) if '.byte' in l)
-    call=lambda a:(0x0D0000|a).to_bytes(3,'big')
+    P={l.split()[1][:-1]:int(l.split()[2]) for l in open('chips.s') if '.equ' in l} # made by dsp/dspasm.py
+    call=lambda a,jump=False:((0x0C0000 if jump else 0x0D0000)|a).to_bytes(3,'big');FX=0x33674;MIX=0x30916
     patch(0x22CA,bytes.fromhex('5c0024a8'),b'\x5e'+a3(sym['my_send']))
-    patch(0x3366F,bytes.fromhex('078b'),(0x78B+words('effect.s')).to_bytes(2,'big')) # effects: just after the distortion
-    patch(0x33674+3*0x55F,bytes.fromhex('4ddd00'),call(0x78B))
-    n=words('loop.s');patch(0x30911,bytes.fromhex('07bd'),(0x7BD+n).to_bytes(2,'big')) # mixing: the audio inputs, left then right
-    patch(0x30916+3*0x24B,bytes.fromhex('560800'),call(0x7BD))
-    patch(0x30916+3*0x278,bytes.fromhex('560900'),call(0x7BD+n//2))
-    assert 0x7BD+n<=0x800 and 0x78B+words('effect.s')<=0x800
+    patch(0x3366F,bytes.fromhex('078b'),(0x78B+P['FXWORDS']).to_bytes(2,'big'))
+    patch(FX+3*0x55F,bytes.fromhex('4ddd00'),call(P['P_EFFECT']))        # just after the distortion
+    patch(FX+3*0x68B,bytes.fromhex('205f00'),call(P['P_PLATE'],True))    # start of the reverb, back at 71F
+    patch(FX+3*0x731,bytes.fromhex('566161'),call(P['P_TAPE']))          # where the delay line is written
+    patch(0x30911,bytes.fromhex('07bd'),(0x7BD+P['LPWORDS']).to_bytes(2,'big'))
+    patch(MIX+3*0x24B,bytes.fromhex('560800'),call(P['P_LOOP']))         # the audio inputs, left then right
+    patch(MIX+3*0x278,bytes.fromhex('560900'),call(P['P_RIGHT']))
+    assert 0x7BD+P['LPWORDS']<=0x800 and 0x78B+P['FXWORDS']<=0xC00       # DSP56303 (kept below 2K) and DSP56362 (3K of program)
     patch(0x30379,b'O/S version',b'Looper O/S ')
     new[0x41DC4]=0x4C  # last byte of the MIDI identity reply: 'L' tells the companion app the looper is running
     # identity reply above

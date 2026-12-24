@@ -24,6 +24,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Table d'ondes** : la courbe devient l'onde entière, et la position glisse dans une table de huit ondes, à la main ou avec la note. Voyelles, orgue, cloches, au hasard, ou une table tirée de ta voix ou d'un petit son (.wav, .mp3).
 - **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM, ou la casse en morceaux. L'effet Distorsion peut plier tout l'accord.
 - **Notre effet** : un petit programme à nous dans les puces d'effets, avec Lo-fi, Ring (modulation en anneau) et Sub (une octave en dessous).
+- **Réverbe et écho** : une réverbe à plaque, une pièce ou une réverbe presque sans fin à la place de l'ancienne, et un écho à bande qui s'use.
 - **Boucle** : ce qui sort revient dans l'entrée audio, repasse par les filtres, les enveloppes et les effets, et finit par s'auto-osciller. À volume bas !
 - **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
 
@@ -85,6 +86,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Wavetable synthesis**: the curve becomes the whole wave, and the position glides through a table of eight waves, by hand or with the note. Vowels, organ, bells, random, or a table made from your voice or any short sound (.wav, .mp3).
 - **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM, or breaks it to pieces. The Distortion effect can fold the whole chord.
 - **Our own effect**: a small program of ours in the effects chips, with Lo-fi, Ring (ring modulation) and Sub (an octave down).
+- **Reverb and echo**: a plate, a room or an almost endless reverb in place of the old one, and a tape echo that wears out.
 - **Feedback loop**: what goes out comes back into the audio input, through the filters, envelopes and effects again, until it oscillates by itself. At low volume!
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.
 

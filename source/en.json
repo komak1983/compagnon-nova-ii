@@ -448,5 +448,18 @@
 "Ce son n’a pas de hauteur claire : j’en ai gardé la couleur, pas les notes.": "This sound has no clear pitch: I kept its colour, not its notes.",
 "J’ai pris les six premières secondes. Tiens une note : elle refait le chemin du son.": "I took the first six seconds. Hold a note: it follows the path of the sound.",
 "Ton son est devenu une table. Tiens une note : elle refait le chemin du son.": "Your sound has become a table. Hold a note: it follows the path of the sound.",
-"Je n’arrive pas à lire ce fichier. Essaie un petit .wav ou .mp3.": "I cannot read this file. Try a short .wav or .mp3."
+"Je n’arrive pas à lire ce fichier. Essaie un petit .wav ou .mp3.": "I cannot read this file. Try a short .wav or .mp3.",
+"Réverbe": "Reverb",
+"Novation": "Novation",
+"Plaque": "Plate",
+"Pièce": "Room",
+"Sans fin": "Endless",
+"Mouvement": "Movement",
+"Une réverbe à nous à la place de l’ancienne. Durée, aigus et volume se règlent toujours dans le son.": "A reverb of our own in place of the old one. Time, highs and level are still set in the sound.",
+"Écho": "Echo",
+"Bande": "Tape",
+"Usure": "Wear",
+"Chaque répétition perd des aigus, sature et flotte un peu, comme sur une vieille bande.": "Each repeat loses some highs, saturates and wavers a little, as on an old tape.",
+"Le Nova a changé d’effet.": "The Nova has changed effects.",
+"Cet effet s’entend seulement sur le Nova, quand il suit.": "This effect is only heard on the Nova, when it follows."
 }

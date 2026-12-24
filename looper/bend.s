@@ -56,6 +56,10 @@ my_sysex:
 	beq	13f:16
 	cmp.b	#9,r6l
 	beq	16f:16
+	cmp.b	#10,r6l
+	beq	17f:16
+	cmp.b	#11,r6l
+	beq	18f:16
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -135,6 +139,30 @@ my_sysex:
 	bhi	9b:16
 	mov.b	r6l,@ftype:24
 	mov.b	#1,r6l
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 10: the reverb, kind and movement
+17:	mov.b	@SYX+9:24,r6l
+	cmp.b	#3,r6l
+	bhi	9b:16
+	mov.b	r6l,@rtype:24
+	mov.b	@SYX+10:24,r6l
+	and.b	#0x7F,r6l
+	mov.b	r6l,@ramt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@rdirty:24
+	mov.b	r6l,@mdirty:24
+	jmp	@OS_SYXDONE:24
+; 11: the echo, kind and wear
+18:	mov.b	@SYX+9:24,r6l
+	cmp.b	#1,r6l
+	bhi	9b:16
+	mov.b	r6l,@tkind:24
+	mov.b	@SYX+10:24,r6l
+	and.b	#0x7F,r6l
+	mov.b	r6l,@tamt:24
+	mov.b	#1,r6l
+	mov.b	r6l,@tdirty:24
 	mov.b	r6l,@mdirty:24
 	jmp	@OS_SYXDONE:24
 ; 9: the loop, which outputs and how much
@@ -260,6 +288,92 @@ my_send:
 	mov.w	#LPWORDS,e3
 	jmp	@OS_DSPSEND:24
 
+; the reverb: its sizes, then which one (plate.asm). Amount = how far the lengths move, 64 = as designed
+rv_push:
+	mov.b	@rtype:24,r0l
+	beq	5f:16
+	dec.b	r0l
+	mov.b	#93,r0h
+	mulxu.b	r0h,r0
+	extu.l	er0
+	add.l	#plates,er0
+	mov.l	#dbuf,er1
+	mov.b	#93,r2l
+1:	mov.b	@er0+,r2h
+	mov.b	r2h,@er1
+	adds	#1,er1
+	dec.b	r2l
+	bne	1b:16
+	mov.b	@dbuf+26:24,r0l	; the ninth word
+	mov.b	@ramt:24,r0h
+	mulxu.b	r0h,r0
+	shll.w	r0
+	shll.w	r0
+	mov.b	r0h,@dbuf+26:24
+	mov.b	#7,r1l
+	jsr	@2f:24
+	mov.b	#8,r1l
+2:	push.w	r1
+	mov.w	#0x0660,r4
+	jsr	@aim1:24
+	mov.l	#dbuf,er6
+	mov.b	#30,r0l
+	jsr	@sendn:24
+	pop.w	r1
+	push.w	r1
+	mov.w	#0x003E,r4
+	jsr	@aim1:24
+	mov.l	#dbuf+90,er6
+	mov.b	#1,r0l
+	jsr	@sendn:24
+	pop.w	r1
+	bra	6f:16
+5:	mov.b	#7,r1l
+	jsr	@6f:24
+	mov.b	#8,r1l
+6:	sub.l	er0,er0
+	mov.l	er0,@ebuf:24
+	mov.b	@rtype:24,r0l
+	mov.b	r0l,@ebuf+2:24
+	mov.w	#0x0033,r4
+	mov.b	#1,r0h
+; r0h words of ebuf to address r4 of chip r1l
+few:	push.w	r0
+	jsr	@aim1:24
+	pop.w	r0
+	mov.b	r0h,r0l
+	mov.l	#ebuf,er6
+	jmp	@sendn:24
+; the echo (tape.asm): how far it wavers, how much of the highs it keeps
+tp_push:
+	sub.l	er0,er0
+	mov.l	er0,@ebuf:24
+	mov.l	er0,@ebuf+4:24
+	mov.b	@tkind:24,r0l
+	beq	1f:16
+	mov.b	@tamt:24,r0l
+	mov.b	#101,r0h
+	mulxu.b	r0h,r0
+	shll.w	r0
+	mov.b	r0h,r0h
+	bne	3f:16
+	mov.b	#1,r0h
+3:	mov.b	r0h,@ebuf+2:24
+	mov.b	@tamt:24,r0l
+	shlr.b	r0l
+	mov.b	r0l,r0h
+	shlr.b	r0h
+	add.b	r0h,r0l
+	mov.b	#0x7F,r0h
+	sub.b	r0l,r0h
+	mov.b	r0h,@ebuf+3:24
+1:	mov.b	#7,r1l
+	jsr	@4f:24
+	mov.b	#8,r1l
+4:	mov.w	#0x003B,r4
+	mov.b	#2,r0h
+	bra	few:16
+
 ; the loop's three settings (loop.asm) to the mixing chip: (amount / 128)² on the outputs that come back
 lp_push:
 	mov.l	#ebuf,er2
@@ -350,7 +464,23 @@ fx_push:
 
 ; once per turn of the main loop: a little of the work, if there is any
 bend_run:
-	mov.b	@kdirty:24,r6l
+	mov.b	@rdirty:24,r6l
+	beq	9f:16
+	SAVEALL
+	sub.b	r0l,r0l
+	mov.b	r0l,@rdirty:24
+	jsr	@rv_push:24
+	RESTALL
+	rts
+9:	mov.b	@tdirty:24,r6l
+	beq	9f:16
+	SAVEALL
+	sub.b	r0l,r0l
+	mov.b	r0l,@tdirty:24
+	jsr	@tp_push:24
+	RESTALL
+	rts
+9:	mov.b	@kdirty:24,r6l
 	beq	9f:16
 	SAVEALL
 	sub.b	r0l,r0l
@@ -1127,6 +1257,26 @@ s_xa:	mov.b	r1l,@xamt:24
 3:	mov.b	#1,r0l
 	mov.b	r0l,@xdirty:24
 	rts
+g_rt:	mov.b	@rtype:24,r0l
+	rts
+s_rt:	mov.b	r1l,@rtype:24
+	bra	6f:16
+g_ra:	mov.b	@ramt:24,r0l
+	rts
+s_ra:	mov.b	r1l,@ramt:24
+6:	mov.b	#1,r0l
+	mov.b	r0l,@rdirty:24
+	rts
+g_tt:	mov.b	@tkind:24,r0l
+	rts
+s_tt:	mov.b	r1l,@tkind:24
+	bra	7f:16
+g_ta:	mov.b	@tamt:24,r0l
+	rts
+s_ta:	mov.b	r1l,@tamt:24
+7:	mov.b	#1,r0l
+	mov.b	r0l,@tdirty:24
+	rts
 g_kt:	mov.b	@ktype:24,r0l
 	rts
 s_kt:	mov.b	r1l,@ktype:24
@@ -1162,6 +1312,10 @@ filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 
 	.word	3, 0,-16384,16384,16384, 0,-16384,16384,16384		; phaser: two holes
 i_xt:	ITEM	l_xt,g_xt,s_xt,n_drv,6
 i_xa:	ITEM	l_dose,g_xa,s_xa,0,128
+i_rt:	ITEM	l_rt,g_rt,s_rt,n_rt,4
+i_ra:	ITEM	l_ra,g_ra,s_ra,0,128
+i_tt:	ITEM	l_tt,g_tt,s_tt,n_tt,2
+i_ta:	ITEM	l_ta,g_ta,s_ta,0,128
 i_kt:	ITEM	l_kt,g_kt,s_kt,n_kt,4
 i_ka:	ITEM	l_dose,g_ka,s_ka,0,128
 i_et:	ITEM	l_et,g_et,s_et,n_et,4
@@ -1169,7 +1323,7 @@ i_ea:	ITEM	l_dose,g_ea,s_ea,0,128
 i_ft:	ITEM	l_ft,g_ft,s_ft,n_ft,4
 i_ft2:	ITEM	l_ft2,g_nil,0,n_ft2,0
 	.balign 4
-bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_kt,i_ka, i_ft,i_ft2
+bendpages: .long i_col,i_dose, i_drv,i_damt, i_xt,i_xa, i_et,i_ea, i_rt,i_ra, i_tt,i_ta, i_kt,i_ka, i_ft,i_ft2
 i_drv:	ITEM	l_drv,g_drv,s_drv,n_drv,6
 i_damt:	ITEM	l_dose,g_damt,s_damt,0,128
 i_col:	ITEM	l_col,g_col,s_col,n_col,14
@@ -1177,6 +1331,12 @@ i_dose:	ITEM	l_dose,g_dose,s_dose,0,128
 l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
 l_xt:	.asciz	"Distortion all"
+l_rt:	.asciz	"Reverb all"
+n_rt:	.ascii	"Normal\0Plate\0Room\0Endless\0"
+l_ra:	.asciz	"Movement"
+l_tt:	.asciz	"Delay all"
+n_tt:	.ascii	"Normal\0Tape\0"
+l_ta:	.asciz	"Wear"
 l_kt:	.asciz	"Feedback"
 n_kt:	.ascii	"Off\0Main outs\0Aux A\0Aux B\0"
 l_et:	.asciz	"Extra effect"
@@ -1189,7 +1349,6 @@ l_drv:	.asciz	"Overdrive all"
 n_drv:	.ascii	"Normal\0Fold 1\0Fold 2\0Fold 3\0Broken\0Holes\0"
 n_col:	.ascii	"Original\0Metal\0Glass\0Voice\0Hollow\0Hoarse\0Dirty\0Extreme\0User\0Bloom\0Settle\0Table\0Table up\0Table dn\0"
 	.include "shapes.s"
-	.include "effect.s"
-	.include "loop.s"
+	.include "chips.s"
 	.include "waves.s"
 	.balign 4

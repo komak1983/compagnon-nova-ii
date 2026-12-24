@@ -11,7 +11,7 @@ Le Nova n'a pas d'onde enregistrée. La puce de voix dessine chaque front de l'o
 Les deux se combinent. On ne remplace pas Harden : les sons existants changeraient, et on perdrait ses modulations.
 
 ## Sur le Nova
-Bouton **Harden**, puis **Page ▲** : la page Couleur. Encore Page ▲ : Overdrive, puis Distortion, puis Extra effect, puis Feedback, puis Notch filter. Page ▼ revient en arrière, n'importe quel autre bouton quitte.
+Bouton **Harden**, puis **Page ▲** : la page Couleur. Encore Page ▲ : Overdrive, puis Distortion, puis Extra effect, Reverb, Delay, Feedback, puis Notch filter. Page ▼ revient en arrière, n'importe quel autre bouton quitte.
 
     Colour (all)   Metal        Overdrive all Fold 1
     Amount           085        Amount           127
@@ -63,8 +63,15 @@ Un escalier régulier a été écarté : trop sourd et trop faible (-6,5 dB). Un
 - **Court-circuit** : les oscillateurs lisent la mémoire de travail de la puce au lieu de leur courbe (Y:$17 = $060).
 - **Gamme en cinq** : la table des hauteurs en marches, cinq notes égales par octave (Y:$400).
 
+## Une réverbe et un écho plus modernes
+Demande de Simon : la réverbe, le chorus et le flanger du Nova sont un peu faibles, l'écho sans plus, la distorsion parfaite (on n'y touche pas). Les effets d'origine restent, les nôtres sont des choix en plus, pour tout le synthé.
+- **Réverbe** (page Reverb) : Plate, Room, Endless. Une plaque comme on en fait aujourd'hui, d'après l'article de Jon Dattorro (1997) : le son est étalé, puis tourne dans deux longues boucles dont la longueur bouge lentement (Movement). Elle suit la durée, les aigus et l'envoi du son : de 0,8 à 7,5 secondes pour Plate. Endless reste près de vingt secondes, quelle que soit la durée réglée.
+- **Écho** (page Delay) : Tape. Chaque répétition sature un peu, perd des aigus et flotte (Wear). Temps, retour et largeur restent ceux du son.
+- Dans l'OS, huit types de réverbe marchent (Gated reverse, rising, gentle, falling, Dry chamber, Echo chamber, Small room, Big room), choisis par le demi-octet haut de l'octet 269 du son. Les huit noms suivants existent mais lisent n'importe quoi. Nos premiers extraits de réverbe, « boîte » et « longue », étaient faits sur Gated reverse.
+- Reste à faire : peigne, chorus, flanger.
+
 ## Notre propre effet
-Les puces d'effets ont du temps et de la place : on y ajoute un petit programme à nous (`looper/effect.asm`, 65 mots). Il passe juste après la distorsion, part par part, avant l'égaliseur, le chorus, le delay et la réverbe. Au repos, le son ressort identique, au bit près.
+Les puces d'effets ont du temps et de la place : on y ajoute un petit programme à nous (`looper/dsp/effect.asm`). Il passe juste après la distorsion, part par part, avant l'égaliseur, le chorus, le delay et la réverbe. Au repos, le son ressort identique, au bit près.
 - **Lo-fi** : moins d'échantillons par seconde, jusqu'à environ 1700. Un vieux sampleur, avec ses fausses notes dans l'aigu.
 - **Ring** : modulation en anneau avec une sinusoïde. De 0,2 Hz (trémolo) à 3 kHz (cloches et robots), réglée par Amount.
 - **Sub** : une vague sur deux est retournée, le son descend d'une octave. Net sur une note seule, sale sur un accord.
@@ -80,7 +87,7 @@ Le son qui sort du Nova revient dans son entrée audio, sans câble : un deuxiè
 - **Volume bas, sans casque** : une boucle peut hurler d'un coup. Le son est limité et la tension continue retirée, mais il peut être très fort. Éteindre remet la boucle à zéro.
 - Sans notre OS, un câble d'une sortie vers une entrée audio fait la même chose.
 
-Programme : `looper/loop.asm`, 62 mots dans la puce de mixage. Au repos, l'entrée audio passe intacte, au bit près. Essayé en simulation avec une puce de voix et une puce d'effets en rond ; les retards entre les vraies puces sont inconnus, donc les hauteurs où ça chante aussi.
+Programme : `looper/dsp/loop.asm`, 62 mots dans la puce de mixage. Au repos, l'entrée audio passe intacte, au bit près. Essayé en simulation avec une puce de voix et une puce d'effets en rond ; les retards entre les vraies puces sont inconnus, donc les hauteurs où ça chante aussi.
 
 ## Les filtres ajoutés
 Un type de filtre, dans le Nova, c'est un dosage : combien de grave, de milieu et d'aigu sort de chacun de ses deux étages. D'autres dosages donnent d'autres filtres, sans rien coûter à la puce. Ils prennent la place du type **Notch**, dans tous les sons qui l'utilisent ; les autres types ne bougent pas.
@@ -88,7 +95,7 @@ Un type de filtre, dans le Nova, c'est un dosage : combien de grave, de milieu e
 - **Vowel** : un passe-bas avec une bosse, le second étage décalé par Width. Tourne la fréquence : ça ouvre la bouche.
 - **Phaser** : deux creux qui se déplacent. Mets un LFO sur la fréquence.
 
-## Le multi-effet
+## Le multi-effet, premiers essais
 Les puces d'effets (8 et 9) servent trois parts chacune, et il leur reste environ 30 % de temps libre : on peut y ajouter du programme, pas seulement changer des valeurs.
 - **Distorsion pliée** : la distorsion lit la même table que l'overdrive des voix. Le pli agit sur toute la part mélangée : les notes d'un accord se mordent entre elles. Programmé : page Distortion, et dans l'application. C'est le bouton Distortion du son qui dose.
 - **Réverbe boîte** (pas programmée) : longueurs des lignes très courtes, résonance métallique.
@@ -97,7 +104,10 @@ Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont en
 
 ## For whoever continues (technical)
 - Loop: `loop.asm`, at P:$7BD of the mixing chip (chip 0, program at 0x30910 in the OS), called from P:$24B and P:$278 where the audio inputs are stored in X:$8 and X:$9 before going to every chip (Y:$C02 there). Output pairs, left/right: Y:$54/$5C main, $53/$5B and $52/$5A the others. Gains at Y:$7F0-7F2, times 4, high-pass at about 50 Hz with its memory at Y:$7F3-7F4. 1918 cycles before, 2004 after.
-- Our effect: `effect.asm` is the source, `effect.s` its words, made with the assembler of dsp56300. The OS keeps the chips' programs as length, address, words (0x32054 voices, 0x3366E effects) and sends them with 0x4776, called at 0x22CA. `build.py` makes the length longer, `my_send` sends our words after Novation's, at P:$78B, and the instruction at P:$55F becomes `jsr $78B`. Kept under P:$800. Settings at Y:$34-37, memory of each part at Y:$25-33: never written by Novation's program in simulation. Longest pass: 2015 cycles before, 2255 after (emulator's count), out of about 2950 at 120 MHz, a guess.
+- Our chip programs: sources in `looper/dsp/*.asm`, made into `looper/chips.s` by `dspasm.py` (it needs dsp56300's assembler, which silently drops half of some lines: every line is read back and compared). The OS keeps the chips' programs as length, address, words (0x30910 mixing, 0x32054 voices, 0x3366E effects) and sends them with 0x4776, called at 0x22CA. `build.py` makes the lengths longer, `my_send` sends our words after Novation's.
+- The chips are eight DSP56362 (3K of program, 5.5K of X and of Y) and one DSP56303 (mixing), says the web; the ones here are not checked. External memory costs two more cycles an access (BCR = 2), not counted by the emulator.
+- Effects chips: `effect.asm` is called at P:$55F, `plate.asm` takes over at P:$68B and goes back to $71F (or $68C when it is off), `tape.asm` is called at P:$731. Switches and settings at X:$33-3E, sizes at X:$660, memory of each part at X:$620 + 16 per part and Y:$25-33. Off, the output is the same to the bit.
+- Cycles a sample, three parts, emulator's count: Novation's effects all on 2060, ours off 2192, plate alone 2333, plate, tape and ring together 2618. With about 300 for the external memory, out of about 2900: **everything on at once may be too much for a real chip**. To check first.
 - Effects chip, part 1 (parts 2 and 3: +$67): X:$141/142 levels, X:$143 inputs (bit 0 = the part), X:$144 distortion, X:$146/147 its gain, X:$14C-14F EQ and comb boost, X:$155 comb frequency, X:$15B chorus speed, X:$166-168 depth, X:$169 feedback, X:$170 reverb loop gain, X:$171 damping, X:$173-178 line lengths, X:$179-17E diffusers, X:$17F delay time, X:$184 its feedback, X:$190/192/194 chorus, reverb and delay sends. Same overdrive table at Y:$600. Its busiest path takes 2015 cycles a sample.
 - For the OS to work out a part's effects, the part needs a sound: pointers at 0x39BA0 (sound + 254) and 0x39BA4, bit 6 of 0x5C708 = use the sound's own effects.
 - Filter: a type is X:$CD (1 = second stage shifted by Width, 2 = stages in parallel), then two times four weights from X:$CE: input, band, low, high. The OS tables at 0x3063C and 0x30684 only hold 0 or ±0.5. The OS sends them from two places, both hooked: 0x3F64 (type changed) and 0x63F6 (each note start). Raising the resonance limits (Y:$4, Y:$5) changed nothing.
@@ -112,7 +122,7 @@ Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont en
 - Code: `looper/bend.s` (curve, fold, pages, MIDI), `looper/shapes.js` makes `shapes.s` from `source/bend.js`. Checked by `simulateur/bend.cpp` and `tests/bend_nova.js`.
 - Wavetable (11 still, 12 up, 13 down): K = 988 points a period at Harden 50 (measured, 494 per half wave), output = p × curve((1-|p|)/2 × K), so curve(x) = w(p)/p with p = 1 - x/494 for any odd wave w = sum of sines. Signs of the harmonics are free (not heard) and chosen for loudness: `BEND.table`. 20 random harmonics came back within 1 % on the simulated chip, notes 33 to 69. Synth side: `waves` (8 × 127 points), `wave` in `bend.s`, MIDI `8 number points sum`, one message every 95 ms.
 - Bloom (9) and Settle (10): `alive_step` in `bend.s` reads bit 6 of 0x39C4A + 24 per voice (key held). The sustain pedal does not count: the OS clears that bit when the key goes up, and only keeps the pedal of the parts played by MIDI (0x3A290 + 128 per channel + 64), not the keyboard's, moves each chip's place in ms, and gives one moved chip its curve: about 55 ms. Voices fill chip 1 first, then chip 2. `my_filt2`, which runs at each voice start with er5 = 0x80000 + chip, restarts the travel.
-- MIDI, type 60 after the usual header: `0` and `1` = half a curve (127 points of 14 bits, one in four, then the 7-bit sum); `2 colour amount`; `4 fold amount`; `5 distortion-fold amount`; `6 filter`; `7 effect amount`; `8 number points sum` a wave of the table; `9 outputs amount` the loop; `3` asks, the answer is `3 colour amount busy fold amount distortion-fold amount filter effect amount`. The official OS ignores all of it.
+- MIDI, type 60 after the usual header: `0` and `1` = half a curve (127 points of 14 bits, one in four, then the 7-bit sum); `2 colour amount`; `4 fold amount`; `5 distortion-fold amount`; `6 filter`; `7 effect amount`; `8 number points sum` a wave of the table; `9 outputs amount` the loop; `10 kind movement` the reverb; `11 kind wear` the echo; `3` asks, the answer is `3 colour amount busy fold amount distortion-fold amount filter effect amount`. The official OS ignores all of it.
 - Overdrive: a = 1 - d(1-|s|), d = 1 - ((127-knob)/128)²; a is doubled until it reaches 0.5 to 1, that picks a word of Y:$600-$7FF, Novation's being 1/(4a). m6 wraps the address in 512 words.
 - Load: the voice program takes 2857 cycles a sample whatever it plays (emulator's count, stalls ignored). With the master tune centred, A = 440 gives about 40650 samples a second: at 120 MHz, 2950 cycles. Clock and margin are guesses, so prefer changing tables to adding code.
 - Never commit the dumped chip programs, the original curve or the logs: they are Novation's.
