@@ -22,6 +22,7 @@ struct Flash:emu::Device{std::vector<u8> d;int st=0;int n=0;u64 writes=0;Flash()
 struct Board{
  Machine m;Log misc,ports;Flash flash;std::vector<u8> rom;bool remapped=false,pend=false;
  Adc adc{m,[this](unsigned c)->int{return 512;}};
+ unsigned chips=getenv("NOVA_CHIPS")?strtoul(getenv("NOVA_CHIPS"),0,16):0x37F; // sound chips fitted, by address: 0 mixing, 1-6 and F down to A voices (4 each), 8-9 effects. NOVA_CHIPS=E37F or FF71: 36 voices
  u8 keys[17];u8 icr[32]{},ivr[16]{};u8 enc[2]{};u64 dspw=0;u8 p[256]{};std::vector<u8> midi_out;
  Board(const std::vector<u8>&img){memset(keys,0xff,sizeof keys);
   rom=img;rom.resize(0x100000,0xff);
@@ -32,7 +33,7 @@ struct Board{
   m.map_device(0x400000,0x100000,&flash);
   m.map_rom(0x600000,0x100000);memcpy(mem.mem()+0x600000,rom.data(),0x100000);
   misc.wr=[this](u32 a,u8 v){if(a>=0x800000&&((a>>16)&7)==0)icr[a&15]=v;if(a>=0x800000){dspw++;if(((a>>16)&7)==3)ivr[a&15]=v;}if((a&~1u)==0x320000&&!remapped)pend=true;};
-  misc.rd=[this](u32 a)->int{ if(a>=0x800000){u8 r=(a>>16)&7;if((a&15)>=10)return 0;if(r==3)return ivr[a&15];if(r==2)return 0x07|((icr[a&15]&8)?0x10:0);return 0;}
+  misc.rd=[this](u32 a)->int{ if(a>=0x800000){u8 r=(a>>16)&7;if(!(chips>>(a&15)&1))return 0;if(r==3)return ivr[a&15];if(r==2)return 0x07|((icr[a&15]&8)?0x10:0);return 0;}
     if((a&~1u)==0x3E0000)return 0x01; if((a&~1u)==0x300000)return enc[(a&1)]; return 0;};
   ports.dflt=0xff;
   // port registers left to the board: C0-DF

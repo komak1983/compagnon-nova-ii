@@ -69,6 +69,10 @@ my_sysex:
 	beq	20f:16
 	cmp.b	#14,r6l
 	beq	21f:16
+	.ifndef SN2
+	cmp.b	#15,r6l
+	beq	peek:16
+	.endif
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
 1:	mov.w	@SYXLEN:24,r5
@@ -306,6 +310,88 @@ my_sysex:
 	mov.l	#20,er6
 	jsr	@OS_SENDSYX:24
 	jmp	@OS_SYXDONE:24
+
+.ifndef SN2
+; 15: read memory, for the diagnosis of a real machine. Address in four bytes of 7 bits, then how many bytes, 64 at most.
+; Memory only (RAM, flash, ROM), never a device: reading one could disturb it. The answer gives each byte as two halves.
+peek:	SAVEALL
+	mov.l	#SYX,er5
+	mov.l	#SYXOUT,er6
+	mov.b	#14,r2l
+1:	mov.b	@er5+,r0l
+	mov.b	r0l,@er6
+	adds	#1,er6
+	dec.b	r2l
+	bne	1b
+	mov.l	#(SYX+9),er5
+	sub.l	er1,er1
+	mov.b	#4,r2l
+2:	mov.b	#7,r2h
+3:	shll.l	er1
+	dec.b	r2h
+	bne	3b
+	mov.b	@er5+,r0l
+	and.b	#0x7F,r0l
+	or.b	r0l,r1l
+	dec.b	r2l
+	bne	2b
+	mov.b	@er5,r2l
+	cmp.b	#64,r2l
+	bls	4f
+	mov.b	#64,r2l
+4:	mov.l	er1,er0
+	bsr	pk_ok
+	bne	5f
+	sub.l	er0,er0
+	mov.b	r2l,r0l
+	add.l	er1,er0
+	subs	#1,er0
+	bsr	pk_ok
+	beq	6f
+5:	sub.b	r2l,r2l
+6:	mov.b	r2l,@SYXOUT+13:24
+	mov.b	r2l,r2l
+	beq	8f
+7:	mov.b	@er1+,r0l
+	mov.b	r0l,r0h
+	shlr.b	r0h
+	shlr.b	r0h
+	shlr.b	r0h
+	shlr.b	r0h
+	and.b	#15,r0l
+	mov.b	r0h,@er6
+	mov.b	r0l,@(1,er6)
+	adds	#2,er6
+	dec.b	r2l
+	bne	7b
+8:	mov.b	#0xF7,r0l
+	mov.b	r0l,@er6
+	adds	#1,er6
+	sub.l	#SYXOUT,er6
+	mov.l	#SYXOUT,er5
+	jsr	@OS_SENDSYX:24
+	RESTALL
+	jmp	@OS_SYXDONE:24
+; Z set when er0 is memory
+pk_ok:	cmp.l	#0x100000,er0
+	bcs	1f
+	cmp.l	#0x200000,er0
+	bcs	2f
+	cmp.l	#0x280000,er0
+	bcs	1f
+	cmp.l	#0x400000,er0
+	bcs	2f
+	cmp.l	#0x500000,er0
+	bcs	1f
+	cmp.l	#0x600000,er0
+	bcs	2f
+	cmp.l	#0x700000,er0
+	bcs	1f
+2:	mov.b	#1,r0l
+	rts
+1:	sub.b	r0l,r0l
+	rts
+	.endif
 
 ; the OS sends a chip its program, at power-up: the effects chips get ours behind it
 my_send:
@@ -959,7 +1045,7 @@ bend_run:
 10:	mov.b	r1l,@cway:24
 	sub.w	r0,r0			; every chip starts at the beginning of the travel
 	mov.l	#apos,er1
-	mov.b	#12,r2l
+	mov.b	#24,r2l
 11:	mov.w	r0,@er1
 	adds	#2,er1
 	dec.b	r2l
@@ -1217,7 +1303,7 @@ alive_step:
 	btst	#6,r4l
 	beq	5f:16
 	sub.w	r6,r6			; held: forward, then it stays there
-	mov.w	r6,@(24,er3)
+	mov.w	r6,@(48,er3)
 	mov.w	#TOURMS,r6
 	cmp.b	#COL_BLOOM,r4h
 	beq	4f:16
@@ -1236,13 +1322,13 @@ alive_step:
 	bcc	7f:16
 	sub.w	r5,r5
 	bra	7f:16
-6:	mov.w	@(24,er3),r6		; settle stays, and is ready again after a second and a half
+6:	mov.w	@(48,er3),r6		; settle stays, and is ready again after a second and a half
 	add.w	e0,r6
 	cmp.w	#1500,r6
 	bcs	61f:16
 	mov.w	#1500,r6
 	sub.w	r5,r5
-61:	mov.w	r6,@(24,er3)
+61:	mov.w	r6,@(48,er3)
 7:	mov.w	r5,@er3
 	adds	#2,er3
 	dec.b	r1l
@@ -1262,13 +1348,13 @@ alive_step:
 	shll.l	er0
 	add.l	#apos,er0
 	mov.w	@er0,r5
-	mov.w	@(12,er0),r6
+	mov.w	@(24,er0),r6
 	cmp.w	r5,r6
 	bne	3f:16
 	dec.b	r1l
 	bne	1b:16
 	rts
-3:	mov.w	r5,@(12,er0)
+3:	mov.w	r5,@(24,er0)
 	mov.b	r2l,@achip:24
 	mov.w	r5,r0
 	jsr	@place:24
@@ -1585,8 +1671,21 @@ my_filt2:
 	.ifndef SN2
 	mov.b	r5l,r0l			; er5 = 80000s, s = the chip: its travel starts again
 	and.b	#15,r0l
-	dec.b	r0l
+	cmp.b	#10,r0l			; the expansion's chips are at F down to A, after the six of the main board
+	bcs	71f
+	mov.b	#21,r0h
+	sub.b	r0l,r0h
+	mov.b	r0h,r0l
+	bra	72f
+71:	dec.b	r0l
 	cmp.b	#6,r0l
+	bcc	7f:16
+72:	mov.b	@VOFFS:24,r0h		; chips that are not fitted do not count
+	shlr.b	r0h
+	shlr.b	r0h
+	sub.b	r0h,r0l
+	bcs	7f:16
+	cmp.b	#12,r0l
 	bcc	7f:16
 	extu.w	r0
 	extu.l	er0

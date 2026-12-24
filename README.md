@@ -29,6 +29,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Chorus, flanger et peigne** : un chorus et un phaser vraiment stéréo, un flanger « jet » qui descend jusqu'à zéro, et un filtre en peigne accordé sur la note, comme une corde pincée.
 - **Boucle** : ce qui sort revient dans l'entrée audio, repasse par les filtres, les enveloppes et les effets, et finit par s'auto-osciller. À volume bas !
 - **Un tempo qui tient** : avec l'OS d'origine, tourner un bouton fait trembler l'arpégiateur, et peut même l'arrêter. C'est corrigé.
+- **Brancher sans menu** : tiens le bouton d'une source (LFO 1, LFO 2, Env 2, Env 3, Wheel) et tourne le bouton de ce qu'elle doit faire bouger : la coupure, la résonance, la vitesse d'un LFO, ou le bouton de valeur des oscillateurs. Le lien se crée, l'écran le confirme. Wheel tenu et touches bien enfoncées : la source devient l'aftertouch.
 - **Un écran qui explique** : pousse la molette de modulation, l'écran dit ce qu'elle module dans ce son, et ce que fait la pression des touches. Garde les touches bien enfoncées : pareil pour la pression seule. Tourne un bouton : sa valeur d'avant reste affichée, avec ce qui bouge ce réglage. Tourne un bouton d'enveloppe ou de LFO : l'écran dit aussi ce qu'il fait bouger.
 - **Des dessins sur l'écran du synthé** : tourne un bouton d'enveloppe, de LFO ou de filtre, et sa forme se dessine en direct. L'écran du Nova est une grille de points, on en profite.
 
@@ -100,6 +101,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Chorus, flanger and comb**: a chorus and a phaser that are truly stereo, a "jet" flanger that sweeps down to zero, and a comb filter tuned to the note, like a plucked string.
 - **Feedback loop**: what goes out comes back into the audio input, through the filters, envelopes and effects again, until it oscillates by itself. At low volume!
 - **A steady tempo**: with the original OS, turning a knob makes the arpeggiator shake, and can even stop it. Fixed.
+- **Patch without menus**: hold a source button (LFO 1, LFO 2, Env 2, Env 3, Wheel) and turn the knob of what it should move: cutoff, resonance, an LFO's speed, or the oscillators' value knob. The routing is made and the display confirms it. Wheel held with the keys pressed hard: the source becomes aftertouch.
 - **A display that explains**: push the modulation wheel and the display says what it modulates in this sound, and what key pressure does. Keep the keys pressed hard: the same for the pressure alone. Turn a knob: its previous value stays on the display, along with what moves that setting. Turn an envelope or LFO knob: the display also says what it moves.
 - **Shapes on the synth's display**: turn an envelope, LFO or filter knob and its shape is drawn live. The Nova's display is a grid of dots, so we use it.
 

@@ -50,4 +50,16 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;
    int top=0,n=0;if(!w.empty())for(int g=0;g<20;g++)for(int y=0;y<8;y++)for(int q=b->r8(w.back()+8*g+y);q;q&=q-1){n++;top+=y==1;}ck(n>=120&&n<200&&top>0,"une courbe continue, avec la bosse de la resonance ("+std::to_string(n)+" points)");}
   w.clear();r.run(1300);look(300);ck(w.size()==1&&w[0]==0x36644,"les signes du Nova reviennent avec le texte");
   w.clear();look(200);ck(w.empty(),"une seule fois");}
+ {r.tap(25);r.run(300);r.tap(24);r.run(2800);auto by=[&](int o){return (int)b->r8(S+o);};auto hold=[&](int k){r.btn(k,1);r.run(40);};auto rel=[&](int k){r.btn(k,0);r.run(40);};
+  b->w8(S+216,64);b->w8(S+211,50);hold(120);r.run(700);is("LFO 1 > ?           |turn a knob to link |","source tenue : l'ecran dit quoi faire");
+  pot(6,100);r.run(60);pot(6,140);r.run(200);is("LFO 1 > Filter freq |amount           +20|","LFO 1 tenu + coupure : le lien se cree");ck(by(216)==84&&by(211)==50,"la quantite change, pas la coupure ("+std::to_string(by(216))+", "+std::to_string(by(211))+")");
+  pot(6,20);r.run(200);ck(by(216)==24,"vers le bas : -40 ("+std::to_string(by(216)-64)+")");pot(6,255);r.run(200);ck(by(216)==127,"bute en haut");
+  rel(120);pot(6,120);r.run(200);ck(by(216)==127&&by(211)==60,"relache : le bouton regle de nouveau la coupure");
+  r.tap(67);r.run(50);r.tap(98);r.run(50);b->w8(S+41+34+3,64);hold(107);pot(2,80);r.run(60);pot(2,100);r.run(200);is("Env 3 > O2 width    |amount           +10|","Env 3 sur la largeur de l'oscillateur 2");ck(by(78)==74,"au bon endroit du son");rel(107);
+  r.tap(71);r.run(50);r.tap(97);r.run(50);hold(104);pot(2,90);r.run(200);is("LFO 1 > this value  |no such link here   |","un lien que le Nova n'a pas : il le dit");rel(104);
+  r.tap(100);r.run(50);b->w8(S+205,64);hold(104);pot(2,90);r.run(60);pot(2,60);r.run(200);is("LFO 1 > Noise soft  |amount           -15|","la couleur du bruit");rel(104);
+  r.tap(2);r.run(50);b->w8(S+175,64);b->w8(S+176,64);hold(124);pot(5,100);r.run(60);pot(5,120);r.run(200);is("Wheel > LFO 2 speed |amount           +10|","la molette sur la vitesse du LFO 2");
+  pot(30,200);r.run(700);is("Touch > ?           |turn a knob to link |","molette tenue + appui fort : la source devient l'appui");pot(30,0);r.run(30);pot(5,100);r.run(60);pot(5,90);r.run(200);is("Touch > LFO 2 speed |amount           -05|","l'appui sur la vitesse du LFO 2");ck(by(176)==59&&by(175)==74,"chacun a sa place");rel(124);
+  hold(121);pot(5,100);r.run(200);is("LFO 2 > LFO 2 speed |no such link here   |","un LFO sur sa propre vitesse : non");rel(121);r.run(3000);{auto s=scr();ck(s.substr(0,5)!="LFO 2","puis l'ecran revient ["+s+"]");}
+  hold(122);r.tap(25);r.run(100);r.tap(24);r.run(100);rel(122);int f=by(211);pot(6,70);r.run(60);pot(6,80);r.run(200);ck(by(211)!=f,"un autre bouton appuye annule : la coupure repond");}
  printf("%d echec(s)\n",bad);return bad;}

@@ -594,5 +594,18 @@
 "Quels sons montrer": "Which sounds to show",
 "Tous les sons": "All sounds",
 "Ceux qui réagissent à l’appui des touches": "Those that react to key pressure",
-"Ceux qui réagissent à la molette": "Those that react to the wheel"
+"Ceux qui réagissent à la molette": "Those that react to the wheel",
+"voix": "voices",
+"Le Nova n’a pas répondu. Ce diagnostic demande l’OS modifié.": "The Nova did not answer. This diagnosis needs the modified OS.",
+"Diagnostic du Nova": "Diagnosis of the Nova",
+"Le Nova a refusé une lecture.": "The Nova refused a read.",
+"Diagnostic terminé": "Diagnosis done",
+"Le fichier est dans tes Téléchargements. Il contient du code de Novation : garde-le pour toi et pour ceux qui t’aident, ne le publie pas.": "The file is in your Downloads. It contains Novation code: keep it for yourself and those who help you, do not publish it.",
+"Regarder dans le Nova": "A look inside the Nova",
+"Avec l’OS modifié, le Nova peut dire ce qu’il a dans sa mémoire : nombre de voix, carte d’extension, réglages internes. On ne fait que lire, rien n’est changé. Le résultat est un fichier, utile pour comparer une vraie machine avec la simulation.": "With the modified OS, the Nova can tell what is in its memory: number of voices, expansion card, internal settings. Reading only, nothing is changed. The result is a file, useful to compare a real machine with the simulation.",
+"Diagnostic rapide": "Quick diagnosis",
+"Avec la mémoire morte (8 minutes)": "With the ROM (8 minutes)",
+"{0} voix : 12 d’origine, et {1} sur la carte d’extension.": "{0} voices: 12 built in, and {1} on the expansion card.",
+"{0} voix, sans carte d’extension.": "{0} voices, no expansion card.",
+"{0} Ko sur {1}": "{0} KB of {1}"
 }

@@ -396,6 +396,7 @@ my_event:
 	rts
 2:	SAVEALL		; stacked ER6 can be edited through er0
 	jsr	@wheel_off:24
+	jsr	@conn_btn:24
 	jsr	@menu_btn:24
 	mov.l	er7,er0
 	mov.b	@mswal:24,r1l
@@ -712,7 +713,18 @@ my_pot:
 	rts
 1:	mov.b	#1,r5l
 	mov.b	r5l,@inpot:24
-	mov.b	@latch:24,r5l
+	mov.b	@kcsrc:24,r5l		; a source is held: this knob says how much it moves that
+	cmp.b	#0xFF,r5l
+	beq	15f:16
+	mov.b	@menu:24,r5l
+	bne	15f:16
+	jsr	@conn_is:24
+	beq	15f:16
+	SAVEALL
+	jsr	@conn_pot:24
+	RESTALL
+	bra	my_pot:16
+15:	mov.b	@latch:24,r5l
 	beq	7f:16
 	cmp.b	#POT_DATA1,r6l
 	beq	2f:16
@@ -2700,6 +2712,7 @@ t_16:	.ascii	"1/16"
 t_8:	.ascii	" 1/8"
 	.include "mods.s"
 	.include "pics.s"
+	.include "conn.s"
 	.include "bend.s"
 	.balign 1024		; variables away from the code (emulator requirement)
 state:	.byte 0		; 0 idle, 1 armed, 2 recording, 3 adding a layer
@@ -2848,6 +2861,7 @@ ksnap:	.space 288
 kline:	.space 20
 	.balign 4
 canvas:	.space 248
+kctext:	.space 44
 lanes:	.space 6*NLANE*MAXT
 ulanes:	.space NLANE*MAXT
 ucode:	.space NLANE*2
@@ -2855,9 +2869,9 @@ tmp:	.space MAXT
 	.balign 4
 ceff:	.space 2*257
 calive:	.space 2*NSHAPE
-apos:	.space 12			; how far each voice chip has travelled, in ms
-ashown:	.space 12			; what it has been given
-aidle:	.space 12			; since when nothing is held on it
+apos:	.space 24			; how far each voice chip has travelled, in ms
+ashown:	.space 24			; what it has been given
+aidle:	.space 24			; since when nothing is held on it
 aq:	.space 2
 cway:	.space 1
 	.space 1

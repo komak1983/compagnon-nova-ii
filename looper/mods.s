@@ -24,7 +24,11 @@ ask_lcd:
 
 ; r6h = position of the wheel. A small tremble of an old wheel does not count
 wheel_seen:
-	mov.b	@wlast:24,r0l
+	mov.b	@kcsrc:24,r0l
+	cmp.b	#0xFF,r0l
+	beq	0f
+	rts
+0:	mov.b	@wlast:24,r0l
 	mov.b	r6h,r0h
 	sub.b	r0l,r0h
 	bpl	1f:16
@@ -42,7 +46,7 @@ wheel_seen:
 	cmp.b	#1,r0l
 	beq	9f:16
 	mov.b	#1,r0h
-; r0h = 1 the wheel, 2 the pressure, 3 the start-up picture: on the display, from the first page
+; r0h = 1 the wheel, 2 the pressure, 3 the start-up picture, 4 a connection being made (conn.s): on the display, from the first page
 wheel_on:
 	mov.b	r0h,@wshow:24
 	mov.l	@MSNOW:24,er0
@@ -56,7 +60,12 @@ wheel_on:
 	.equ TPRESS,     40
 	.equ TMS,        600
 touch_seen:
-	cmp.b	#TPRESS,r1l
+	jsr	@conn_touch:24
+	mov.b	@kcsrc:24,r0l
+	cmp.b	#0xFF,r0l
+	beq	0f
+	rts
+0:	cmp.b	#TPRESS,r1l
 	bcc	1f:16
 	sub.b	r0l,r0l
 	mov.b	r0l,@tdown:24
@@ -112,6 +121,7 @@ mod_turn:
 	jsr	@wheel_on:24
 7:	jsr	@touch_turn:24
 	jsr	@knob_turn:24
+	jsr	@conn_turn:24
 	mov.b	@wshow:24,r0l
 	beq	8f:16
 	mov.l	@MSNOW:24,er0
@@ -164,6 +174,8 @@ wheel_draw:
 	mov.b	@wshow:24,r0l
 	cmp.b	#3,r0l
 	beq	logo:16
+	cmp.b	#4,r0l
+	beq	conn_draw:16
 	jsr	@cursnd:24
 	mov.l	er4,er5
 	sub.b	r3h,r3h			; connections found
