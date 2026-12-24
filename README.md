@@ -7,7 +7,7 @@ Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à cla
 
 ![La façade : tous les réglages du son sur un seul écran](docs/img/facade.png)
 
-- **Régler le son** : tout sur une façade rangée comme celle du Nova, sans sous-menus. Un tableau « Qui bouge quoi » montre d'un coup tout ce que font la molette, la pression des touches, les LFO et les enveloppes, et dans l'autre sens, tout ce qui bouge un réglage. Elle suit aussi les vrais boutons du synthé.
+- **Régler le son** : tout sur une façade rangée comme celle du Nova, sans sous-menus. Un tableau « Qui bouge quoi » montre d'un coup tout ce que font la molette, la pression des touches, les LFO et les enveloppes, et dans l'autre sens, tout ce qui bouge un réglage. Dans une sauvegarde, il retrouve aussi les sons qui réagissent à l'appui des touches ou à la molette. Elle suit aussi les vrais boutons du synthé.
 - **Garder ses sons** : sauvegarder toute la mémoire dans un fichier, la remettre, revenir aux sons d'usine.
 - **Faire du circuit bending** : tordre le son à la source, sans fer à souder. [Voir plus bas](#circuit-bending).
 - **Changer d'OS** : renvoyer l'OS officiel, ou une version avec un looper et un [menu d’arpégiateur refait](docs/menu-arp.md) (expérimental).
@@ -30,6 +30,9 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Boucle** : ce qui sort revient dans l'entrée audio, repasse par les filtres, les enveloppes et les effets, et finit par s'auto-osciller. À volume bas !
 - **Un tempo qui tient** : avec l'OS d'origine, tourner un bouton fait trembler l'arpégiateur, et peut même l'arrêter. C'est corrigé.
 - **Un écran qui explique** : pousse la molette de modulation, l'écran dit ce qu'elle module dans ce son, et ce que fait la pression des touches. Garde les touches bien enfoncées : pareil pour la pression seule. Tourne un bouton : sa valeur d'avant reste affichée, avec ce qui bouge ce réglage. Tourne un bouton d'enveloppe ou de LFO : l'écran dit aussi ce qu'il fait bouger.
+- **Des dessins sur l'écran du synthé** : tourne un bouton d'enveloppe, de LFO ou de filtre, et sa forme se dessine en direct. L'écran du Nova est une grille de points, on en profite.
+
+  ![Enveloppe, LFO et filtre dessinés sur l'écran du Nova, en simulation](docs/ecran.png)
 - **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
 
 **Ton Nova à toi** : choisis tes effets, et l'application peut les écrire dans l'OS modifié. Le synthé les retrouve alors à chaque allumage (la boucle, jamais). Sinon rien n'est gardé : éteins le Nova, le son d'origine revient. Des extraits s'écoutent dans l'application, même sans Nova. Comment ça marche et ce qu'on a essayé : [docs/couleur.md](docs/couleur.md).
@@ -74,7 +77,7 @@ Auteur : Simon (komakgame), suite de son éditeur « Komak Nova Edit » fait ave
 
 A small, free app for the **Novation Nova II** (Nova 2), the keyboard synthesizer made by the English company Novation: a single web page, nothing to install. The app is in English or French: use the button at the top right.
 
-- **Edit sounds**: every setting on one panel, laid out like the Nova's, with no submenus. A "What moves what" board shows at a glance everything the wheel, key pressure, LFOs and envelopes do, and the other way round, everything that moves a setting. It also follows the synth's real knobs.
+- **Edit sounds**: every setting on one panel, laid out like the Nova's, with no submenus. A "What moves what" board shows at a glance everything the wheel, key pressure, LFOs and envelopes do, and the other way round, everything that moves a setting. In a backup, it also finds the sounds that react to key pressure or to the wheel. It also follows the synth's real knobs.
 - **Keep your sounds**: save the whole memory to a file, put it back, return to the factory sounds.
 - **Do circuit bending**: twist the sound at its source, no soldering iron needed. [See below](#circuit-bending-in-english).
 - **Change the OS**: send the official OS again, or a custom version with a MIDI looper and a [redesigned arpeggiator menu](docs/menu-arp.md) (page in French), still experimental.
@@ -98,6 +101,9 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Feedback loop**: what goes out comes back into the audio input, through the filters, envelopes and effects again, until it oscillates by itself. At low volume!
 - **A steady tempo**: with the original OS, turning a knob makes the arpeggiator shake, and can even stop it. Fixed.
 - **A display that explains**: push the modulation wheel and the display says what it modulates in this sound, and what key pressure does. Keep the keys pressed hard: the same for the pressure alone. Turn a knob: its previous value stays on the display, along with what moves that setting. Turn an envelope or LFO knob: the display also says what it moves.
+- **Shapes on the synth's display**: turn an envelope, LFO or filter knob and its shape is drawn live. The Nova's display is a grid of dots, so we use it.
+
+  ![Envelope, LFO and filter drawn on the Nova's display, simulated](docs/ecran.png)
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.
 
 **A Nova of your own**: choose your effects and the app can write them into the modified OS, so the synth starts with them (never with the feedback loop). Otherwise nothing is kept: switch the Nova off and the original sound comes back. Samples can be heard in the app, even without a Nova. How it works and what was tried: [docs/couleur.md](docs/couleur.md) (partly in French).

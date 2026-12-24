@@ -333,7 +333,7 @@ knob_seen:
 9:	rts
 
 ; before the OS's text goes to the display. The free second line has several pages, turned by knob_turn once the knob is left alone:
-; what moves this value and what it was; then, for the knobs of an envelope or an LFO, what that one moves
+; the shape of the envelope, LFO or filter (pics.s); what moves this value and what it was; then, for the knobs of an envelope or an LFO, what that one moves
 knob_line:
 	mov.b	@klast:24,r0l
 	cmp.b	#0xFF,r0l
@@ -386,13 +386,32 @@ knob_line:
 	bne	5b:16
 	jsr	@cursnd:24
 	mov.l	er4,er5			; er5 = the sound, all along
+	jsr	@pic_kind:24		; an envelope, an LFO, the filter: its shape is the first page
+	mov.b	@kpg:24,r0l
+	mov.b	r1l,@kpic:24
+	beq	52f:16
+	mov.b	r0l,r0l
+	bne	51f:16
+	push.l	er5
+	jsr	@pic_draw:24
+	pop.l	er5
+	mov.l	#kline,er6
+	mov.b	#1,r0h
+53:	mov.b	r0h,@er6
+	adds	#1,er6
+	inc.b	r0h
+	cmp.b	#21,r0h
+	bne	53b
+	sub.b	r0l,r0l
+51:	dec.b	r0l
+52:	mov.b	r0l,@kp:24		; page of text, 0xFF while the shape is there
 	jsr	@kfind:24
 	jsr	@kbase:24
 	sub.w	r3,r3			; r3h connections, r3l columns used
 	mov.l	er2,er2
 	beq	6f:16
 	jsr	@ksrc:24
-6:	mov.b	@kpg:24,r0l
+6:	mov.b	@kp:24,r0l
 	bne	7f:16
 	cmp.b	#13,r3l
 	bcc	7f:16
@@ -403,14 +422,17 @@ knob_line:
 	cmp.b	#4,r3h
 	bcs	71f:16
 	inc.b	r2h
-71:	mov.b	@kpg:24,r0l		; the pages that follow: one connection each
+71:	mov.b	@kp:24,r0l		; the pages that follow: one connection each
 	sub.b	r2h,r0l			; 0xF0 and more: not there yet
 	mov.b	r0l,@mtgt:24
 	push.w	r2
 	jsr	@kmoves:24
 	pop.w	r2
 	add.b	r3h,r2h
-	mov.b	r2h,@kpages:24
+	mov.b	@kpic:24,r0l
+	beq	72f
+	inc.b	r2h
+72:	mov.b	r2h,@kpages:24
 8:	mov.l	#kline,er5
 	mov.l	#OSL2,er6
 	mov.b	#5,r1h
@@ -583,7 +605,7 @@ ksrc:	mov.l	#kline,er6
 	beq	3f:16
 	inc.b	r3h
 	mov.b	r3h,r0h			; 1 to 3 on page 0, 4 to 6 on page 1
-	mov.b	@kpg:24,r0l
+	mov.b	@kp:24,r0l
 	beq	11f:16
 	dec.b	r0l
 	bne	3f:16
@@ -604,7 +626,7 @@ ksrc:	mov.l	#kline,er6
 	bra	1b:16
 8:	cmp.b	#4,r3h
 	bcs	9f:16
-	mov.b	@kpg:24,r0l
+	mov.b	@kp:24,r0l
 	bne	9f:16
 	mov.w	#0x2E2E,r0		; the rest follows
 	mov.w	r0,@kline+18:24
@@ -775,6 +797,8 @@ wshow:	.byte	0
 wlast:	.byte	0
 kpg:	.byte	0
 kpages:	.byte	0
+kpic:	.byte	0
+kp:	.byte	0
 kforce:	.byte	0
 kfmt:	.byte	0
 mk2nd:	.byte	0

@@ -34,7 +34,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ck=(c,n)=>{cons
  // lossy interface
  drop=.01;await click('Tout sauvegarder');d=await dlg('Sauvegarde incomplète');ck(/manque \d+/.test(d),'cable qui perd des messages : signale ('+d.split('\n')[2]+')');drop=0;await click('OK','#dlg');
  // write protection
- await click('Voir les sons');await dlg('');await sleep(300);await shot('browse');await click('Fermer','#dlg');
+ await click('Voir les sons');await dlg('');await sleep(300);await page.select('#dlg select','aftertouch');await sleep(500);{const n=await page.evaluate(()=>[document.querySelectorAll('#dlg tr').length,document.querySelectorAll('#dlg .lkw').length]);ck(n[0]>0&&n[0]===n[1],'sons qui reagissent a l appui, avec ce qu il bouge : '+n[0])}await page.select('#dlg select','');await sleep(300);await shot('browse');await click('Fermer','#dlg');
  // current sound and live values
  await cmd('K 101');await sleep(300);await tab('live');await click('Lire le son du Nova');for(let t=0;t<80&&!(await text('#liveinfo')).startsWith('Son lu');t++)await sleep(100);ck((await text('#liveinfo')).startsWith('Son lu'),'lecture du son en cours');
 

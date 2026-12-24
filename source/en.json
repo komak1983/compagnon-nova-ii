@@ -588,5 +588,11 @@
 "Par réglage : qui le bouge ?": "By setting: what moves it?",
 "Voir tout ce que cette source bouge": "See everything this source moves",
 "Rien n’est branché dans ce son.": "Nothing is connected in this sound.",
-"Intensité": "Amount"
+"Intensité": "Amount",
+"qui bouge :": "which moves:",
+"qui ne bouge rien": "which moves nothing",
+"Quels sons montrer": "Which sounds to show",
+"Tous les sons": "All sounds",
+"Ceux qui réagissent à l’appui des touches": "Those that react to key pressure",
+"Ceux qui réagissent à la molette": "Those that react to the wheel"
 }

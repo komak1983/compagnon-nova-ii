@@ -579,6 +579,7 @@ my_lcd:
 	bne	78f:16
 	SAVEALL
 	jsr	@knob_line:24
+	jsr	@pic_off:24
 	RESTALL
 	.endif
 	jsr	@strname:24
@@ -2698,6 +2699,7 @@ t_free:	.ascii	" Off"
 t_16:	.ascii	"1/16"
 t_8:	.ascii	" 1/8"
 	.include "mods.s"
+	.include "pics.s"
 	.include "bend.s"
 	.balign 1024		; variables away from the code (emulator requirement)
 state:	.byte 0		; 0 idle, 1 armed, 2 recording, 3 adding a layer
@@ -2844,6 +2846,8 @@ events:	.space 6*NEV*8
 	.balign 4
 ksnap:	.space 288
 kline:	.space 20
+	.balign 4
+canvas:	.space 160
 lanes:	.space 6*NLANE*MAXT
 ulanes:	.space NLANE*MAXT
 ucode:	.space NLANE*2
