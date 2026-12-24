@@ -1,15 +1,20 @@
 #include "board.hpp"
 #include <set>
+#include <cmath>
 #ifdef RACK
 #include "../looper/sym_sn2r.h"
 #define DEV 0x24
 #define PART 0x654C2
+#define BPM 0x3ADDE
+#define POTQ 0x335AA
 #define SND 0x6590A
 #define SND2 0x673E4
 #else
 #include "../looper/sym_sn2k.h"
 #define DEV 0x22
 #define PART 0x6E23E
+#define BPM 0x43B5A
+#define POTQ 0x3A1C8
 #define SND 0x6E686
 #define SND2 0x70160
 #endif
@@ -17,7 +22,7 @@
 static int bad=0;static void ck(bool c,const std::string&n){printf("%s %s\n",c?"OK  ":"FAIL",n.c_str());if(!c)bad++;}
 static std::vector<u8> sl(const char*f){FILE*p=fopen(f,"rb");std::vector<u8> v;int c;while((c=fgetc(p))!=EOF)v.push_back(c);fclose(p);return v;}
 struct S{Board b;struct C{u32 w=0,a=0;bool addr=false,rd=false,known=false;std::map<u32,u32> x,y,p;} ch[16];std::map<int,std::vector<u32>> up;u64 words=0;
- S(const std::vector<u8>&i,int mode=2):b(i){auto o=b.misc.wr;b.misc.wr=[this,o](u32 a,u8 v){o(a,v);if(a<0x800000)return;int s=a&15,r=(a>>16)&7;auto&c=ch[s];if(r==0){if(v&8)c.addr=true;}else if(r==5)c.w=(c.w&0xffff)|v<<16;else if(r==6)c.w=(c.w&0xff00ff)|v<<8;else if(r==7){c.w=(c.w&0xffff00)|v;words++;if(up[s].size()<6000)up[s].push_back(c.w);if(c.addr){c.addr=false;c.rd=c.w>>23;c.a=c.w&0xffff;c.known=true;if((c.w>>16)==0x81)c.p[c.w&0x7fff]=c.x[0x47f];}else if(c.known&&!c.rd){(c.a&0x8000?c.y:c.x)[c.a&0x7fff]=c.w;c.a++;}}};b.user(mode);b.ms(5000);for(int p=0;p<8;p++){u32 a=PART+0x2C*p;b.w8(a+2,p);b.w8(a+8,0);b.w8(a+9,127);b.w8(a+0xA,b.r8(a+0xA)|3);}}
+ S(const std::vector<u8>&i,int mode=2):b(i){auto o=b.misc.wr;b.misc.wr=[this,o](u32 a,u8 v){o(a,v);if(a<0x800000)return;int s=a&15,r=(a>>16)&7;auto&c=ch[s];if(r==0){if(v&8)c.addr=true;}else if(r==5)c.w=(c.w&0xffff)|v<<16;else if(r==6)c.w=(c.w&0xff00ff)|v<<8;else if(r==7){c.w=(c.w&0xffff00)|v;words++;if(up[s].size()<6000)up[s].push_back(c.w);if(c.addr){c.addr=false;c.rd=c.w>>23;c.a=c.w&0xffff;c.known=true;if((c.w>>16)==0x81)c.p[c.w&0x7fff]=c.x[0x47f];}else if(c.known&&!c.rd){(c.a&0x8000?c.y:c.x)[c.a&0x7fff]=c.w;c.a++;}}};b.user(mode);b.flash.d[0xbff08]=0x69;b.ms(5000);for(int p=0;p<8;p++){u32 a=PART+0x2C*p;b.w8(a+2,p);b.w8(a+8,0);b.w8(a+9,127);b.w8(a+0xA,b.r8(a+0xA)|3);}u32 q=b.r8(BPM)<<24|b.r8(BPM+1)<<16|b.r8(BPM+2)<<8|b.r8(BPM+3);b.w8(q,5333>>8);b.w8(q+1,5333&255);b.ms(50);} // 120 BPM: 20.8 ms a tick
  // a sound into the first voices' part: channel 2, because the global channel takes the first
  void put(const u8*d){for(int i=0;i<286;i++)b.w8(SND+0x11E + i,d[i]);for(int i=0;i<88;i++)b.w8(SND2+88+i,d[286+i]);b.ms(100);}
  void tx(std::vector<u8> q,double gap=.32){for(u8 v:q){b.m.periph().receive(0,v);b.run(u64(gap*16000));}}
@@ -45,4 +50,8 @@ int main(int c,char**v){auto our=sl(v[1]),off=sl(v[2]),snd=sl(v[3]);S r(our),o(o
   auto q=fl(0),w=fl(2);ck(q.size()==9&&q==w,"filtre passe-bas : jamais touche");std::vector<u8> d(snd.begin(),snd.begin()+374);d[207]=9;std::copy(d.begin(),d.end(),snd.begin());load(t,0);auto x=fl(0),y=fl(2);printf("   Notch :");for(int i:x)printf(" %d",i);printf("\n   Vowel :");for(int i:y)printf(" %d",i);puts("");ck(x!=y&&y.size()==9&&y[2]==29491,"Notch devient Vowel");}
  r.sx({0x60,14,1});load(r,0);for(int k=0;k<60&&!r.fault();k++){r.b.press((k*7)%136,20,20);r.note(40+k%40,1+k%7);}ck(!r.fault(),"touches et notes en vrac : tient bon");
  {S t(our,1);auto p=snd.begin();std::vector<u8> x{0,9},y{0x1e,9};x.insert(x.end(),p,p+286);y.insert(y.end(),p+286,p+374);t.sx(x);t.b.ms(100);t.sx(y);t.b.ms(300);ck(t.b.lcds().substr(0,12)=="String Nylon","son recu par MIDI, comme sur le Nova II : ["+t.b.lcds().substr(0,20)+"]");}
+ // the clock while a knob turns, official and ours
+ {auto turn=[&](S&t,int every){load(t,0);auto w16=[&](u32 a){return t.b.m.bus().mem()[a]<<8|t.b.m.bus().mem()[a+1];};auto pot=[&](int k,int x){u16 w=w16(POTQ);t.b.w8(POTQ+4+w,x);t.b.w8(POTQ+5+w,k);w=(w+2)&0x1fe;t.b.w8(POTQ,w>>8);t.b.w8(POTQ+1,w);};
+   for(int n:{48,55,60,64})t.tx({0x91,(u8)n,100});t.b.ms(300);std::vector<double> q;int x=20,d=2;double nx=0;u64 s=t.b.m.now(),e=s+16000*3000;while(t.b.m.now()<e){double T=(t.b.m.now()-s)/16000.;if(every&&T>=nx){pot(6,x);x+=d;if(x>240||x<10)d=-d;nx+=every;}if(t.b.m.cpu().pc()==S_OS_TICK-4)q.push_back(T);t.b.step();}double w=0;for(size_t i=1;i<q.size();i++)if(q[i]-q[i-1]>.05)w=std::max(w,fabs(q[i]-q[i-1]-20.83));for(int n:{48,55,60,64})t.tx({0x91,(u8)n,0});t.b.ms(200);return std::make_pair(q.size(),w);};
+  for(int every:{0,30,8}){S x(our),y(off);auto a=turn(x,every),b=turn(y,every);printf("   un cran toutes les %d ms : ecart %.1f ms (%zu battements), officiel %.1f ms (%zu)\n",every,a.second,a.first,b.second,b.first);ck(a.first>=143&&a.second<6.5,"horloge stable");}}
  printf("%d echec(s)\n",bad);return bad;}

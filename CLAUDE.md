@@ -25,7 +25,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - Page tabs: `t-fx` effects (each choice is sent at once), `t-corde` strings and tubes, `t-bend` curves, folds and the loop. All share the state `S` in `bend.js`.
 - `source/clips/`: short recordings of the simulated synth, put in the page by `make.py`. Start-up settings: `BEND.boot` lists bytes, `makeLooper` writes them at the addresses in `looper.json` (`at`), and the dirty flags make the synth send them at its first turn.
 - `docs/corde.md`: how to use the string and tube oscillator, French and English. `source/strings.json`: its eleven sounds, ours.
-- `looper/sn2.s`, `looper/build_sn2.py`: Supernova II, keyboard (k) and rack (r): string, tube and Notch filter only. The three chip programs are word for word the Nova II's; addresses found by lining the OS code up. Each effects chip serves 4 parts there, not 3, so our effects are not ported. 10 KB free after its OS, we use 2.7. Boots and passes `simulateur/sn2.cpp`; the app does not offer it yet. OS update key: Part 8 held at power-up.
+- Supernova II, keyboard (k) and rack (r): `looper/sn2.s` + `looper/build_sn2.py` (string, tube, Notch filter, steady clock), `source/make_sn2.py` makes `source/sn2.json`, `source/sn2.js` is its tab. After any change to `strosc`, `bend.s` or `my_lcd`, rebuild it: it cuts its shared parts out of those files. The three chip programs are word for word the Nova II's; addresses were found by lining the OS code up. Each effects chip serves 4 parts there, not 3, so our effects are not ported. Tests, which need Novation's two OS files: `simulateur/sn2.cpp`, `simulateur/updsn.cpp` (Part 8 held: key 15 keyboard, 79 rack), `tests/sn2.js`.
 - Tempo: one step of a knob cost the OS 10 ms, 8 of them to draw the display, so the clock beat up to 10 ms late and stopped when the knob turned fast. `my_lcd` now holds the display back while a knob is handled, `lcd_late` draws it right after a beat. At most 3 to 5 ms late now: `simulateur/tempo.cpp`.
 - `docs/couleur.md`: the "colour" of the oscillators and the folding overdrive. How the audio chips work, what was tried, what Simon decided.
 
@@ -41,7 +41,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - Several switches share a packed NRPN (msb 0, lsb 0, 1, 84, 100): the value picks both the setting and its state.
 - The Nova sends its own knob moves, so the page follows them. In Performance mode the effects are not in the dump of the sound.
 - The looper answers the identity request with a last byte of 4C (`L`).
-- The tenth byte of that answer is the machine: 22 Supernova II keyboard, 23 Nova II keyboard, 24 Supernova II rack (read in their OS 2.0 files, not checked on real ones). The app refuses all but 23.
+- The tenth byte of that answer is the machine: 22 Supernova II keyboard, 23 Nova II keyboard, 24 Supernova II rack (read in their OS 2.0 files, not checked on real ones). 23 opens the Nova II pages, 22 and 24 the Supernova II tab, anything else is refused.
 - Keys held at power-up: Part 5 version and RAM test; Part 6 put the ROM's OS back (Page up = yes); SOLO send the ROM's OS (about 1.5 s); MUTE wait for an OS; Octave - calibrate the wheels. Only MUTE is in Novation's notes. The ROM of a real unit may be older than the one simulated.
 
 ## Firmware facts

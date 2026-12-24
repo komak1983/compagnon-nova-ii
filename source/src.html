@@ -61,7 +61,7 @@ main.wide{max-width:1560px;padding:14px}
 .pair{display:flex;gap:10px 26px;flex-wrap:wrap;margin-bottom:4px}
 </style></head><body>
 <header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn"></button><button class="b alt" id="blang"></button></div>
-<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="fx">Effets</button><button data-t="corde">Cordes et tubes</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="help">Secours</button></nav></header>
+<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="fx">Effets</button><button data-t="corde">Cordes et tubes</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="sn" hidden>Supernova II</button><button data-t="help">Secours</button></nav></header>
 <main>
 <section id="t-sons">
  <div class="card"><h2>Sauvegarder le Nova</h2><p>Copie tout ce qui est dans le synthé : sons, performances, batteries, patterns et réglages. Compte environ 6 minutes.</p>
@@ -121,6 +121,14 @@ main.wide{max-width:1560px;padding:14px}
  <div class="note warn"><b>L’alimentation doit être fiable avant de changer d’OS.</b> Une coupure pendant l’écriture peut bloquer le synthé.</div>
  <div class="note warn"><b>L’OS modifié est un projet amateur, sans lien avec Novation.</b> Il est fait pour le Nova II à clavier seulement, et essayé uniquement en simulation, jamais encore sur un vrai synthé. Il est fourni sans garantie : tu l’installes à tes risques.</div>
  <div class="card"><h2>Changer d’OS</h2><p>L’OS se remplace, tes sons restent en place. Fais quand même une sauvegarde complète avant.</p><div id="fwlist"></div></div>
+ <div class="card"><h3>Tu as une Supernova II ?</h3><p>Elle a son propre OS, à clavier ou en rack.</p><button class="b alt" id="snopen">Ouvrir sa page</button></div>
+</section>
+<section id="t-sn" hidden>
+ <div class="note warn"><b>Prise en charge expérimentale, sans lien avec Novation.</b> Les puces audio sont les mêmes que celles du Nova II, mais cet OS n’a tourné qu’en simulation, jamais sur une vraie Supernova II. Il est fourni sans garantie : tu l’installes à tes risques. Pas pour la première Supernova.</div>
+ <div class="card"><h2>Supernova II</h2><p>Ce que l’OS modifié apporte : la corde et le tube, le filtre Notch transformé, et un tempo qui ne tremble plus quand on tourne un bouton. Pas de looper ni de nouveaux effets : la place manque.</p>
+  <div class="row" id="snkind"></div><p class="soft" id="sninfo" role="status" style="margin:10px 0;min-height:1.5em">Allume la Supernova, branche les deux câbles MIDI, puis clique sur Connecter.</p><div id="snos"></div></div>
+ <div class="card"><h3>Cordes et tubes</h3><p class="soft">À écouter dans l’onglet Cordes et tubes. Ici, on envoie le son dans la Supernova, sans rien écrire.</p><div id="snsounds"></div>
+  <h3 style="margin-top:14px">Le filtre Notch devient</h3><div class="row" id="snfilt"></div></div>
 </section>
 <section id="t-help" hidden>
  <div class="card"><h2>Remettre l’OS d’origine sans ordinateur</h2><p>Le Nova garde un OS de secours dans sa mémoire morte. Cette page n’est pas dans le manuel ; elle a été trouvée dans l’OS 2.0 et vérifiée en simulation.</p>
@@ -200,9 +208,9 @@ function ports(){for(const[s,l]of[['#pout',access.outputs],['#pin',access.inputs
 const osName=r=>{const v=r[12],c=r[15];return c===0x4C?'OS 2.0 + looper':v===0x28?'OS 2.0 officiel':'OS de version '+v};
 /* the tenth byte of the answer tells the machines apart: read in their three OS 2.0 files */
 const KIN={0x22:'Supernova II à clavier',0x23:'Nova II à clavier',0x24:'Supernova II en rack'};let sure=false;
-async function probe(){let other=null;for(const o of access.outputs.values()){let r=null;const f=(d,i)=>{if(d[1]===0x7E&&d[3]===6&&d[4]===2&&d[5]===0&&d[6]===0x20&&d[7]===0x29)r=[d,i]};hear.add(f);try{o.send([0xF0,0x7E,0x7F,6,1,0xF7])}catch(e){}for(let t=0;t<12&&!r;t++)await sleep(60);hear.delete(f);if(r&&r[0][8]===1&&r[0][10]===0x23)return{o,i:r[1],r:r[0]};if(r)other={wrong:r[0][8]===1&&KIN[r[0][10]]||'un autre appareil Novation'}}return other}
+async function probe(){let other=null;for(const o of access.outputs.values()){let r=null;const f=(d,i)=>{if(d[1]===0x7E&&d[3]===6&&d[4]===2&&d[5]===0&&d[6]===0x20&&d[7]===0x29)r=[d,i]};hear.add(f);try{o.send([0xF0,0x7E,0x7F,6,1,0xF7])}catch(e){}for(let t=0;t<12&&!r;t++)await sleep(60);hear.delete(f);if(r&&r[0][8]===1&&r[0][10]===0x23)return{o,i:r[1],r:r[0]};if(r)other={wrong:r[0][8]===1&&KIN[r[0][10]]||'un autre appareil Novation',kin:r[0][8]===1&&{0x22:'k',0x24:'r'}[r[0][10]],o,i:r[1],r:r[0]}}return other}
 async function connect(quiet){if(busy)return false;try{await openMidi();lcd('Je cherche le Nova…');const p=await probe();if(!p){nova=null;idle();if(!quiet)tell('Nova introuvable','Aucune réponse du synthé. L’onglet « Secours » explique quoi vérifier : les deux câbles, le bon navigateur, et les réglages du menu Global.');return false}
-  if(p.wrong){nova=null;sure=false;idle();lcd('Ce n’est pas un Nova II\n'+p.wrong);if(!quiet)tell('Ce n’est pas un Nova II à clavier',[`Le synthé branché répond : ${p.wrong}.`,'Cette application et son OS modifié sont faits pour le Nova II à clavier seulement. Rien n’a été envoyé, et les boutons restent bloqués. N’installe surtout pas cet OS sur une autre machine.']);return false}
+  if(p.wrong){nova=null;sure=false;idle();if(p.kin){lcd(p.wrong+'\nVa dans son onglet');SNOVA.found(p.kin,p.o,p.i,p.r);return false}lcd('Ce n’est pas un Nova II\n'+p.wrong);if(!quiet)tell('Ce n’est pas un Nova II à clavier',[`Le synthé branché répond : ${p.wrong}.`,'Cette application et son OS modifié sont faits pour le Nova II à clavier seulement. Rien n’a été envoyé, et les boutons restent bloqués. N’installe surtout pas cet OS sur une autre machine.']);return false}
   sure=true;out=p.o;inp=p.i;nova={os:osName(p.r),chan:p.r[2]&15};if(p.r[2]<16&&!$('#chan').dataset.touched)$('#chan').value=nova.chan;idle();if(nova.os==='OS 2.0 officiel'&&pref.get('sent')==='official'){pref.set('safe','1');pref.set('sent','')}drawFw();return true}
  catch(e){nova=null;idle();if(!quiet)tell('MIDI indisponible',e.name==='SecurityError'||e.name==='NotAllowedError'?'Le navigateur a refusé l’accès au MIDI. Autorise-le dans la barre d’adresse, puis recommence.':e.message);return false}}
 /* ---- transfers ---- */
@@ -238,7 +246,7 @@ async function store(a,b,name){const[bk,n,row]=slotPick();if(await tell('Ranger 
 async function browse(r){const ms=messages(r.data),P=pairs(ms),perf=ms.filter(m=>m[7]===7),body=el('div',{class:'scroll'}),q=el('input',{type:'search',placeholder:'Chercher un son','aria-label':'Chercher un son'});
  const show=()=>{const f=q.value.toLowerCase();body.replaceChildren(el('table',{},...P.filter(p=>p.name.toLowerCase().includes(f)).map(p=>el('tr',{},el('td',{},BANK[p.bank]+' '+pad(p.n)),el('td',{},p.name),el('td',{},el('div',{class:'row'},el('button',{class:'b alt',disabled:!nova,onclick:async()=>{for(const m of toBuffer(p.a,p.b)){out.send(m);await sleep(170)}lcd('À l’écoute sur le Nova\n'+p.name)}},'Écouter'),el('button',{class:'b alt',disabled:!nova,onclick:()=>store(...toBuffer(p.a,p.b),p.name)},'Ranger…'))))),...perf.filter(m=>txt(m,10).toLowerCase().includes(f)).map(m=>el('tr',{},el('td',{},'Perf '+' AB'[m[8]]+pad(m[9])),el('td',{},txt(m,10)),el('td',{},'')))))};q.oninput=show;show();await tell(r.name,[el('p',{class:'soft'},'« Écouter » charge le son dans le Nova sans rien écrire.'),q,body],['x','Fermer'])}
 /* ---- library ---- */
-async function draw(){const L=(await all()).filter(x=>x.kind!=='os').sort((a,b)=>b.date-a.date),fac=L.find(x=>x.kind==='usine'&&x.ok);
+async function draw(){const L=(await all()).filter(x=>x.kind!=='os'&&x.kind!=='snos').sort((a,b)=>b.date-a.date),fac=L.find(x=>x.kind==='usine'&&x.ok);
  $('#list').replaceChildren(...(L.length?L.map(r=>el('div',{class:'item'},el('div',{},el('h3',{},r.name),el('small',{},(r.kind==='son'?'Un son':r.kind==='usine'?'Sons d’usine':r.ok?'Copie complète':'Copie partielle')+', '+stamp(r.date)),' ',r.kind==='full'?el('span',{class:'tag '+(r.ok?'ok':'bad')},r.ok?'Complète':'Incomplète'):null),
   el('div',{class:'row'},r.kind==='son'?el('button',{class:'b','data-idle':'nova',onclick:async()=>{for(const m of messages(r.data)){out.send(m);await sleep(170)}lcd('À l’écoute sur le Nova\n'+r.name)}},'Écouter'):el('button',{class:'b','data-idle':'nova',onclick:()=>restore(r)},'Remettre…'),r.kind==='son'?el('button',{class:'b alt','data-idle':'nova',onclick:()=>store(...messages(r.data),r.name)},'Ranger…'):el('button',{class:'b alt',onclick:()=>browse(r)},'Voir les sons'),el('button',{class:'b alt',onclick:()=>download('NovaII_'+r.name.normalize('NFD').replace(/[^\w-]+/g,'_').slice(0,50)+'.syx',r.data)},'Fichier'),el('button',{class:'b alt',onclick:async()=>{const n=el('input',{type:'text',value:r.name,style:'width:100%'});const a=await tell('Renommer ou supprimer',[n],['ok','Renommer'],['del','Supprimer','red'],['no','Annuler','alt']);if(a==='ok'&&n.value.trim()){r.name=n.value.trim();await put(r)}else if(a==='del'&&await tell('Supprimer cette copie ?','Elle disparaît de cette liste. Le fichier .syx de tes Téléchargements n’est pas touché.',['y','Supprimer','red'],['n','Annuler','alt'])==='y')await del(r.id);draw()}},'…'))))
   :[el('p',{class:'soft'},'Rien pour l’instant. Commence par « Tout sauvegarder ».')]));
@@ -340,6 +348,7 @@ function setLang(l){lang=l;document.documentElement.lang=l;document.title=tr('Co
  const s=said;idle();if(s&&nova)lcd(s);info(told);draw();drawFw()}
 $('#blang').onclick=()=>{const l=lang==='fr'?'en':'fr';pref.set('lang',l);setLang(l)};
 /*BEND*/
+/*SNOVA*/
 /* ---- start ---- */
 for(let i=0;i<16;i++)$('#chan').append(el('option',{value:i},i+1));$('#chan').onchange=()=>{$('#chan').dataset.touched=1;chanOk=true};
 $('nav [data-t=fw]').addEventListener('click',()=>drawFw());document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);for(const x of[$('main'),document.body])x.classList.toggle('wide',b.dataset.t==='live');if(b.dataset.t!=='bend')BEND.stop();BEND.quiet();if(b.dataset.t==='live'&&nova&&!busy&&!cur)$('#bread').click()});

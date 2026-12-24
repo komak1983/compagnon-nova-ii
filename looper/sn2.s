@@ -1,9 +1,9 @@
-; Supernova II, keyboard and rack: the string, the tube and the Notch filter only. No looper, no menu: there is no room for them.
+; Supernova II, keyboard and rack: the string, the tube, the Notch filter and the steady clock only. No looper, no menu: there is no room for them.
 ; The voice chips run the very program of the Nova II, so string and tube are the same words. build_sn2.py puts the addresses of
 ; the model in front, and behind them the parts shared with the Nova II, cut out of bend.s.
 	.h8300h
 	.text
-	.global _start, sn_event, sn_sysex, sn_send, my_filt, my_filt2, bssend
+	.global _start, sn_event, sn_sysex, sn_send, sn_pot, sn_tick, my_lcd, lcd_late, my_filt, my_filt2, bssend
 _start:
 	.macro SAVEALL
 	push.l	er6
@@ -25,6 +25,7 @@ _start:
 	.endm
 ; once per turn of the main loop, where it asks for a button: strings in the voice chips once a sound has asked, until turned off
 sn_event:
+	jsr	@lcd_late:24
 	mov.b	@omode:24,r6l
 	bne	1f:16
 	mov.b	r6l,@oseen:24
@@ -37,6 +38,20 @@ sn_event:
 	jsr	@os_push:24
 	RESTALL
 9:	jmp	@OS_GETBTN:24
+; the steady clock of the Nova II's version: a knob is being handled, the clock has just beaten (looper.s)
+sn_pot:	jsr	@OS_GETPOT:24
+	mov.w	e6,e6
+	beq	1f:16
+	mov.b	#1,r5l
+	mov.b	r5l,@inpot:24
+1:	rts
+sn_tick:
+	push.l	er0			; the instruction the hook replaced
+	push.l	er0
+	mov.b	#1,r0l
+	mov.b	r0l,@ticked:24
+	pop.l	er0
+	jmp	@OS_TICK:24
 ; SysEx types the OS does not know: 60, then 3 = are you there, 6 kind = what the Notch filter becomes, 14 on = string and tube
 sn_sysex:
 	mov.b	@SYX+7:24,r6l
