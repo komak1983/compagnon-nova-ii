@@ -73,6 +73,14 @@ move a,y1
 move #>$2000,a
 mac -y1,x1,a
 move y1,x:<(r1+$a)
+; the brighter the string, the harder the finger
+move y1,x0
+mpy x0,x0,b
+nop
+move b,x0
+mpy x0,x0,b
+nop
+move b,x:<(r1+$e)
 asl #$a,a,a
 move #>$c00000,y0
 cmp y0,a
@@ -98,27 +106,17 @@ move b1,x0
 move b0,b1
 lsr b
 move x0,x:<(r1+$1)
-move n3,r4
 move b1,x1
 move x1,x:<(r1+$2)
-; what never moves, in the sound that plucks and in the string itself, or the string would hold it like a note
-move y:<(r4+$3),b
-move y:<(r4+$7),x0
-add x0,b
-move x:<(r1+$c),x1
-sub x1,b
+; what never moves in the string itself, or it would stay there
 move x:<(r1+$4),a
-asr #$5,b,b
-add x1,b
 move x:<(r1+$d),y0
 sub y0,a
-move b,x:<(r1+$c)
 asr #$6,a,a
 add y0,a
 nop
 move a,x:<(r1+$d)
 asr #$4,a,a
-add b,a
 nop
 move a,x:<(r1+$6)
 jmp back

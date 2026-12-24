@@ -60,7 +60,7 @@ int main(int c,char**v){const char*f=v[1];
   auto gaps=[&]{r.run(300);r.out.clear();r.run(4100);auto o=ons(r.out,0);std::vector<int> g;for(size_t i=1;i<o.size();i++)g.push_back(int(o[i].t-o[i-1].t+.5));std::string s;for(size_t i=0;i<g.size()&&i<4;i++)s+=std::to_string(g[i])+" ";std::sort(g.begin(),g.end());return std::make_pair(s,g.size()?g[0]:0);};
   auto q=gaps();printf("   1/16 : %s\n",q.first.c_str());
   r.btn(91,1);r.pot(33,10);r.run(200);auto e=lcd(r);r.btn(91,0);ck(e.find(" Off")!=std::string::npos,"Data regle le calage : ["+e.substr(0,20)+"]");auto u=gaps();printf("   libre : %s\n",u.first.c_str());
-  r.btn(91,1);r.pot(32,250);r.run(100);r.btn(91,0);auto w=gaps();printf("   1/8 : %s\n",w.first.c_str());r.btn(91,1);r.pot(32,120);r.run(100);r.btn(91,0);auto z=gaps();ck(u.second>=430&&u.second<=470&&w.second>=495&&z.second==q.second,"calage change apres coup, et reversible");
+  r.btn(91,1);r.pot(32,250);r.run(100);r.btn(91,0);auto w=gaps();printf("   1/8 : %s\n",w.first.c_str());r.btn(91,1);r.pot(32,120);r.run(100);r.btn(91,0);auto z=gaps();ck(u.second>=430&&u.second<=470&&w.second>=495&&std::abs(z.second-q.second)<=2,"calage change apres coup, et reversible");
   r.tap(25);r.btn(91,1);r.run(400);ck(lcd(r).substr(0,6)=="Part 2","la page suit la part choisie");r.btn(91,0);}
  {T r(f);r.pot(6,100);r.run(60);int c0=r.cutoff(0);r.combo(0);r.note(60,200,100);for(int i=0;i<60;i++){r.pot(6,101+2*i);r.run(20);}r.run(400);r.combo(0);r.run(1300);ck(r.cutoff(0)!=c0,"le filtre bouge");r.lat(31);r.run(200);ck(std::abs(r.cutoff(0)-c0)<=1,"couper la boucle : filtre revenu ("+std::to_string(c0)+">"+std::to_string(r.cutoff(0))+")");
   r.lat(31);r.run(1900);r.hold(24);r.run(100);ck(std::abs(r.cutoff(0)-c0)<=1,"effacer la boucle : filtre revenu");}

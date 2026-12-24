@@ -5,7 +5,8 @@
 ; r2 = noise, m7 = $5ff (strslow.asm). Free: a, b, x0, x1, y0, y1, r1, r7, n0, n1.
 ; X:$480 (+$10E per voice) = what a voice remembers: 0 place in its line, 1 length, 2 what is left over, 3 highs kept, 4 softened
 ; sound, 5 what comes back, less one, 6 what never moves, 7 one turn / 1024, 8 1 / highs kept / 1024, 9 samples since the note began,
-; A and B = 3 and 5 as the settings want them, C and D = what never moves in what plucks and in the string.
+; A and B = 3 and 5 as the settings want them, C = what is slow in what plucks, D = what never moves in the string,
+; E how round the finger is, F the rounded sound that plucks.
 ; The lines: X:$800, $B00, $1000, $1300, 768 samples each.
 move x:<(r0+$a),x0
 btst #$1,x0
@@ -33,20 +34,39 @@ move a,x0
 tfr x1,a
 mac -x1,y0,a
 mac x0,y0,a x:(r2),x0
-; what plucks it: oscillators 1 and 2 and the noise, less what never moves
-mac x0,y1,b y:(r4)+,x0
-add x0,b a,y0
-move a,x:(r1)+
-move x:(r1)+,x1
+; what plucks it: the noise, four times, and oscillators 1 and 2, less what never moves
+mac x0,y1,b y:(r4)+,x1
+mac x0,y1,b a,y0
+mac x0,y1,b
+mac x0,y1,b a,x:(r1)+
+add x1,b x:(r1)+,x1
 ; what comes back
 mac x1,y0,a x:(r1),x1
 sub x1,b (r4)+
+; a finger is round, noise isn't: what plucks goes in softened
+move x:<(r1+$9),y0
+sub y0,b
+move x:<(r1+$8),x1
+move b,x0
+tfr y0,b
+mac x0,x1,b
+nop
+move b,x:<(r1+$9)
+; and nothing below 100 Hz, or the string would hold it like a note
+move x:<(r1+$6),x1
+sub x1,b
 add b,a (r4)+
+asr #$6,b,b
+add x1,b
+nop
+move b,x:<(r1+$6)
 move x:<(r0+$c),y0
 move a,x:(r7)-
 move a,x0
-; into the mixer, where oscillator 3 would be
+; into the mixer, where oscillator 3 would be, less the noise that the mixer adds: only the string is heard
 mpy x0,y0,a x0,y:(r4)+
+move x:(r2),x0
+mac -x0,y1,a
 move r7,x1
 move x1,x:<(r1-$6)
 move a,y:(r4)+

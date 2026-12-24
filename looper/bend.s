@@ -658,7 +658,7 @@ os_push:
 	beq	4f:16
 	sub.b	r2h,r2h			; first what its four voices remember
 2:	push.w	r2
-	mov.b	#42,r0l
+	mov.b	#48,r0l
 	mulxu.b	r2h,r0
 	extu.l	er0
 	add.l	#strinit,er0
@@ -672,7 +672,7 @@ os_push:
 	mov.b	r2l,r0l
 	jsr	@aim:24
 	pop.l	er6
-	mov.b	#14,r0l
+	mov.b	#16,r0l
 	jsr	@sendn:24
 	pop.w	r2
 	inc.b	r2h
@@ -1780,7 +1780,7 @@ strback:	PWORD	0x44D800,0x65C
 	PWORD	0x313F00,0x299
 	.macro VOICE line		; what a voice's string remembers (strosc.asm)
 	.byte	0,\line,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x18,0,0,0,0x40,0
-	.fill	15,1,0
+	.fill	21,1,0
 	.endm
 strinit:	VOICE	0x08
 	VOICE	0x0B
