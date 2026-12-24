@@ -45,10 +45,10 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 
 ## À savoir
 
-> **Attention.** Projet amateur, sans lien avec Novation, fourni sans garantie. L'OS modifié n'a tourné qu'en simulation, jamais encore sur un vrai synthé : tu l'installes à tes risques. Il est fait pour le **Nova II à clavier seulement**. Ne l'installe jamais sur une autre machine. L'application demande au synthé qui il est : la Supernova II a son propre OS et son propre onglet, le reste est refusé.
+> **Bon à savoir.** Changer d'OS ne touche qu'au programme du synthé : on peut remettre l'OS officiel, et le Nova garde une copie de secours. Ne coupe juste pas le courant pendant l'envoi. Projet amateur, sans lien avec Novation ni garantie, pas encore essayé sur un vrai synthé. L'application reconnaît la machine branchée : la Supernova II a son propre OS et son propre onglet, le reste est refusé.
 
 - Testé sur un Nova II simulé (l'OS 2.0 d'origine qui tourne dans un émulateur), **pas encore sur un vrai synthé**.
-- Changer d'OS est l'opération la plus délicate. À ne faire qu'avec une alimentation fiable, et en renvoyant d'abord l'OS officiel.
+- Pour changer d'OS, l'application fait d'abord renvoyer l'OS officiel : on vérifie ainsi que la manœuvre marche chez soi.
 - L'OS de Novation n'est pas fourni ici : le logiciel demande ton propre fichier `n2kos2.mid`, à télécharger [chez Novation](https://downloads.focusrite.com/novation/synthesisers-legacy/nova-ii-keyboard). Il ne contient que nos modifications.
 - Pour le Nova II à clavier, et en partie pour la **Supernova II** à clavier ou en rack : la corde et le tube, le filtre transformé et le tempo stable. Essayé seulement en simulation : si tu en as une, dis-nous [ici](https://github.com/komak1983/compagnon-nova-ii/issues) ce que ça donne. Projet indépendant, sans lien avec Novation.
 
@@ -110,10 +110,10 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 
 ## Good to know
 
-> **Warning.** Amateur project, not affiliated with Novation, provided with no warranty. The modified OS has only run in simulation, never yet on a real synth: you install it at your own risk. It is made for the **Nova II keyboard only**. Never install it on another machine. The app asks the synth what it is: the Supernova II has an OS and a tab of its own, anything else is refused.
+> **Good to know.** Changing the OS only touches the synth's program: the official OS can be put back, and the Nova keeps a spare copy. Just do not cut the power while it is being sent. Amateur project, not affiliated with Novation, no warranty, not yet tried on a real synth. The app recognises the machine: the Supernova II has an OS and a tab of its own, anything else is refused.
 
 - Tested on a simulated Nova II (the original OS 2.0 running in an emulator), **not yet on a real synth**.
-- Changing the OS is the most delicate operation. Only do it with a reliable power supply, and send the official OS first.
+- To change the OS, the app has you send the official one first: that way you know it works for you.
 - Novation's OS is not provided here: the app asks for your own `n2kos2.mid` file, which you can download [from Novation](https://downloads.focusrite.com/novation/synthesisers-legacy/nova-ii-keyboard). This repository only contains our changes.
 - For the Nova II keyboard, and partly for the **Supernova II** keyboard or rack: string and tube, the transformed filter and the steady tempo. Only tried in simulation: if you own one, tell us [here](https://github.com/komak1983/compagnon-nova-ii/issues) how it goes. Independent project, not affiliated with Novation.
 

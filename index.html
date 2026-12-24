@@ -118,13 +118,12 @@ main.wide{max-width:1560px;padding:14px}
  <div class="card"><h3>Garder et partager</h3><p>La courbe et ses réglages tiennent dans un petit fichier.</p><div class="row"><button class="b" id="bkeepc">Enregistrer la courbe</button><label class="b alt">Ouvrir une courbe<input type="file" id="bopen" accept=".json" hidden></label></div></div>
 </section>
 <section id="t-fw" hidden>
- <div class="note warn"><b>L’alimentation doit être fiable avant de changer d’OS.</b> Une coupure pendant l’écriture peut bloquer le synthé.</div>
- <div class="note warn"><b>L’OS modifié est un projet amateur, sans lien avec Novation.</b> Il est fait pour le Nova II à clavier seulement, et essayé uniquement en simulation, jamais encore sur un vrai synthé. Il est fourni sans garantie : tu l’installes à tes risques.</div>
+ <div class="note"><b>Changer d’OS ne touche qu’au programme du synthé.</b> Tu peux remettre l’OS officiel, et le Nova garde une copie de secours. Une seule précaution : ne coupe pas le courant pendant l’envoi. L’OS modifié est un projet amateur, pour le Nova II à clavier, pas encore essayé sur un vrai.</div>
  <div class="card"><h2>Changer d’OS</h2><p>L’OS se remplace, tes sons restent en place. Fais quand même une sauvegarde complète avant.</p><div id="fwlist"></div></div>
  <div class="card"><h3>Tu as une Supernova II ?</h3><p>Elle a son propre OS, à clavier ou en rack.</p><button class="b alt" id="snopen">Ouvrir sa page</button></div>
 </section>
 <section id="t-sn" hidden>
- <div class="note warn"><b>Prise en charge expérimentale, sans lien avec Novation.</b> Les puces audio sont les mêmes que celles du Nova II, mais cet OS n’a tourné qu’en simulation, jamais sur une vraie Supernova II. Il est fourni sans garantie : tu l’installes à tes risques. Pas pour la première Supernova.</div>
+ <div class="note"><b>Prise en charge expérimentale, sans lien avec Novation.</b> Les puces audio sont les mêmes que celles du Nova II, mais cet OS n’a tourné qu’en simulation, jamais sur une vraie Supernova II. Pas pour la première Supernova.</div>
  <div class="card"><h2>Supernova II</h2><p>Ce que l’OS modifié apporte : la corde et le tube, le filtre Notch transformé, et un tempo qui ne tremble plus quand on tourne un bouton. Pas de looper ni de nouveaux effets : la place manque.</p>
   <div class="row" id="snkind"></div><p class="soft" id="sninfo" role="status" style="margin:10px 0;min-height:1.5em">Allume la Supernova, branche les deux câbles MIDI, puis clique sur Connecter.</p><div id="snos"></div></div>
  <div class="card"><h3>Cordes et tubes</h3><p class="soft">À écouter dans l’onglet Cordes et tubes. Ici, on envoie le son dans la Supernova, sans rien écrire.</p><div id="snsounds"></div>
@@ -226,8 +225,6 @@ const EN={
 "Canal": "Channel",
 "Trouver un réglage": "Find a setting",
 "Tourne un bouton à la souris, de haut en bas, ou tape sa valeur. Rien n’est écrit dans le Nova tant que tu ne ranges pas le son.": "Drag a knob up or down with the mouse, or type its value. Nothing is written in the Nova until you store the sound.",
-"L’alimentation doit être fiable avant de changer d’OS.": "The power supply must be reliable before you change the OS.",
-"Une coupure pendant l’écriture peut bloquer le synthé.": "A power cut during writing can lock up the synth.",
 "Changer d’OS": "Change the OS",
 "L’OS se remplace, tes sons restent en place. Fais quand même une sauvegarde complète avant.": "The OS is replaced, your sounds stay where they are. Make a full backup first anyway.",
 "Remettre l’OS d’origine sans ordinateur": "Put the original OS back without a computer",
@@ -710,10 +707,7 @@ const EN={
 "Connecte d’abord le Nova": "Connect the Nova first",
 "Avant d’installer un OS modifié, l’application doit reconnaître un Nova II à clavier. Allume-le normalement, clique sur Connecter, puis reviens ici.": "Before a modified OS can be installed, the app must recognise a Nova II keyboard. Switch it on normally, click Connect, then come back here.",
 "C’est bien un Nova II à clavier, pas un Nova, ni une Supernova.": "This really is a Nova II keyboard, not a Nova, nor a Supernova.",
-"J’ai compris : cet OS est un projet amateur, essayé seulement en simulation. Je l’installe à mes risques.": "I understand: this OS is an amateur project, only tried in simulation. I install it at my own risk.",
 "Tous les points doivent être cochés avant l’envoi.": "All the boxes must be ticked before sending.",
-"L’OS modifié est un projet amateur, sans lien avec Novation.": "The modified OS is an amateur project, not affiliated with Novation.",
-"Il est fait pour le Nova II à clavier seulement, et essayé uniquement en simulation, jamais encore sur un vrai synthé. Il est fourni sans garantie : tu l’installes à tes risques.": "It is made for the Nova II keyboard only, and has only been tried in simulation, never yet on a real synth. It comes with no warranty: you install it at your own risk.",
 "Le synthé branché répond : {0}.": "The connected synth answers: {0}.",
 "Ton Nova à toi": "A Nova of your own",
 "Démarrer avec mes réglages": "Start with my settings",
@@ -745,7 +739,6 @@ const EN={
 "Supernova II": "Supernova II",
 "Va dans son onglet": "See its own tab",
 "Prise en charge expérimentale, sans lien avec Novation.": "Experimental support, not affiliated with Novation.",
-"Les puces audio sont les mêmes que celles du Nova II, mais cet OS n’a tourné qu’en simulation, jamais sur une vraie Supernova II. Il est fourni sans garantie : tu l’installes à tes risques. Pas pour la première Supernova.": "The audio chips are the same as the Nova II's, but this OS has only run in simulation, never on a real Supernova II. It comes with no warranty: you install it at your own risk. Not for the first Supernova.",
 "Ce que l’OS modifié apporte : la corde et le tube, le filtre Notch transformé, et un tempo qui ne tremble plus quand on tourne un bouton. Pas de looper ni de nouveaux effets : la place manque.": "What the modified OS brings: the string and the tube, the Notch filter transformed, and a tempo that no longer shakes when you turn a knob. No looper and no new effects: there is no room.",
 "Allume la Supernova, branche les deux câbles MIDI, puis clique sur Connecter.": "Switch on the Supernova, plug in both MIDI cables, then click Connect.",
 "À écouter dans l’onglet Cordes et tubes. Ici, on envoie le son dans la Supernova, sans rien écrire.": "Listen to them in the Strings and tubes tab. Here you send the sound to the Supernova, without writing anything.",
@@ -781,7 +774,11 @@ const EN={
 "Supernova II à clavier : OS 2.0 officiel": "Supernova II keyboard: official OS 2.0",
 "Supernova II en rack : OS 2.0 officiel": "Supernova II rack: official OS 2.0",
 "Supernova II à clavier : OS 2.0 + cordes": "Supernova II keyboard: OS 2.0 + strings",
-"Supernova II en rack : OS 2.0 + cordes": "Supernova II rack: OS 2.0 + strings"
+"Supernova II en rack : OS 2.0 + cordes": "Supernova II rack: OS 2.0 + strings",
+"Changer d’OS ne touche qu’au programme du synthé.": "Changing the OS only touches the synth's program.",
+"Tu peux remettre l’OS officiel, et le Nova garde une copie de secours. Une seule précaution : ne coupe pas le courant pendant l’envoi. L’OS modifié est un projet amateur, pour le Nova II à clavier, pas encore essayé sur un vrai.": "You can put the official OS back, and the Nova keeps a spare copy. One precaution: do not cut the power while it is being sent. The modified OS is an amateur project, for the Nova II keyboard, not yet tried on a real one.",
+"Je sais que cet OS est un projet amateur, pas encore essayé sur un vrai Nova.": "I know that this OS is an amateur project, not yet tried on a real Nova.",
+"Les puces audio sont les mêmes que celles du Nova II, mais cet OS n’a tourné qu’en simulation, jamais sur une vraie Supernova II. Pas pour la première Supernova.": "The audio chips are the same as the Nova II's, but this OS has only run in simulation, never on a real Supernova II. Not for the first Supernova."
 };let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
 function tr(s){if(lang==='fr'||typeof s!=='string')return s;if(Object.hasOwn(EN,s))return EN[s];if(s.includes('\n'))return s.split('\n').map(tr).join('\n');for(const[r,v]of forms){const m=r.exec(s);if(m)return v.replace(/\{(\d)\}/g,(_,i)=>tr(m[+i+1]))}return s}
@@ -967,7 +964,7 @@ async function drawFw(){const L=(await all()).filter(x=>x.kind==='os'),off=L.fin
   it('2. OS 2.0 + looper, menu Arp, couleurs et pliage',!off?'Il se fabrique à partir de l’OS officiel : ouvre-le d’abord.':safe?'Prêt. Il n’a tourné qu’en simulation, jamais encore sur un vrai Nova.':'Bloqué tant que l’OS officiel n’a pas été réinstallé avec succès une fois. C’est ta porte de sortie si le looper plante.',el('button',{class:'b red','data-idle':off&&safe?'x':null,disabled:!off||!safe,onclick:async()=>{try{flash({name:'OS 2.0 + looper',data:await makeLooper(off.data,pref.get('boot')==='1'?BEND.boot().b:[])},'looper')}catch(e){fail(e)}}},'Installer…')),
   boots(),
   ...L.filter(x=>x!==off).map(x=>it(x.name,'Ajouté le '+stamp(x.date),el('button',{class:'b alt','data-idle':'x',onclick:()=>flash(x,'other')},'Installer…'),el('button',{class:'b alt',onclick:()=>download('NovaII_'+x.name.replace(/[^\w.-]+/g,'_')+'.syx',join(osMessages(x.data)))},'Fichier'))));setBusy(busy)}
-async function flash(o,what){const hasB=(await all()).some(x=>x.kind==='full'&&x.ok),ck=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{class:'ck'},i,t)]},mod=what!=='official';if(mod&&!sure)return tell('Connecte d’abord le Nova','Avant d’installer un OS modifié, l’application doit reconnaître un Nova II à clavier. Allume-le normalement, clique sur Connecter, puis reviens ici.');const c=[...(sure?[]:[ck('C’est bien un Nova II à clavier, pas un Nova, ni une Supernova.')]),...(what==='looper'?[ck('J’ai compris : cet OS est un projet amateur, essayé seulement en simulation. Je l’installe à mes risques.')]:[]),ck('L’alimentation du Nova est fiable, il ne s’éteint pas tout seul.'),ck('J’ai éteint le Nova, puis rallumé en tenant la touche MUTE de la section Part Edit.'),ck('L’écran affiche « Waiting for midi O/S ».')];
+async function flash(o,what){const hasB=(await all()).some(x=>x.kind==='full'&&x.ok),ck=t=>{const i=el('input',{type:'checkbox'});return[i,el('label',{class:'ck'},i,t)]},mod=what!=='official';if(mod&&!sure)return tell('Connecte d’abord le Nova','Avant d’installer un OS modifié, l’application doit reconnaître un Nova II à clavier. Allume-le normalement, clique sur Connecter, puis reviens ici.');const c=[...(sure?[]:[ck('C’est bien un Nova II à clavier, pas un Nova, ni une Supernova.')]),...(what==='looper'?[ck('Je sais que cet OS est un projet amateur, pas encore essayé sur un vrai Nova.')]:[]),ck('L’alimentation du Nova est fiable, il ne s’éteint pas tout seul.'),ck('J’ai éteint le Nova, puis rallumé en tenant la touche MUTE de la section Part Edit.'),ck('L’écran affiche « Waiting for midi O/S ».')];
  try{await openMidi()}catch(e){return fail(e)}if(!out){const o2=[...access.outputs.values()];out=o2.find(p=>p.id===$('#pout').value)||o2[0]}if(!out)return tell('Aucune interface MIDI','Branche ton interface MIDI à l’ordinateur, puis recommence.');
  const a=await tell('Installer '+o.name,[hasB?null:el('div',{class:'note bad'},'Tu n’as encore aucune sauvegarde complète de tes sons sur cet ordinateur.'),...c.map(x=>x[1]),el('p',{class:'soft'},`Envoi par « ${out.name} ». Compte environ 7 minutes.`)].filter(Boolean),['go','Envoyer','red'],['no','Annuler','alt']);if(a!=='go')return;
  if(c.some(x=>!x[0].checked))return tell('Pas encore','Tous les points doivent être cochés avant l’envoi.');
