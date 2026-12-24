@@ -117,7 +117,9 @@ Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont en
 - Load: the voice program takes 2857 cycles a sample whatever it plays (emulator's count, stalls ignored). With the master tune centred, A = 440 gives about 40650 samples a second: at 120 MHz, 2950 cycles. Clock and margin are guesses, so prefer changing tables to adding code.
 - Never commit the dumped chip programs, the original curve or the logs: they are Novation's.
 
-## Prochaine piste : une petite batterie échantillonnée
+## Écartée : une petite batterie échantillonnée
+Simon n'en veut pas. Les chiffres restent, la place peut servir aux effets.
+
 Dans chaque puce d'effets, Novation n'utilise jamais environ 2300 mots de mémoire X ($2DD-$5FC et $606-$BFF, en simulation, tous effets en marche) : trois octets par mot, donc environ 7000 points de 8 bits, un tiers de seconde à 20 kHz par puce. La puce jouerait, le processeur principal donnerait seulement le départ. Il reste 53 mots de programme avant P:$800.
 
 ## Reste à vérifier
