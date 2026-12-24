@@ -12,14 +12,24 @@ tst b
 tfr x0,b ifeq
 move b,x:$34
 lua (r4)+n4,r3
-move x:(r0+$22),b
-add #>$1a0000,b
+; highs kept at each turn: the more the sound asks to damp them, the fewer. It was the wrong way round once
+move x:(r0+$22),x0
+move #>$6ccccd,b
+sub x0,b
+nop
 move b,x:$35
 move y:(r6)+,y0
 move y:(r6)+,b
 add y0,b #>$660,r0
 asr b r2,r1
 move r2,x:$3d
+; what goes in is softened first (4.6 kHz), so that nothing hisses or pings
+move x:<(r3+$4),a
+sub a,b
+asr b
+add a,b
+nop
+move b,x:<(r3+$4)
 ; the sound is spread out by four all-passes
 move x:(r0)+,x1
 move x:(r0)+,n1

@@ -1,7 +1,7 @@
 #!/bin/bash
 # All quick checks, after simulateur/setup.sh. "run.sh all" adds the 7-minute page test and the long soak.
 cd "$(dirname "$0")/../build"; bad=0
-for t in v3 suite menu bend; do echo "== $t"; ./$t looper_os.bin || bad=1; done
+for t in v3 suite menu bend tempo; do echo "== $t"; ./$t looper_os.bin || bad=1; done
 echo "== upd"; ./upd os.bin looper.mid 0 looper_os.bin
 if [ "$1" = all ]; then echo "== mod"; ./mod looper_os.bin; ./mod looper_os.bin 1; ./mod looper_os.bin 2; echo "== cut"; ./cut os.bin looper.mid 200; echo "== rescue"; ./rescue os.bin n2kos2.mid 0 2 || bad=1; echo "== soak2"; ./soak2 looper_os.bin 20 5; fi
 echo "== bend"; node ../tests/bend.js || bad=1; node ../tests/bend_nova.js || bad=1

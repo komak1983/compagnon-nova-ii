@@ -26,7 +26,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - `source/clips/`: short recordings of the simulated synth, put in the page by `make.py`. Start-up settings: `BEND.boot` lists bytes, `makeLooper` writes them at the addresses in `looper.json` (`at`), and the dirty flags make the synth send them at its first turn.
 - `docs/corde.md`: how to use the string and tube oscillator, French and English. `source/strings.json`: its eleven sounds, ours.
 - `looper/sn2.s`, `looper/build_sn2.py`: Supernova II, keyboard (k) and rack (r): string, tube and Notch filter only. The three chip programs are word for word the Nova II's; addresses found by lining the OS code up. Each effects chip serves 4 parts there, not 3, so our effects are not ported. 10 KB free after its OS, we use 2.7. Boots and passes `simulateur/sn2.cpp`; the app does not offer it yet. OS update key: Part 8 held at power-up.
-- To fix (heard on forums, measured on the official OS in the simulator): one step of a knob keeps the main processor about 9 ms, so clock ticks come up to 10 ms late, and above about 100 steps a second the clock stops until the knob rests. Idea: in `my_pot`, keep only the last value of each knob and leave time between two.
+- Tempo: one step of a knob cost the OS 10 ms, 8 of them to draw the display, so the clock beat up to 10 ms late and stopped when the knob turned fast. `my_lcd` now holds the display back while a knob is handled, `lcd_late` draws it right after a beat. At most 3 to 5 ms late now: `simulateur/tempo.cpp`.
 - `docs/couleur.md`: the "colour" of the oscillators and the folding overdrive. How the audio chips work, what was tried, what Simon decided.
 
 ## Commands

@@ -353,7 +353,31 @@ hush:
 	rts
 
 ; ------------------------------------------------------------- buttons
+lcd_late:
+	mov.b	@ticked:24,r6h
+	sub.b	r6l,r6l
+	mov.b	r6l,@ticked:24
+	mov.b	r6l,@inpot:24
+	mov.b	@lcdlate:24,r6l
+	beq	9f:16
+	push.l	er5
+	push.l	er4
+	mov.l	@MSNOW:24,er5
+	mov.l	@lcdlast:24,er4
+	sub.l	er4,er5
+	pop.l	er4
+	cmp.l	#LCDMAX,er5
+	bcc	1f:16
+	cmp.l	#LCDMS,er5
+	bcs	8f:16
+	mov.b	r6h,r6h
+	beq	8f:16
+1:	pop.l	er5
+	jmp	@OS_LCD:24
+8:	pop.l	er5
+9:	rts
 my_event:
+	jsr	@lcd_late:24
 	jsr	@bend_run:24
 	jsr	@holding:24
 	jsr	@paging:24
@@ -515,7 +539,32 @@ paging:
 	bra	3b:16
 
 ; display refresh, in place of the OS routine when the looper page is on
+; A step of a knob costs the OS 10 ms, 8 of them to draw the display again: the clock waited, the tempo shook. While a knob is being
+; handled, the display is now drawn at most every LCDMS; lcd_late (once per turn of the main loop) draws what was left, right after a
+; beat of the clock, when there is time before the next one.
+	.equ LCDMS,      45
+	.equ LCDMAX,     90
 my_lcd:
+	push.l	er0
+	push.l	er1
+	mov.l	@MSNOW:24,er0
+	mov.b	@inpot:24,r1l
+	beq	1f:16
+	mov.l	@lcdlast:24,er1
+	sub.l	er1,er0
+	cmp.l	#LCDMAX,er0
+	bcc	2f:16
+	mov.b	#1,r0l
+	mov.b	r0l,@lcdlate:24
+	pop.l	er1
+	pop.l	er0
+	rts
+2:	mov.l	@MSNOW:24,er0
+1:	mov.l	er0,@lcdlast:24
+	sub.b	r0l,r0l
+	mov.b	r0l,@lcdlate:24
+	pop.l	er1
+	pop.l	er0
 	push.w	r4
 	push.l	er1
 	push.l	er0
@@ -645,7 +694,9 @@ my_pot:
 	mov.w	e6,e6
 	bne	1f:16
 	rts
-1:	mov.b	@latch:24,r5l
+1:	mov.b	#1,r5l
+	mov.b	r5l,@inpot:24
+	mov.b	@latch:24,r5l
 	beq	7f:16
 	cmp.b	#POT_DATA1,r6l
 	beq	2f:16
@@ -2320,6 +2371,8 @@ t_loop4: .asciz	"Loop 4 bars"
 ; ------------------------------------------------------------- clock
 my_tick:
 	SAVEALL
+	mov.b	#1,r0l
+	mov.b	r0l,@ticked:24
 	mov.l	@MSNOW:24,er0
 	mov.l	er0,@lastms:24
 	mov.b	#1,r0l
@@ -2665,6 +2718,11 @@ code:	.word 0
 muted:	.space 6
 menu:	.byte 0		; 1 = our arpeggiator menu is on the screen
 mpg:	.byte 0
+inpot:	.byte 0		; a knob is being handled
+lcdlate:	.byte 0		; the display waits to be drawn
+ticked:	.byte 0		; the clock has just beaten
+	.balign 4
+lcdlast:	.long 0		; when it was last drawn
 mdirty:	.byte 0
 mswal:	.byte 0
 msw:	.byte 0xFF
