@@ -24,7 +24,7 @@ Couleurs : Original, Metal, Glass, Voice, Hollow, Hoarse, Dirty, Extreme, User (
 La puce joue « phase × courbe ». Quand Harden est à 50, elle lit la courbe exactement une fois par demi-onde : la courbe peut alors être l'onde entière, et non plus seulement son bord. **Le Nova fait de la table d'ondes sans une instruction de plus.**
 - Une table, c'est huit ondes. **Table** : Amount choisit la position. **Table up** : la note parcourt la table, comme Bloom. **Table dn** : l'inverse, comme Settle.
 - Harden étire et tord l'onde : à 50 elle est juste, ailleurs elle devient autre chose. Une enveloppe sur Harden donne un mouvement note par note.
-- Le Nova démarre avec la table Voyelles. L'application en envoie d'autres : cinq toutes faites, une au hasard, ou un fichier .wav (une onde, ou des ondes de 2048 points).
+- Le Nova démarre avec la table Voyelles. L'application en envoie d'autres : cinq toutes faites, une au hasard, ou un fichier son : une onde seule, des ondes de 2048 points, ou un vrai son de moins de six secondes. Dans ce dernier cas, l'application cherche sa hauteur et relève ses harmoniques à huit instants : la note refait le chemin du son, à sa propre hauteur.
 - Limites : 32 harmoniques, et au-dessus d'environ 1200 Hz la puce ne lit plus toute la courbe, l'onde change. Une onde faite seulement d'harmoniques aigus est faible : on la pousse jusqu'à trois fois, son milieu s'aplatit un peu.
 
 ## Le pliage
@@ -116,6 +116,9 @@ Pas réussi : accorder les lignes de la réverbe comme des cordes. Elles sont en
 - Overdrive: a = 1 - d(1-|s|), d = 1 - ((127-knob)/128)²; a is doubled until it reaches 0.5 to 1, that picks a word of Y:$600-$7FF, Novation's being 1/(4a). m6 wraps the address in 512 words.
 - Load: the voice program takes 2857 cycles a sample whatever it plays (emulator's count, stalls ignored). With the master tune centred, A = 440 gives about 40650 samples a second: at 120 MHz, 2950 cycles. Clock and margin are guesses, so prefer changing tables to adding code.
 - Never commit the dumped chip programs, the original curve or the logs: they are Novation's.
+
+## Prochaine piste : une petite batterie échantillonnée
+Dans chaque puce d'effets, Novation n'utilise jamais environ 2300 mots de mémoire X ($2DD-$5FC et $606-$BFF, en simulation, tous effets en marche) : trois octets par mot, donc environ 7000 points de 8 bits, un tiers de seconde à 20 kHz par puce. La puce jouerait, le processeur principal donnerait seulement le départ. Il reste 53 mots de programme avant P:$800.
 
 ## Reste à vérifier
 - Sur un vrai Nova : tout. En simulation, réécrire la courbe sans arrêt avec six boucles retarde l'horloge de 1,5 ms au pire ; 3 ms avec Bloom.

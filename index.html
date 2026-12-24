@@ -85,8 +85,8 @@ main.wide{max-width:1560px;padding:14px}
   <div class="row"><b>Façon de plier</b><button class="b alt" data-k="0">Net</button><button class="b alt" data-k="1">Fold 1</button><button class="b alt" data-k="2">Fold 2</button><button class="b alt" data-k="3">Fold 3</button><button class="b alt" data-k="4">Cassé</button><button class="b alt" data-k="5">Troué</button><small>Tous sauf Net existent aussi sur le Nova : c’est son bouton Overdrive qui dose, et l’effet Distorsion pour tout l’accord. Net ne s’entend qu’ici.</small></div>
   <div class="row" style="margin-top:12px"><b>Notre effet</b><button class="b alt" data-e="0">Aucun</button><button class="b alt" data-e="1">Lo-fi</button><button class="b alt" data-e="2">Ring</button><button class="b alt" data-e="3">Sub</button><label class="row">Force <input type="range" min="0" max="127" id="beffa" style="accent-color:var(--led)"> <span id="beffav"></span></label><small>Un programme à nous, ajouté aux puces d’effets du Nova.</small></div>
  </div>
- <div class="card"><h2>Table d’ondes</h2><p>Ici, la courbe devient l’onde entière. Une table, c’est huit ondes ; la position glisse de l’une à l’autre.</p>
-  <div class="row" id="btabs"><button class="b alt" data-t="voyelles">Voyelles</button><button class="b alt" data-t="ouverture">Ouverture</button><button class="b alt" data-t="orgue">Orgue</button><button class="b alt" data-t="sirene">Sirène</button><button class="b alt" data-t="cloches">Cloches</button><button class="b red" id="btluck">Au hasard</button><label class="b alt">Ouvrir un .wav<input type="file" id="btopen" accept=".wav" hidden></label></div>
+ <div class="card"><h2>Table d’ondes</h2><p>Ici, la courbe devient l’onde entière. Une table, c’est huit ondes ; la position glisse de l’une à l’autre. « Ouvrir un son » en fabrique une à partir de ta voix ou de n’importe quel petit son tenu.</p>
+  <div class="row" id="btabs"><button class="b alt" data-t="voyelles">Voyelles</button><button class="b alt" data-t="ouverture">Ouverture</button><button class="b alt" data-t="orgue">Orgue</button><button class="b alt" data-t="sirene">Sirène</button><button class="b alt" data-t="cloches">Cloches</button><button class="b red" id="btluck">Au hasard</button><label class="b alt">Ouvrir un son<input type="file" id="btopen" accept="audio/*,.wav" hidden></label></div>
   <div class="row" style="margin-top:12px"><b>La position</b><button class="b alt" data-r="0">Ne bouge pas</button><button class="b alt" data-r="1">Monte avec la note</button><button class="b alt" data-r="2">Descend</button><label class="row">Position <input type="range" min="0" max="127" id="bpos" style="accent-color:var(--led)"> <span id="bposv"></span></label></div>
   <p class="soft" style="margin-top:10px"><small>Laisse Harden à 50 : c’est là que l’onde est juste. Bouge-le, elle s’étire et se tord.</small></p></div>
  <div class="card">
@@ -539,13 +539,11 @@ const EN={
 "Un programme à nous, ajouté aux puces d’effets du Nova.": "A program of our own, added to the Nova's effects chips.",
 "Force": "Amount",
 "Table d’ondes": "Wavetable",
-"Ici, la courbe devient l’onde entière. Une table, c’est huit ondes ; la position glisse de l’une à l’autre.": "Here the curve becomes the whole wave. A table is eight waves; the position glides from one to the next.",
 "Voyelles": "Vowels",
 "Ouverture": "Opening",
 "Orgue": "Organ",
 "Sirène": "Siren",
 "Cloches": "Bells",
-"Ouvrir un .wav": "Open a .wav",
 "La position": "The position",
 "Ne bouge pas": "Stays still",
 "Monte avec la note": "Rises with the note",
@@ -560,7 +558,6 @@ const EN={
 "Une table au hasard. S’il te plaît, enregistre-la : elle ne reviendra pas.": "A random table. If you like it, save it: it will not come back.",
 "Choisis d’abord une table.": "Choose a table first.",
 "Table ouverte. Harden est à 50 : c’est là que l’onde est juste.": "Table opened. Harden is at 50: that is where the wave is right.",
-"Ce fichier n’est pas une table d’ondes : il faut un .wav court, une onde seule ou des ondes de 2048 points.": "This file is not a wavetable: it takes a short .wav, a single wave or waves of 2048 points.",
 "Boucle": "Loop",
 "Coupée": "Off",
 "Sorties principales": "Main outputs",
@@ -569,7 +566,13 @@ const EN={
 "Le son qui sort revient dans l’entrée audio. Il faut un son dont un oscillateur est sur « Entrée audio 1 ». Volume bas, sans casque.": "What goes out comes back into the audio input. It takes a sound with an oscillator set to \"Audio input 1\". Low volume, no headphones.",
 "Boucle coupée.": "Loop off.",
 "La boucle est fermée. Monte doucement : elle peut hurler d’un coup.": "The loop is closed. Turn it up slowly: it can scream all at once.",
-"Cette boucle existe seulement dans le Nova, quand il suit.": "This loop only exists in the Nova, when it follows."
+"Cette boucle existe seulement dans le Nova, quand il suit.": "This loop only exists in the Nova, when it follows.",
+"Ouvrir un son": "Open a sound",
+"Ici, la courbe devient l’onde entière. Une table, c’est huit ondes ; la position glisse de l’une à l’autre. « Ouvrir un son » en fabrique une à partir de ta voix ou de n’importe quel petit son tenu.": "Here the curve becomes the whole wave. A table is eight waves; the position glides from one to the next. \"Open a sound\" makes one from your voice or any short held sound.",
+"Ce son n’a pas de hauteur claire : j’en ai gardé la couleur, pas les notes.": "This sound has no clear pitch: I kept its colour, not its notes.",
+"J’ai pris les six premières secondes. Tiens une note : elle refait le chemin du son.": "I took the first six seconds. Hold a note: it follows the path of the sound.",
+"Ton son est devenu une table. Tiens une note : elle refait le chemin du son.": "Your sound has become a table. Hold a note: it follows the path of the sound.",
+"Je n’arrive pas à lire ce fichier. Essaie un petit .wav ou .mp3.": "I cannot read this file. Try a short .wav or .mp3."
 };let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
 function tr(s){if(lang==='fr'||typeof s!=='string')return s;if(Object.hasOwn(EN,s))return EN[s];if(s.includes('\n'))return s.split('\n').map(tr).join('\n');for(const[r,v]of forms){const m=r.exec(s);if(m)return v.replace(/\{(\d)\}/g,(_,i)=>tr(m[+i+1]))}return s}
@@ -820,9 +823,17 @@ const BEND=(()=>{const N=1012,L=.822,E=(i,t)=>Math.exp(-i/t),C=(i,p)=>Math.cos(2
   sirene:()=>F8((t,k)=>(k===1?.5:0)+Math.exp(-(((k-1-t*13)/1.1)**2))),
   cloches:()=>F8((t,k)=>[[1,.8],[4,1],[7,.8],[9,.7],[11,.6],[14,.5]].reduce((s,[h,a],i)=>s+(k===h?a*(.5+.5*Math.cos(6.3*(t*(1+i*.4)+i*.27))):0),k===1?.2:0))};
  const luck=(r=Math.random)=>{const a=Array.from({length:3},()=>Array.from({length:32},(_,k)=>r()<.35+.6/(k+1)?r()/(k+1)**(.2+r()*.6):0));return F8((t,k)=>{const j=t<.5?0:1,u=t*2-j;return a[j][k-1]*(1-u)+a[j+1][k-1]*u+(k===1?.3:0)})};
- // a sound file: a table made of waves of 2048 points if it can be cut that way, else a single wave
- const fromSound=x=>{const size=x.length>=4096&&x.length%2048===0?2048:x.length,n=Math.floor(x.length/size);
-  return Array.from({length:8},(_,i)=>{const o=Math.round(i/7*(n-1))*size;return Array.from({length:32},(_,k)=>{let s=0,c=0;for(let j=0;j<size;j++){const w=2*Math.PI*(k+1)*j/size;s+=x[o+j]*Math.sin(w);c+=x[o+j]*Math.cos(w)}return Math.hypot(s,c)/size})})};
+ // a sound file: waves of 2048 points if it is cut that way, a single wave if it is short, else a real sound: its harmonics at eight moments
+ const fromWaves=(x,size)=>{const n=Math.floor(x.length/size);return Array.from({length:8},(_,i)=>{const o=Math.round(i/7*(n-1))*size;return Array.from({length:32},(_,k)=>{let s=0,c=0;for(let j=0;j<size;j++){const w=2*Math.PI*(k+1)*j/size;s+=x[o+j]*Math.sin(w);c+=x[o+j]*Math.cos(w)}return Math.hypot(s,c)/size})})};
+ // pitch of a piece: how much it looks like itself a little later. 0 when it has none
+ const pitch=(x,o,rate)=>{const W=Math.round(rate*.03),lo=Math.floor(rate/900),hi=Math.ceil(rate/55),r=new Float64Array(hi+2);if(o+W+hi+2>x.length)o=Math.max(0,x.length-W-hi-2);let top=0;
+  for(let L=lo;L<=hi+1;L++){let a=0,b=1e-12,c=1e-12;for(let i=0;i<W;i++){const p=x[o+i]||0,q=x[o+i+L]||0;a+=p*q;b+=p*p;c+=q*q}r[L]=a/Math.sqrt(b*c);top=Math.max(top,r[L])}
+  if(top<.6)return 0;for(let L=lo+1;L<=hi;L++)if(r[L]>top*.93&&r[L]>=r[L-1]&&r[L]>=r[L+1]){const d=r[L-1]-2*r[L]+r[L+1];return rate/(L+(d?(r[L-1]-r[L+1])/(2*d):0))}return 0};
+ const fromVoice=(x,rate)=>{const B=Math.round(rate*.01),n=Math.floor(x.length/B),lev=Array.from({length:n},(_,i)=>{let s=0;for(let j=0;j<B;j++)s+=x[i*B+j]**2;return Math.sqrt(s/B)}),m=Math.max(...lev);let a=0,b=n-1;while(a<n-1&&lev[a]<m*.12)a++;while(b>a&&lev[b]<m*.12)b--;
+  const at=Array.from({length:8},(_,i)=>Math.round((a+(b-a)*(.04+.92*i/7))*B)),f=at.map(o=>pitch(x,o,rate)),known=f.filter(v=>v).sort((p,q)=>p-q),mid=known.length>1?known[known.length>>1]:110;
+  return{pitched:known.length>3,frames:at.map((o,i)=>{const f0=f[i]&&f[i]>mid*.6&&f[i]<mid*1.7?f[i]:mid,L=Math.round(rate/f0*5),q=Math.max(0,Math.min(x.length-L,o-(L>>1)));
+   return Array.from({length:32},(_,k)=>{const w=2*Math.PI*f0*(k+1)/rate;if(f0*(k+1)>rate*.45)return 0;let s=0,c=0;for(let j=0;j<L&&q+j<x.length;j++){const v=x[q+j]*(.5-.5*Math.cos(2*Math.PI*j/L));s+=v*Math.sin(w*j);c+=v*Math.cos(w*j)}return Math.hypot(s,c)/L})})}};
+ const fromSound=(x,rate=44100)=>x.length>=4096&&x.length%2048===0&&x.length<=2048*256?{waves:true,frames:fromWaves(x,2048)}:x.length<=2048?{waves:true,frames:fromWaves(x,x.length)}:fromVoice(x,rate);
  return{N,M,chance,TOUR,TABLES,table,at,full,luck,fromSound}})();
 if(typeof document!=='undefined'){
  const N=BEND.N,cv=$('#bcurve'),wv=$('#bwave'),S={m:'metal',mat:BEND.M.metal.slice(),dose:100,harden:64,fold:0,kind:0,dist:0,eff:0,effa:64,loop:0,loopa:32,filt:0,tab:null,tabn:'',pos:0,ride:0,wave:0,move:2,vol:80};let ctx=null,node=null,playing=false,told2='',msgs=0;
@@ -875,9 +886,12 @@ if(typeof document!=='undefined'){
  document.querySelectorAll('#btabs [data-t]').forEach(b=>b.onclick=()=>{setTab(BEND.table(BEND.TABLES[b.dataset.t]()),b.dataset.t);show();say(told[b.dataset.t])});
  $('#btluck').onclick=()=>{setTab(BEND.table(BEND.luck()),'');show();say('Une table au hasard. S’il te plaît, enregistre-la : elle ne reviendra pas.')};
  document.querySelectorAll('#t-bend [data-r]').forEach(b=>b.onclick=()=>{S.ride=+b.dataset.r;if(isT())setPos();else say('Choisis d’abord une table.');show()});
- $('#btopen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const x=readWav(new Uint8Array(await f.arrayBuffer()));if(x.length<16||x.length>2048*512)throw 0;const a=BEND.fromSound(x);if(!a.some(w=>w.some(v=>v>1e-5)))throw 0;setTab(BEND.table(a),'');show();say('Table ouverte. Harden est à 50 : c’est là que l’onde est juste.')}catch(_){say('Ce fichier n’est pas une table d’ondes : il faut un .wav court, une onde seule ou des ondes de 2048 points.')}};
- const readWav=d=>{const v=new DataView(d.buffer,d.byteOffset,d.length),id=o=>String.fromCharCode(...d.slice(o,o+4));if(id(0)!=='RIFF'||id(8)!=='WAVE')throw 0;let o=12,F=null;while(o+8<=d.length){const n=v.getUint32(o+4,true),b=o+8;if(id(o)==='fmt '){F={k:v.getUint16(b,true),c:v.getUint16(b+2,true),w:v.getUint16(b+14,true)/8};if(F.k===0xFFFE)F.k=v.getUint16(b+24,true)}
-   else if(id(o)==='data'&&F&&F.c&&F.w){const N=Math.floor(Math.min(n,d.length-b)/(F.w*F.c)),x=new Float64Array(N);if(N>2048*512)throw 0;for(let i=0;i<N;i++){const q=b+i*F.w*F.c;x[i]=F.k===3?(F.w===8?v.getFloat64(q,true):v.getFloat32(q,true)):F.w===1?(d[q]-128)/128:F.w===2?v.getInt16(q,true)/32768:F.w===3?(v.getUint16(q,true)|v.getInt8(q+2)<<16)/8388608:v.getInt32(q,true)/2147483648;if(!Number.isFinite(x[i]))throw 0}return x}o=b+n+(n&1)}throw 0};
+ $('#btopen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>3e7)throw 0;const d=new Uint8Array(await f.arrayBuffer());let x,rate;
+  try{({x,rate}=readWav(d))}catch(_){const c=new OfflineAudioContext(1,1,44100),b=await c.decodeAudioData(d.buffer.slice(0));x=Float64Array.from(b.getChannelData(0));rate=b.sampleRate} // mp3 and others: the browser reads them
+  const cut=x.length>rate*6;if(cut)x=x.slice(0,Math.round(rate*6));if(x.length<16)throw 0;const a=BEND.fromSound(x,rate);if(!a.frames.some(w=>w.some(v=>v>1e-5)))throw 0;const own=S.m!=='table';setTab(BEND.table(a.frames),'');if(!a.waves&&own&&!S.ride){S.ride=1;setPos()}show();
+  say(a.waves?'Table ouverte. Harden est à 50 : c’est là que l’onde est juste.':!a.pitched?'Ce son n’a pas de hauteur claire : j’en ai gardé la couleur, pas les notes.':cut?'J’ai pris les six premières secondes. Tiens une note : elle refait le chemin du son.':'Ton son est devenu une table. Tiens une note : elle refait le chemin du son.')}catch(_){say('Je n’arrive pas à lire ce fichier. Essaie un petit .wav ou .mp3.')}};
+ const readWav=d=>{const v=new DataView(d.buffer,d.byteOffset,d.length),id=o=>String.fromCharCode(...d.slice(o,o+4));if(id(0)!=='RIFF'||id(8)!=='WAVE')throw 0;let o=12,F=null;while(o+8<=d.length){const n=v.getUint32(o+4,true),b=o+8;if(id(o)==='fmt '){F={k:v.getUint16(b,true),c:v.getUint16(b+2,true),r:v.getUint32(b+4,true),w:v.getUint16(b+14,true)/8};if(F.k===0xFFFE)F.k=v.getUint16(b+24,true)}
+   else if(id(o)==='data'&&F&&F.c&&F.w){const N=Math.floor(Math.min(n,d.length-b)/(F.w*F.c)),x=new Float64Array(N);for(let i=0;i<N;i++){const q=b+i*F.w*F.c;x[i]=F.k===3?(F.w===8?v.getFloat64(q,true):v.getFloat32(q,true)):F.w===1?(d[q]-128)/128:F.w===2?v.getInt16(q,true)/32768:F.w===3?(v.getUint16(q,true)|v.getInt8(q+2)<<16)/8388608:v.getInt32(q,true)/2147483648;if(!Number.isFinite(x[i]))throw 0}if(!(F.r>3000))throw 0;return{x,rate:F.r}}o=b+n+(n&1)}throw 0};
  // draw on the curve
  let last=null;const at=e=>{const r=cv.getBoundingClientRect();return[Math.max(1,Math.min(N-1,Math.round((e.clientX-r.left)/r.width*(N-1)))),Math.max(-.98,Math.min(.98,(r.height/2-(e.clientY-r.top))/(r.height/2-8)))]};
  const ink=p=>{const[a,b]=last[0]<p[0]?[last,p]:[p,last];for(let i=a[0];i<=b[0];i++)S.mat[i]=(b[0]===a[0]?p[1]:a[1]+(b[1]-a[1])*(i-a[0])/(b[0]-a[0]))*Math.min(1,i/12);last=p;later()};
