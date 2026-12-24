@@ -2747,6 +2747,8 @@ lcode:	.space 6*NLANE*2
 active:	.space 6*NACT*4
 	.balign 4
 	.global muted, lcode, lanes, touched, utype, npend, pendv, lastv, holdbtn, page, qset, paused
+	.balign 4
+cuser:	.fill 2*NSHAPE,1,0	; the owner's curve: in the file, so that the app can put one there (start-up settings)
 ; Not in the OS file: only read once the counters above say so.
 	.section .bss
 	.balign 4
@@ -2756,7 +2758,6 @@ ulanes:	.space NLANE*MAXT
 ucode:	.space NLANE*2
 tmp:	.space MAXT
 	.balign 4
-cuser:	.space 2*NSHAPE
 ceff:	.space 2*257
 calive:	.space 2*NSHAPE
 apos:	.space 12			; how far each voice chip has travelled, in ms

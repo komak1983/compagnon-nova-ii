@@ -9,10 +9,11 @@ static int bad=0;static void ck(bool c,const std::string&n){printf("%s %s\n",c?"
 struct T:Rig{
  struct Chip{u32 w=0,a=0;bool addr=false,rd=false,known=false;std::map<u32,u32> y,x,p;} ch[16];u64 words=0,stray=0;
  std::function<void(u32,u8)> old;
- T(const char*f):Rig(f){old=b->misc.wr;b->misc.wr=[&](u32 a,u8 v){old(a,v);if(a<0x800000)return;int s=a&15,r=(a>>16)&7;auto&c=ch[s];
+ T(const char*f):Rig(f){for(auto[a,v]:boot)take(a,v);boot.clear();logboot=false;old=b->misc.wr;b->misc.wr=[&](u32 a,u8 v){old(a,v);take(a,v);};}
+ void take(u32 a,u8 v){if(a<0x800000)return;int s=a&15,r=(a>>16)&7;auto&c=ch[s];
    if(r==0){if(v&8)c.addr=true;}
    else if(r==5)c.w=(c.w&0xffff)|v<<16;else if(r==6)c.w=(c.w&0xff00ff)|v<<8;
-   else if(r==7){c.w=(c.w&0xffff00)|v;if(c.addr){c.addr=false;c.rd=c.w>>23;c.a=c.w&0xffff;c.known=true;if(s>0&&s<7&&(c.w>>16)==0x81)c.p[c.w&0x7fff]=c.x[0x47f];}else if(c.known&&!c.rd){u32 q=c.a&0x7fff;if(c.a&0x8000)c.y[q]=c.w;else{c.x[q]=c.w;if(s>7&&q==0x47)c.p[c.w]=c.x[0x46];}c.a++;words++;if(q>=0x800&&q<0xC00&&(s<1||s>6))stray++;}}};}
+   else if(r==7){c.w=(c.w&0xffff00)|v;if(c.addr){c.addr=false;c.rd=c.w>>23;c.a=c.w&0xffff;c.known=true;if(s>0&&s<7&&(c.w>>16)==0x81)c.p[c.w&0x7fff]=c.x[0x47f];}else if(c.known&&!c.rd){u32 q=c.a&0x7fff;if(c.a&0x8000)c.y[q]=c.w;else{c.x[q]=c.w;if(s>7&&q==0x47)c.p[c.w]=c.x[0x46];}c.a++;words++;if(q>=0x800&&q<0xC00&&(s<1||s>6))stray++;}}}
  void sx(std::vector<u8> q,int gap=5120){std::vector<u8> m{0xf0,0,0x20,0x29,1,0x23,0x7f,0x60};m.insert(m.end(),q.begin(),q.end());m.push_back(0xf7);for(u8 y:m){b->m.periph().receive(0,y);run(gap/16000.0);}}
  void curve(const std::vector<int>&p){for(int h=0;h<2;h++){std::vector<u8> q{(u8)h};int s=0;for(int i=0;i<127;i++){int v=(p[h*127+i]>>2)+8192;q.push_back(v>>7);q.push_back(v&127);s+=(v>>7)+(v&127);}q.push_back(s&127);sx(q);}}
  double at(int c,int i){auto it=ch[c].y.find(0x800+i);if(it==ch[c].y.end())return 99;int v=it->second;if(v>>23)v-=1<<24;return v/8388608.0;}
@@ -97,13 +98,20 @@ int main(int c,char**v){const char*f=v[1];power_up(f);auto str=[](double x){char
   auto n0=note(9),l0=note(3);r.sx({6,2});r.run(20);auto n1=note(9),l1=note(3);std::vector<int> want;for(int i=0;i<9;i++)want.push_back(r.s16(S_filters+18+2*i));auto sh=[](std::vector<int>&v){std::string s;for(int x:v)s+=std::to_string(x)+" ";return s;};
   ck(n1==want,"Notch devient Vowel : "+sh(n1));ck(l0==l1&&l0.size()==9,"les autres filtres ne changent pas : "+sh(l1));r.sx({6,0});r.run(20);auto n2=note(9);ck(n2==n0&&n0[0]==3&&n0[3]==16384&&n0[8]==16384,"Normal : le Notch de Novation : "+sh(n2));}
  // the page
+ {auto img=slurp(f);auto set=[&](u32 a,std::vector<int> v){for(int x:v)img[a++]=x;}; // start-up settings written in the file: the chips must end up as with the same settings sent by MIDI
+  set(S_cmat,{8,120,1});for(int i=0;i<254;i++){int v=(i*37%200-100)*100;set(S_cuser+2*i,{(v>>8)&255,v&252});}set(S_dtype,{2,127,1});set(S_xtype,{1,127,1});set(S_rtype,{1,80,1});set(S_tkind,{1,90,1});set(S_htype,{1,100,1});set(S_stype,{1,70,1});set(S_etype,{2,52,1});set(S_ftype,{2});set(S_omode,{1});
+  const char*g="boot_test.bin";FILE*o=fopen(g,"wb");fwrite(img.data(),1,img.size(),o);fclose(o);
+  Rig::logboot=true;T x(g);T y(f);x.tap(24);x.run(4000);y.tap(24);y.run(3000);std::vector<int> cu;for(int i=0;i<254;i++)cu.push_back((int16_t)((i*37%200-100)*100&0xfffc));y.curve(cu);for(auto q:std::vector<std::vector<u8>>{{2,8,120},{4,2,127},{5,1,127},{10,1,80},{11,1,90},{12,1,100},{13,1,70},{7,2,52},{6,2},{14,1}}){y.sx(q);y.run(30);}y.run(1000);
+  int n=0,bad=0;for(int c=1;c<10;c++)if(c!=7){if(x.ch[c].p!=y.ch[c].p){bad++;printf("   puce %d : programme different\n",c);}for(auto&[a,w]:y.ch[c].y)if(a>=0x600&&a<0xc00){n++;if(!x.ch[c].y.count(a)||x.ch[c].y[a]!=w)bad++;}if(c>7)for(auto&[a,w]:y.ch[c].x)if(a>=0x34&&a<0x46){n++;if(!x.ch[c].x.count(a)||x.ch[c].x[a]!=w)bad++;}}
+  ck(n>7000&&!bad,"reglages de demarrage : memes puces qu'en MIDI, "+std::to_string(n)+" mots, "+std::to_string(bad)+" differents");
+  auto ec=[&](T&r){return std::vector<int>{r.b->r8(S_ftype),r.b->r8(S_omode),r.b->r8(S_cdirty),r.b->r8(S_rtype)};};ck(ec(x)==ec(y)&&ec(x)[0]==2&&ec(x)[2]==0,"et les memes choix");x.keyev(60,100);x.run(100);x.keyev(60,0x80);x.run(200);remove(g);}
  for(int mode:{0,1}){T r(f);r.tap(mode?101:24);r.run(300);u32 so=0x5CB46+0x11E*6*mode;for(int o:{22,56,90})r.b->w8(so+o,o==22?3:o==56?13:23);
   auto w=[&](int k){r.tap(k);r.run(100);r.tap(76);r.run(300);return r.l(1);};std::string a=w(68);
   r.sx({14,1,0});r.run(200);std::string b=w(68),c=w(66);r.b->w8(so+90,22);w(66);std::string t=w(68);r.sx({14,0,0});r.run(200);w(66);std::string t0=w(68);r.b->w8(so+90,23);w(66);std::string d=w(68);
   ck(a=="     Audio input (2)"&&b=="              String"&&d==a&&c.find("String")==std::string::npos&&t=="                Tube"&&t0=="     Audio input (1)",std::string(mode?"Program":"Performance")+", nom de l'onde : ["+a+"] ["+b+"] ["+c+"] ["+d+"]");}
  for(int mode:{0,1}){T r(f);r.tap(mode?101:24);r.run(300);r.tap(112);r.run(300);std::string flt=r.l(0);bool n0=r.led(87),p0=r.led(127);r.tap(112);r.run(200);r.tap(100);r.run(400);ck(r.l(0).substr(0,12)=="Harden level",std::string(mode?"Program":"Performance")+" : page Harden");ck(r.led(87),"Page suivante allumee");
   r.tap(87);r.run(300);printf("   %s|%s\n",r.l(0).c_str(),r.l(1).c_str());ck(r.l(0)=="Colour (all)Original"&&r.l(1)=="Amount           127","page Couleur");ck(r.led(87)&&r.led(127),"les deux boutons Page allumes");
-  const char*N[]={"Original","Metal","Glass","Voice","Hollow","Hoarse","Dirty","Extreme","User","Bloom","Settle","Table","Table up","Table dn"};bool ok=true;for(int i=0;i<14;i++){r.turn(0,(i*256+128)/14);std::string w=N[i];ok&=r.l(0).substr(20-w.size())==w&&r.b->r8(S_cmat)==i;}ck(ok,"les quatorze choix");
+  const char*N[]={"Original","Metal","Glass","Voice","Hollow","Hoarse","Dirty","Extreme","User","Bloom","Settle","Table","Table up","Table dn"};bool ok=true;for(int i=0;i<14;i++){r.turn(0,(i*256+128)/14);std::string w=N[i];for(int z=0;z<9&&r.l(0).substr(20-w.size())!=w;z++)r.run(2);/* not in the middle of a drawing */ok&=r.l(0).substr(20-w.size())==w&&r.b->r8(S_cmat)==i;}ck(ok,"les quatorze choix");
   r.turn(0,45);r.turn(1,64);r.run(500);ck(r.l(1)=="Amount           032"&&r.worst(2,32/128.)<2e-4,"dose au bouton : "+r.l(1)+" ecart "+str(r.worst(2,.25)));
   r.sx({2,4,90});r.run(400);ck(r.l(0)=="Colour (all)  Hollow"&&r.l(1)=="Amount           090","un message MIDI met l'ecran a jour");
   r.tap(87);r.run(300);ck(r.l(0)=="Overdrive all Normal"&&r.l(1)=="Amount           127"&&r.led(87)&&r.led(127),"page Overdrive : ["+r.l(0)+"]");r.pos[0]=r.pos[1]=128;bool o2=true;const char*F[]={"Normal","Fold 1","Fold 2","Fold 3","Broken","Holes"};for(int i:{0,1,2,3,4,5}){r.turn(0,(i*256+128)/6);o2&=r.l(0).substr(20-strlen(F[i]))==F[i]&&r.b->r8(S_dtype)==i;}ck(o2,"les six choix");r.turn(1,64);ck(r.b->r8(S_damt)==32,"dose du pliage");r.tap(87);r.run(200);ck(r.l(0)=="Distortion allNormal","page Distortion : ["+r.l(0)+"]");r.pos[0]=r.pos[1]=128;r.turn(0,64);r.turn(1,80);ck(r.l(0)=="Distortion allFold 1"&&r.b->r8(S_xamt)==40,"distorsion au bouton");
