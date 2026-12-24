@@ -42,7 +42,7 @@ wheel_seen:
 	cmp.b	#1,r0l
 	beq	9f:16
 	mov.b	#1,r0h
-; r0h = 1 the wheel, 2 the pressure: on the display, from the first page
+; r0h = 1 the wheel, 2 the pressure, 3 the start-up picture: on the display, from the first page
 wheel_on:
 	mov.b	r0h,@wshow:24
 	mov.l	@MSNOW:24,er0
@@ -102,7 +102,15 @@ touch_turn:
 mod_turn:
 	push.l	er0
 	push.l	er1
-	jsr	@touch_turn:24
+	mov.b	@booted:24,r0l		; first turn after power-up: Simon's signature
+	bne	7f:16
+	mov.b	#1,r0l
+	mov.b	r0l,@booted:24
+	mov.l	@MSNOW:24,er0
+	mov.l	er0,@wtime:24
+	mov.b	#3,r0h
+	jsr	@wheel_on:24
+7:	jsr	@touch_turn:24
 	jsr	@knob_turn:24
 	mov.b	@wshow:24,r0l
 	beq	8f:16
@@ -153,6 +161,9 @@ wheel_draw:
 	adds	#1,er6
 	dec.b	r0l
 	bne	1b:16
+	mov.b	@wshow:24,r0l
+	cmp.b	#3,r0l
+	beq	logo:16
 	jsr	@cursnd:24
 	mov.l	er4,er5
 	sub.b	r3h,r3h			; connections found
@@ -796,6 +807,7 @@ koff:	.word	0xFFFF
 wshow:	.byte	0
 wlast:	.byte	0
 kpg:	.byte	0
+booted:	.byte	0
 kpages:	.byte	0
 kpic:	.byte	0
 kp:	.byte	0

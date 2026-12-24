@@ -2847,7 +2847,7 @@ events:	.space 6*NEV*8
 ksnap:	.space 288
 kline:	.space 20
 	.balign 4
-canvas:	.space 160
+canvas:	.space 248
 lanes:	.space 6*NLANE*MAXT
 ulanes:	.space NLANE*MAXT
 ucode:	.space NLANE*2

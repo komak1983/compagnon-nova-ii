@@ -82,8 +82,24 @@ pic_send:
 	mov.w	#0x0102,r4
 	jsr	@OS_DSPADR:24
 	pop.l	er4
-	mov.w	#40,e3
+	mov.w	#62,e3			; characters 1 to 31
 	jmp	@OS_FONTSND:24
+; the start-up picture, over the two lines: instead of the wheel's text
+logo:	mov.l	#logo_txt,er5
+	mov.l	#LCDBUF,er6
+	mov.b	#20,r0l
+1:	mov.b	@(20,er5),r0h
+	mov.b	r0h,@(22,er6)
+	mov.b	@er5+,r0h
+	mov.b	r0h,@er6
+	adds	#1,er6
+	dec.b	r0l
+	bne	1b
+	mov.b	#1,r0l
+	mov.b	r0l,@wpages:24
+	mov.b	r0l,@fdirty:24
+	mov.l	#logo_chr,er4
+	jmp	@pic_send:24
 ; the OS's signs come back when the picture is no longer there
 pic_off:
 	mov.b	@fdirty:24,r0l
@@ -401,4 +417,6 @@ ppk:	.byte	0
 pfall:	.byte	0
 prise:	.byte	0
 fdirty:	.byte	0
+	.balign	4
+	.include "logo.s"
 	.balign	4
