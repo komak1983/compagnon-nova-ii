@@ -98,12 +98,32 @@ btst #$3,x1
 jcs loss
 ; the length of the line: a turn, less what losing the highs takes
 move x:<(r1+$7),b
-; a tube is half as long
 move x:<(r0+$1e),x0
 btst #$0,x0
-asr b ifcs
+jcc whole
+; a tube: half as long, or for a cone up to the reed (slot D, 0 = straight), and the whole turn in slots F and 6
+move x:<(r1+$d),x1
+move x1,a
+tst a
+asr b ifeq
+jeq whole
+move x:<(r1+$8),x0
+move b,a
+asr #$d,a,a
+sub x0,b
+move a1,x0
+move a0,a1
+lsr a
+move x0,x:<(r1+$f)
+move a1,x0
+move x0,x:<(r1+$6)
+move b,x0
+mpy x0,x1,b
+jmp far
+whole:
 move x:<(r1+$8),x0
 sub x0,b
+far:
 add #>$2000,b
 asr #$d,b,b
 nop
@@ -113,6 +133,10 @@ lsr b
 move x0,x:<(r1+$1)
 move b1,x1
 move x1,x:<(r1+$2)
+; a tube remembers other things in the next two
+move x:<(r0+$1e),x0
+btst #$0,x0
+jcs back
 ; what never moves in the string itself, or it would stay there
 move x:<(r1+$4),a
 move x:<(r1+$d),y0
@@ -131,7 +155,9 @@ move x:<(r0+$1d),b
 asl #$5,b,b
 neg b
 add #>$400000,b
-nop
+move x:<(r0+$1e),x0
+btst #$0,x0
+jcs reed
 move b,x0
 mpy x0,x0,b
 nop
@@ -142,6 +168,7 @@ move b,x0
 mpy x0,x1,b
 asl b
 ; what the bow gives back: sync
+bow:
 move x:<(r0+$18),a
 sub #>$020000,a
 asr #$3,a,a
@@ -151,3 +178,20 @@ move a,x:<(r1+$b)
 back:
 move n3,r4
 jmp $5fe
+; a tube: width places the reed. At its end the tube is straight; from there down to the other end the reed moves along a cone, from
+; 0.2 to 0.45 of the way: nearer the tip it squeaks (the note jumps to its third harmonic)
+reed:
+clr a
+cmp #>$080000,b
+jge bent
+move a,x:<(r1+$f)
+jmp place
+bent:
+move #>$67ae14,a
+move b,x0
+move #>$2147ae,x1
+mac -x0,x1,a
+place:
+clr b
+move a,x:<(r1+$d)
+jmp bow

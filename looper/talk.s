@@ -4,6 +4,7 @@
 ; silent word. In silence, with the fall of the bands stopped (4th word of each band's seven, from X:$400), the levels stay where
 ; the main processor writes them: vowels, a phrase sent by the app, or whatever was there (frozen).
 ; Vocoder button held + Data 1: what it hears; Data 2: how the words move on.
+	.equ NBODY,      3		; bodies in vowels.s
 	.equ TKMS,       14		; levels written at most that often
 	.equ NFRAME,     96		; phrase: frames of 42 levels, 4 bits each
 	.equ FSIZE,      21
@@ -140,6 +141,8 @@ talk_turn:
 	beq	5f
 	cmp.b	#3,r0l
 	beq	5f
+	cmp.b	#5,r0l
+	beq	5f
 8:	RESTALL
 9:	rts
 5:	jsr	@tk_where:24		; r2 = place in 1/256 of a frame
@@ -153,6 +156,12 @@ talk_turn:
 ; r3 ms later -> r2 = place, in 1/256 of a frame
 tk_where:
 	mov.b	@tksrc:24,r0l
+	cmp.b	#5,r0l			; a body: always the same place
+	bne	0f
+	mov.b	@tkbody:24,r2h
+	sub.b	r2l,r2l
+	rts
+0:
 	mov.w	#0x0500,r5		; r5h frames, r5l unused; e5 speed: 1/256 of a frame in 1/16 ms
 	mov.w	#16,e5			; vowels: 256 ms each
 	cmp.b	#2,r0l
@@ -210,6 +219,10 @@ tk_write:
 	mov.l	#vowels,er5
 	mov.b	#5,r1h
 	cmp.b	#2,r0l
+	beq	1f
+	mov.l	#bodies,er5
+	mov.b	#NBODY,r1h
+	cmp.b	#5,r0l
 	beq	1f
 	mov.b	@tkframes:24,r1h
 	beq	9f:16
@@ -434,14 +447,14 @@ talk_pot:
 	beq	talk_size:16
 	cmp.b	#POT_RES,r6l
 	beq	talk_width:16
-	mov.b	#51,r0h			; five sources
+	mov.b	#43,r0h			; six sources
 	cmp.b	#POT_DATA1,r6l
 	beq	1f
 	mov.b	#85,r0h			; three ways
 1:	mov.b	r6h,r1l
 	extu.w	r1
 	divxu.b	r0h,r1
-	mov.b	#5,r2l
+	mov.b	#6,r2l
 	cmp.b	#POT_DATA1,r6l
 	beq	2f
 	mov.b	#3,r2l
@@ -453,7 +466,12 @@ talk_pot:
 	bne	4f
 	jsr	@talk_set:24
 	bra	5f
-4:	mov.b	r1l,@tkmove:24
+4:	mov.b	@tksrc:24,r0l
+	cmp.b	#5,r0l
+	bne	41f
+	mov.b	r1l,@tkbody:24
+	bra	5f
+41:	mov.b	r1l,@tkmove:24
 	mov.b	#1,r0l
 	mov.b	r0l,@tkgo:24
 ; what the display says while the button is held
@@ -475,7 +493,15 @@ talk_say:
 	mov.b	@tksrc:24,r0l
 	cmp.b	#2,r0l
 	beq	7f
-	cmp.b	#3,r0l
+	cmp.b	#5,r0l
+	bne	61f
+	mov.l	#t_tkof,er5
+	jsr	@mcopy:24
+	mov.b	@tkbody:24,r0l
+	mov.l	#t_tkbd,er5
+	bsr	tk_name:16
+	bra	8f
+61:	cmp.b	#3,r0l
 	bne	8f
 	mov.b	@tkframes:24,r0l
 	bne	7f
@@ -553,11 +579,18 @@ talk_syx2:
 1:	mov.b	@SYX+10:24,r0l
 	cmp.b	#3,r0l
 	bcc	2f
-	mov.b	r0l,@tkmove:24
+	mov.b	@SYX+9:24,r1l
+	cmp.b	#5,r1l			; a body: which one
+	bne	11f
+	mov.b	r0l,@tkbody:24
+	mov.w	#0xFFFF,r1
+	mov.w	r1,@tklast:24
+	bra	2f
+11:	mov.b	r0l,@tkmove:24
 2:	mov.b	#1,r0l
 	mov.b	r0l,@tkgo:24
 	mov.b	@SYX+9:24,r1l
-	cmp.b	#5,r1l
+	cmp.b	#6,r1l
 	bcc	3f
 	jsr	@talk_set:24
 3:	RESTALL
@@ -569,11 +602,16 @@ t_tksrc: .asciz	"as set   "
 	.asciz	"vowels   "
 	.asciz	"phrase   "
 	.asciz	"(frozen) "
+	.asciz	"the body "
+t_tkof:	.asciz	"of a "
+t_tkbd:	.asciz	"guitar   "
+	.asciz	"cello    "
+	.asciz	"violin   "
 t_tkmove: .asciz "moves by "
 t_tkmv:	.asciz	"note     "
 	.asciz	"itself   "
 	.asciz	"the wheel"
-t_tksize: .asciz	"Mouth (- big)"
+t_tksize: .asciz	"Size  (- big)"
 t_tkwid: .asciz	"Vocoder width"
 t_tkempty: .asciz "none sent yet"
 	.balign	2
@@ -595,4 +633,5 @@ tkheld:	.byte	0
 tkwheel: .byte	0
 tkframes: .byte	0
 tkleft:	.byte	0
+tkbody:	.byte	0
 	.balign	4

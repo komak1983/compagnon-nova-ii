@@ -363,7 +363,14 @@ lcd_late:
 	mov.b	r6l,@inpot:24
 	mov.b	@lcdlate:24,r6l
 	beq	9f:16
-	push.l	er5
+	cmp.b	#1,r6l			; not on the very turn after a knob, a beat may be due, unless it has just come
+	bne	0f:16
+	mov.b	r6h,r6h
+	bne	0f:16
+	inc.b	r6l
+	mov.b	r6l,@lcdlate:24
+	rts
+0:	push.l	er5
 	push.l	er4
 	mov.l	@MSNOW:24,er5
 	mov.l	@lcdlast:24,er4
@@ -776,7 +783,9 @@ my_pot:
 	jsr	@conn_pot:24
 	RESTALL
 	bra	my_pot:16
-15:	mov.b	@latch:24,r5l
+15:	jsr	@step_pot:24		; a step held: how hard, how long
+	bne	my_pot:16
+	mov.b	@latch:24,r5l
 	beq	7f:16
 	cmp.b	#POT_DATA1,r6l
 	beq	2f:16
@@ -1322,7 +1331,11 @@ my_knob:
 	bne	9f:16
 	mov.b	r6l,r1l
 	mov.b	#1,r1h			; code = 1xx
-	mov.b	@state:24,r0l
+	jsr	@step_held:24		; a step is held: this setting is for it alone
+	beq	0f
+	jsr	@step_lock:24
+	bra	9f:16
+0:	mov.b	@state:24,r0l
 	cmp.b	#2,r0l
 	bcs	1f:16
 	jsr	@store:24
@@ -2579,8 +2592,10 @@ run_part:
 11:	mov.w	@er3+,r1
 	beq	13f:16
 	mov.b	@er5,r0l
-	bmi	13f:16
-	mov.b	@tp2:24,r2l		; place = part * 8 + lane
+	bpl	12f
+	cmp.b	#0x80,r0l		; 80 = back to where the knob rests (a step's own setting ends); FF = nothing here
+	bne	13f:16
+12:	mov.b	@tp2:24,r2l		; place = part * 8 + lane
 	shll.b	r2l
 	shll.b	r2l
 	shll.b	r2l
@@ -2590,7 +2605,10 @@ run_part:
 	mov.b	r2l,r1l
 	extu.l	er1
 	add.l	#lastv,er1
-	mov.b	@er1,r2l
+	cmp.b	#0x80,r0l
+	bne	121f
+	mov.b	@(12*NLANE,er1),r0l	; lbase
+121:	mov.b	@er1,r2l
 	cmp.b	r0l,r2l
 	beq	13f:16			; not moving
 	mov.b	r0l,@er1
@@ -2782,7 +2800,7 @@ t_8:	.ascii	" 1/8"
 	.include "conn.s"
 	.include "talk.s"
 	.include "bend.s"
-	.balign 1024		; variables away from the code (emulator requirement)
+	.balign 256		; variables away from the code (emulator requirement)
 ; (these must be right at power-up, so not in .bss, which nothing clears)
 .balign	4
 vums:	.long	0
@@ -2806,6 +2824,10 @@ sthold:	.byte	0
 sttied:	.byte	0
 stto:	.byte	0
 stseen:	.byte	0
+stview:	.byte	0		; first line: 0 the notes, 1 how hard and how long, 2 the knob being set
+stlk:	.byte	0		; knobs (lanes) set for the step held
+stnew:	.byte	0		; one of them is new: 1 + its lane
+stval:	.byte	0
 save7:	.byte	0
 stepon:	.byte	0
 kcdown:	.byte	0
@@ -2958,7 +2980,9 @@ cuser:	.fill 2*NSHAPE,1,0	; the owner's curve: in the file, so that the app can 
 	.equ kctext,	0x338A0		; 44
 	.equ tmp,	0x338D0		; MAXT, 384
 	.equ tkbuf,	0x33B10		; 126, vocoder levels
-	.equ tkshb,	0x33B90		; 126, the same moved. Free from 0x33C10 to 0x34D00
+	.equ tkshb,	0x33B90		; 126, the same moved. 
+	.equ ceff,	0x33C10		; 514
+	.equ calive,	0x33E20		; 508. Free from 0x34020 to 0x34D00
 	.equ dbuf,	0x33A50		; 192
 	.section .bss
 	.balign 4
@@ -2971,8 +2995,6 @@ kos2:	.space 20
 lanes:	.space 6*NLANE*MAXT
 ucode:	.space NLANE*2
 	.balign 4
-ceff:	.space 2*257
-calive:	.space 2*NSHAPE
 apos:	.space 24			; how far each voice chip has travelled, in ms
 ashown:	.space 24			; what it has been given
 aidle:	.space 24			; since when nothing is held on it

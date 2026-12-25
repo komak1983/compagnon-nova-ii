@@ -33,10 +33,29 @@ int main(int c,char**v){T r(v[1]);auto*b=r.b;
  r.tap(61);r.run(100);ck(r.len(0)==384&&r.cnt(0)==22,"bouton 110 : quatre mesures");r.tap(58);r.run(100);
  // what is played is what is written
  {std::vector<std::string> on;double t0=r.t();auto&cp=b->m.cpu();int n=0;std::map<int,int> h;while(r.t()<t0+8000){if(cp.pc()==0x11868&&(cp.er(6)>>8&0xff)&&(cp.er(6)>>24&0xf0)==0x90){n++;h[cp.er(6)>>16&0xff]++;}b->step();}printf("   %d notes en 8 s :",n);for(auto&[a,x]:h)printf(" %d x%d",a,x);puts("");ck(n>=20&&n<=24&&h.count(48)&&h.count(64),"les notes ecrites sont jouees");}
+ // a step's own settings: held + Data 1, Data 2, any knob of the sound
+ {int P=0x5CB46;auto lane=[&](int l,int t){return b->r8(S_lanes+l*384+t);};auto all=[&]{std::string s;for(int t=0;t<96;t+=6){char q[8];sprintf(q,"%02x ",lane(0,t));s+=q;}return s;};
+  r.tap(26);r.run(200);r.loopmode();r.keyev(60,100);r.keyev(60,0x80);r.run(30);for(int s:{0,4,8,12})r.st(s);P+=2*0x11E;int L=2*8*384;auto ln=[&](int t){return b->r8(S_lanes+L+t);};
+  r.btn(44,1);r.pot(32,60);r.pot(32,80);r.run(100);printf("   %s\n",r.scr().c_str());ck(r.ev(2).size()&&b->r8(S_events+2*2048+8+5)==40,"pas 5 tenu + Data 1 : force 40");ck(r.scr().substr(0,20)=="Step 05 v040 len083%","l'ecran le dit");r.pot(33,250);r.run(100);ck(b->r16(S_events+2*2048+8+6)==26,"+ Data 2 : longueur");r.btn(44,0);r.run(100);ck(r.cnt(2)==4,"lache : le pas reste");
+  int c0=40;r.pot(6,2*c0);r.run(500);c0=b->r8(P+211);printf("   coupure du son : %d\n",c0);
+  r.btn(48,1);r.run(900);for(int x=2*c0+6;x<=200;x+=6)r.pot(6,x);r.run(200);printf("   %s\n",r.scr().c_str());ck(r.scr().substr(0,13)=="Filter cutoff","pas 9 tenu + Cutoff : l'ecran montre la valeur");int v=100;for(int i=0;i<8&&ln(48)!=100&&ln(48)!=101;i++)r.run(5);v=ln(48);r.btn(48,0);r.run(200);
+  auto dump=[&]{std::string s;for(int t=0;t<96;t+=6){char q[8];int x=ln(t);sprintf(q,x==255?"-- ":"%d ",x);s+=q;}return s;};
+  ck(ln(48)==v&&ln(54)==0x80&&v>80,"la valeur est au pas 9, le repos au pas 10 : "+dump());ck(b->r8(S_lbase+16)==c0,"au repos : la valeur d'avant ("+std::to_string(b->r8(S_lbase+16))+")");ck(r.cnt(2)==4,"le pas garde sa note");
+  // the engine really gets them, in place
+  auto&cp=b->m.cpu();auto seen=[&](int ms){std::map<int,int> h;double e=r.t()+ms;u32 lp=0;while(r.t()<e){if(cp.pc()==0xC564&&lp!=0xC564){int st=cp.er(6)>>24&255,cc=cp.er(6)>>16&255,x=cp.er(6)>>8&255;if(st==0xB2)h[cc*1000+x]++;}lp=cp.pc();b->step();}return h;};
+  {auto h=seen(2100);std::string s;for(auto&[k,n]:h)s+=std::to_string(k/1000)+"="+std::to_string(k%1000)+" x"+std::to_string(n)+"  ";ck(h.size()==2,"a chaque tour : la valeur puis le retour : "+s);}
+  // neighbour step
+  r.btn(49,1);r.run(900);r.pot(6,190);r.pot(6,60);r.pot(6,50);r.run(100);r.btn(49,0);r.run(200);ck(ln(48)==v&&ln(54)==25&&ln(60)==0x80,"le pas d'a cote a la sienne : "+dump());
+  // a second knob, new rest value when the knob is turned alone
+  r.pot(6,100);r.pot(6,110);r.run(100);ck(b->r8(S_lbase+16)==55,"bouton tourne seul : nouveau repos ("+std::to_string(b->r8(S_lbase+16))+")");
+  r.btn(40,1);r.run(500);r.pot(10,90);r.pot(10,120);r.run(100);r.btn(40,0);r.run(100);ck(b->r16(S_lcode+32+2)&&b->r8(S_lanes+L+384)==60,"deuxieme bouton, autre piste");
+  r.st(8);ck(ln(48)==0x80&&r.cnt(2)==3,"pas 9 vide : ses reglages partent avec : "+dump());
+  r.tap(59);r.run(100);ck(ln(54+96)==25&&ln(60+96)==0x80,"mesure 2 : les reglages sont recopies");
+  r.tap(24);r.run(300);}
  // eighths grid
  b->w8(S_qset,12);r.st(5);ck(b->r8(S_qset)==6,"cale a la croche : repasse a la double croche");
  // another part, then out
- r.tap(26);r.run(300);r.loopmode();r.st(6);ck(r.len(2)==96&&r.cnt(2)==1&&r.cnt(0)>=22,"part 3 : sa propre grille");
+ r.tap(28);r.run(300);r.loopmode();r.st(6);ck(r.len(4)==96&&r.cnt(4)==1&&r.cnt(0)>=22,"part 5 : sa propre grille");
  r.tap(24);r.run(300);ck(r.leds()!=k0,"retour sur la part 1");
  r.tap(81);r.run(400);ck(!r.led(58)&&!r.led(59),"menu ferme : les boutons de mesure s'eteignent");int cn=r.cnt(0);r.tap(41);r.tap(49);r.run(200);ck(r.cnt(0)==cn,"le pave choisit de nouveau les sons ["+r.scr()+"]");
  // recording with keys still works on top

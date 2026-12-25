@@ -20,7 +20,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 
 **Dans le Nova, avec l'OS modifié** (expérimental, essayé seulement sur le Nova simulé) :
 
-- **Mode corde et tube** : l'oscillateur 3 devient une vraie corde, pincée ou frottée à l'archet, ou un tube dans lequel on souffle (clarinette, flûte de Pan). Un par note, avec onze sons prêts à jouer. [Le tuto](docs/corde.md).
+- **Mode corde et tube** : l'oscillateur 3 devient une vraie corde, pincée ou frottée à l'archet, ou un tube dans lequel on souffle (clarinette, flûte de Pan, hautbois, duduk, saxophone). Un par note, avec quatorze sons prêts à jouer. [Le tuto](docs/corde.md).
 - **Un vocodeur qui parle sans micro** : dis une phrase à l'ordinateur, l'application l'envoie au vocodeur du Nova, et le synthé la prononce avec le son que tu joues. Des voyelles aussi, à chaque note ou à la molette. [Comment](docs/vocodeur.md).
 - **Couleur** : une autre matière pour les oscillateurs (Métal, Verre, Voix…), ta propre courbe, ou une matière qui suit la note : elle s'ouvre tant que tu tiens la touche, ou part sauvage et se calme.
 - **Table d'ondes** : la courbe devient l'onde entière, et la position glisse dans une table de huit ondes, à la main ou avec la note. Voyelles, orgue, cloches, au hasard, ou une table tirée de ta voix ou d'un petit son (.wav, .mp3).
@@ -38,7 +38,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Des dessins vivants** : joue une note, et une barre avance sur l'enveloppe ou sur le LFO, là où la note en est vraiment. Le firmware le demande aux puces du son.
 
   ![Une barre avance sur l'enveloppe puis sur le LFO pendant que la note joue, en simulation](docs/img/ecran-vivant.gif)
-- **Un séquenceur 16 pas** : le pavé de choix des sons devient une grille, 16 pas par mesure, 4 mesures, pour chacune des six parts ([mode d'emploi](docs/menu-arp.md)).
+- **Un séquenceur 16 pas** : le pavé de choix des sons devient une grille, 16 pas par mesure, 4 mesures, pour chacune des six parts, avec des réglages propres à chaque pas ([mode d'emploi](docs/menu-arp.md)).
 - **Six vumètres** : dans la page des boucles, chaque part montre ce qu'elle fait (`L` boucle, `A` arpège, `x` coupée) et son volume en direct.
 
   ![Les six parts et leurs vumètres, en simulation](docs/img/vumetres.gif)
@@ -100,7 +100,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 
 **In the Nova, with the modified OS** (experimental, only tried on the simulated Nova):
 
-- **String and tube mode** (physical modelling): oscillator 3 becomes a real string, plucked or bowed, or a tube you blow into (clarinet, pan flute). One per note, with eleven sounds ready to play. [How to](docs/corde.md#the-string-and-tube-mode).
+- **String and tube mode** (physical modelling): oscillator 3 becomes a real string, plucked or bowed, or a tube you blow into (clarinet, pan flute, oboe, duduk, saxophone). One per note, with fourteen sounds ready to play. [How to](docs/corde.md#the-string-and-tube-mode).
 - **A vocoder that speaks with no microphone**: say a sentence to the computer, the app sends it to the Nova's vocoder, and the synth speaks it with the sound you play. Vowels too, at each note or with the wheel. [How](docs/vocodeur.md#the-vocoder-without-a-microphone).
 - **Colour**: another material for the oscillators (Metal, Glass, Voice…), your own curve, or a material that follows the note: it opens as long as you hold the key, or starts wild and settles.
 - **Wavetable synthesis**: the curve becomes the whole wave, and the position glides through a table of eight waves, by hand or with the note. Vowels, organ, bells, random, or a table made from your voice or any short sound (.wav, .mp3).
@@ -118,7 +118,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Living drawings**: play a note, and a bar walks along the envelope or the LFO, where the note really is. The firmware asks the sound chips.
 
   ![A bar walks along the envelope, then the LFO, while the note plays, simulated](docs/img/ecran-vivant.gif)
-- **A 16-step sequencer**: the sound keypad becomes a grid, 16 steps a bar, 4 bars, for each of the six parts.
+- **A 16-step sequencer**: the sound keypad becomes a grid, 16 steps a bar, 4 bars, for each of the six parts, with settings of its own for each step.
 - **Six meters**: on the loop page, each part shows what it does (`L` loop, `A` arpeggio, `x` muted) and its volume, live.
 
   ![The six parts and their meters, simulated](docs/img/vumetres.gif)

@@ -109,7 +109,10 @@ move #>$666666,x0
 cmp x0,a
 tgt x0,a
 add a,b (r4)+
-nop
+; cone or straight? slot F: a whole turn, 0 when the tube is straight (strslow.asm)
+move x:<(r1+$a),a
+tst a
+jne cone
 move b,x1
 ; what the reed feels: what comes back upside down, less the breath
 neg b
@@ -125,6 +128,7 @@ move a,y1
 mac x0,y1,b x:(r1)+,x0
 nop
 move b,x:(r7)-
+heard:
 ; the breath itself is not heard
 move x:<(r1+$6),y1
 sub y1,b (r4)+
@@ -141,3 +145,43 @@ move a,y:(r4)+
 move #$d,n0
 lua (r0)+n0,r0
 jmp $6c7
+; A cone, as in an oboe or a saxophone: all the harmonics. It sounds like a line of a whole turn with the reed part of the way along
+; (width: strslow.asm): what comes back from the end (y0) and, a little later, what comes back from the tip, both upside down.
+; Everything at half the size, or it would not fit.
+cone:
+move a1,n7
+asr b
+move #>$8570a4,x0
+move b,x1
+mpy x0,y0,a (r4)-
+move x:<(r1+$1),y0
+move (r7)+n7
+move x:(r7)+,y1
+tfr y1,b
+move x:(r7)-,x0
+mac x0,y0,b
+mac -y1,y0,b
+move (r7)-n7
+move a,y0
+move b,y1
+move #>$8570a4,x0
+; what the reed feels: the breath, less what is there
+tfr x1,b
+sub y0,b
+mac x0,y1,b
+move #>$30a3d7,a
+move #>$5999a0,y1
+move b,x0
+mac x0,y1,a
+mac x0,y1,a
+tfr x1,b
+move a,y1
+mac -x0,y1,b
+sub y0,b
+nop
+move b,x:(r7)-
+; what is heard: what is there, then as for the straight tube
+tfr x1,b (r4)+
+sub x0,b
+move x:(r1)+,x0
+jmp heard

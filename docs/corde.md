@@ -47,17 +47,20 @@ Quelques pistes :
 1. Mode allumé, **oscillateur 3**, bouton **Special**, choisir **Tube** (l'ancien « Audio input (1) »). Oscillateurs 1 et 2 à zéro.
 2. **Sync, c'est le souffle.** Trop bas, le tube ne chante pas ; il démarre vers 100. Le mieux : Sync à 64, et l'enveloppe 2 qui le pousse à fond, avec une attaque vers 25 et un sustain au maximum.
 3. **Le bruit, c'est l'air.** Vers 6 pour une clarinette, 20 pour une flûte.
-4. **Harden** : la brillance. Vers 100, une clarinette ; vers 40, une flûte. Width ne sert pas.
+4. **Harden** : la brillance. Vers 100, une clarinette ; vers 40, une flûte.
+   **Width** : la forme du tube. À fond, un tube droit (clarinette, flûte de Pan). Un cran plus bas, un tube conique avec une anche : hautbois vers 105, duduk vers 80, saxophone vers 40. On peut le bouger avec un LFO ou l'enveloppe 2.
 5. Pour une flûte, fermer un peu le filtre passe-bas (vers 90) et ajouter un léger vibrato.
 
-Le tube n'a que les harmoniques impairs, comme une clarinette ou une flûte de Pan. Une flûte traversière ou un saxophone en ont d'autres : ce n'est pas encore ça.
+Le tube droit n'a que les harmoniques impairs ; le tube conique les a tous. La flûte traversière manque encore.
+
+Le vocodeur peut y ajouter une caisse (guitare, violoncelle, violon) : bouton Vocoder tenu, premier Data au bout.
 
 ## Ce qu'il faut savoir
 
 - Les sons ordinaires ne changent pas : la corde ne remplace que l'onde « Audio input (2) » de l'oscillateur 3, et le tube l'onde « Audio input (1) ». Un son qui écoute vraiment une entrée audio avec cet oscillateur ne marche donc plus tant que la corde est allumée.
 - Sous le La1 (55 Hz), la mémoire est trop courte : la corde sonne une octave plus haut.
 - Tout en haut du clavier, au-dessus de la note MIDI 93, la corde s'éteint très vite.
-- Mélanger dans un même moment des cordes et des sons ordinaires charge un peu plus les puces que l'OS d'origine (environ 4 %). Si un vrai Nova craque, ce sera sans doute là. Que des cordes : pas plus chargé que l'original. Que des tubes : environ 1 % de plus.
+- Mélanger dans un même moment des cordes et des sons ordinaires charge un peu plus les puces que l'OS d'origine (environ 4 %). Si un vrai Nova craque, ce sera sans doute là. Que des cordes : pas plus chargé que l'original. Que des tubes : environ 1 % de plus, 2 à 3 % s'ils sont coniques.
 
 ---
 
@@ -101,14 +104,17 @@ Pitch, fine tuning and modulations work as before. Everything is saved in the so
 1. Mode on, **oscillator 3**, **Special** button, choose **Tube** (the old "Audio input (1)"). Oscillators 1 and 2 at zero.
 2. **Sync is the breath.** Too low and the tube stays silent; it starts around 100. Best: Sync at 64 and envelope 2 pushing it all the way, with attack around 25 and sustain at maximum.
 3. **The noise is the air.** Around 6 for a clarinet, 20 for a flute.
-4. **Harden**: how bright it is. Around 100 for a clarinet, 40 for a flute. Width does nothing.
+4. **Harden**: how bright it is. Around 100 for a clarinet, 40 for a flute.
+   **Width**: the shape of the tube. At the top, a straight tube (clarinet, pan flute). Just below, a cone with a reed: oboe around 105, duduk around 80, saxophone around 40. An LFO or envelope 2 can move it.
 5. For a flute, close the low-pass filter a little (around 90) and add a light vibrato.
 
-The tube only has odd harmonics, like a clarinet or a pan flute. A concert flute or a saxophone has others: this is not quite that yet.
+The straight tube only has odd harmonics; the cone has them all. The concert flute is still missing.
+
+The vocoder can add a body (guitar, cello, violin): hold the Vocoder button, first Data knob at its end.
 
 ## Good to know
 
 - Ordinary sounds do not change: the string only replaces the "Audio input (2)" wave of oscillator 3, and the tube its "Audio input (1)" wave. A sound that really listens to an audio input with that oscillator will not work while the string is on.
 - Below A1 (55 Hz) there is not enough memory: the string plays an octave higher.
 - At the very top, above MIDI note 93, the string dies very quickly.
-- Playing strings and ordinary sounds at the same moment loads the chips slightly more than the original OS (about 4 %). If a real Nova crackles, it will probably be there. Strings alone: no more than the original. Tubes alone: about 1 % more.
+- Playing strings and ordinary sounds at the same moment loads the chips slightly more than the original OS (about 4 %). If a real Nova crackles, it will probably be there. Strings alone: no more than the original. Tubes alone: about 1 % more, 2 to 3 % for cones.

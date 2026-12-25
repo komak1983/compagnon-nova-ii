@@ -42,7 +42,10 @@ step_turn:
 3:	mov.b	r0l,r0l
 	bne	4f
 9:	rts
-4:	mov.l	@MSNOW:24,er0
+4:	mov.b	@stnew:24,r1l
+	beq	41f
+	jsr	@step_base:24
+41:	mov.l	@MSNOW:24,er0
 	mov.l	@stlast:24,er1
 	mov.l	er0,er2
 	sub.l	er1,er2
@@ -229,6 +232,10 @@ step_btn:
 	mov.b	r0l,@stseen:24
 	sub.b	r0l,r0l
 	mov.b	r0l,@sttied:24
+	mov.b	r0l,@stview:24
+	mov.b	r0l,@stlk:24
+	mov.b	r0l,@stnew:24
+	jsr	@knob_snap:24		; the sound as it is before a knob is moved for this step
 	bra	8f:16
 2:	mov.b	#1,r1l			; the first one lasts until this one
 	mov.b	r1l,@sttied:24
@@ -239,6 +246,7 @@ step_btn:
 	bra	8f:16
 3:	cmp.b	r0h,r0l
 	bne	9f:16
+	jsr	@step_rest:24
 	mov.b	#0xFF,r1l
 	mov.b	r1l,@sthold:24
 	mov.b	@sttied:24,r1l
@@ -302,7 +310,7 @@ step_flip:
 	beq	step_put
 	sub.b	r1l,r1l			; too late to undo the take before
 	mov.b	r1l,@utype:24
-	rts
+	jmp	@step_free:24
 
 ; the chord into step r0l, notes already there left alone. Keeps r0l
 step_put:
@@ -529,7 +537,19 @@ step_line:
 	cmp.l	#STEPSHOW,er1
 	bcc	9f:16
 1:	SAVEALL
+	mov.b	@stview:24,r0l
+	cmp.b	#2,r0l
+	bne	11f
+	mov.l	#OSL1,er5		; the OS has written the knob's name and value, behind our menu
 	mov.l	#LCDBUF,er6
+	mov.b	#20,r1l
+10:	mov.b	@er5+,r0l
+	mov.b	r0l,@er6
+	adds	#1,er6
+	dec.b	r1l
+	bne	10b
+	bra	7f:16
+11:	mov.l	#LCDBUF,er6
 	mov.l	#t_step,er5
 	jsr	@puts:24
 	mov.b	@stseen:24,r0l
@@ -546,6 +566,8 @@ step_line:
 	mov.w	@er4,r5
 	beq	8f:16
 	mov.b	@stseen:24,r0l
+	mov.b	@stview:24,r0h
+	bne	step_vl:16
 	mov.l	#(LCDBUF+8),er6
 	mov.b	#0,r0h
 2:	jsr	@step_of:24
@@ -598,6 +620,333 @@ notename:
 	pop.l	er1
 	pop.w	r0
 	rts
+; "Step 05 v100 len 83%": the first note of that step
+step_vl:
+2:	jsr	@step_of:24
+	cmp.b	r0l,r2l
+	beq	3f
+	adds	#4,er3
+	adds	#4,er3
+	dec.w	#1,r5
+	bne	2b
+	bra	9f
+3:	mov.w	#0x2076,r0		; " v"
+	mov.b	r0l,@LCDBUF+8:24
+	mov.b	@(5,er3),r0l
+	and.b	#0x7F,r0l
+	extu.w	r0
+	mov.l	#(LCDBUF+9),er6
+	bsr	num3:16
+	mov.l	#(LCDBUF+13),er6
+	mov.l	#t_len,er5
+	jsr	@puts:24
+	mov.w	@(6,er3),r0		; percent of a step
+	mov.w	#100,r1
+	mulxu.w	r1,er0
+	mov.w	#6,r1
+	divxu.w	r1,er0
+	cmp.w	#999,r0
+	bls	4f
+	mov.w	#999,r0
+4:	mov.l	#(LCDBUF+16),er6
+	bsr	num3:16
+9:	RESTALL
+	rts
+; r0 = 0 to 999, three digits at er6
+num3:	mov.b	#10,r1l
+	extu.l	er0
+	divxu.b	r1l,r0			; r0l tens, r0h units
+	add.b	#0x30,r0h
+	mov.b	r0h,@(2,er6)
+	extu.w	r0
+	divxu.b	r1l,r0
+	add.w	#0x3030,r0
+	mov.b	r0h,@(1,er6)
+	mov.b	r0l,@er6
+	rts
+
+; Z clear when a step is held
+step_held:
+	mov.b	@stepon:24,r0l
+	beq	1f
+	mov.b	@sthold:24,r0l
+	inc.b	r0l
+1:	rts
+
+; a knob while a step is held: er6 = {.., place, knob}. Data 1 = how hard, Data 2 = how long, and Z clear: it is dealt with
+step_pot:
+	push.l	er0
+	jsr	@step_held:24
+	beq	9f
+	cmp.b	#POT_DATA1,r6l
+	beq	1f
+	cmp.b	#POT_DATA2,r6l
+	beq	1f
+9:	pop.l	er0
+	sub.b	r5l,r5l
+	rts
+1:	SAVEALL
+	mov.b	@sthold:24,r0l
+	jsr	@step_put:24		; an empty step gets the chord first
+	jsr	@cpart:24
+	jsr	@step_len:24
+	jsr	@part_events:24
+	mov.w	@er4,r5
+	beq	8f
+	mov.b	@sthold:24,r0l
+	mov.l	er7,er4
+	mov.w	@(26,er4),r6		; (er6 as it came)
+	mov.b	r6h,r0h
+	shlr.b	r0h			; 0 to 127
+2:	jsr	@step_of:24
+	cmp.b	r0l,r2l
+	bne	4f
+	cmp.b	#POT_DATA1,r6l
+	bne	3f
+	mov.b	r0h,r4l
+	bne	21f
+	inc.b	r4l
+21:	mov.b	r4l,@(5,er3)
+	bra	4f
+3:	mov.b	r0h,r4l			; 1 to 26 ticks: from a dot to four steps
+	extu.w	r4
+	mov.b	#5,r4h
+	divxu.b	r4h,r4
+	extu.w	r4
+	inc.w	#1,r4
+	mov.w	r4,@(6,er3)
+4:	adds	#4,er3
+	adds	#4,er3
+	dec.w	#1,r5
+	bne	2b
+	mov.b	#1,r1l
+	mov.b	r1l,@stview:24
+	bsr	step_did:16
+8:	RESTALL
+	pop.l	er0
+	mov.b	#1,r5l
+	rts
+step_did:
+	mov.b	#1,r1l
+	mov.b	r1l,@sttied:24		; letting go does not empty the step
+	mov.b	r1l,@mdirty:24
+	sub.b	r1l,r1l
+	mov.b	r1l,@utype:24
+	mov.l	@MSNOW:24,er1
+	mov.l	er1,@sttime:24
+	rts
+
+; a sound knob moved while a step is held: code r1, value r6h. The step gets this value, the next one what was there before
+; (0x80 = where the knob rests). In the same lanes as knobs recorded by hand: eight for each part
+step_lock:
+	mov.w	r1,@code:24
+	mov.b	r6h,@stval:24
+	mov.b	#2,r1l
+	mov.b	r1l,@stview:24
+	bsr	step_did:16
+	jsr	@cpart:24
+	jsr	@len_ptr:24
+	mov.w	@er4,r1
+	bne	1f
+	mov.w	#96,r1
+	mov.w	r1,@er4
+1:	mov.w	r1,e1			; e1 = length
+	mov.b	r3l,r2h			; r2h = part * 8 + lane
+	shll.b	r2h
+	shll.b	r2h
+	shll.b	r2h
+	jsr	@lane_ptr:24
+	mov.w	@code:24,r1
+	mov.b	#0,r0l
+2:	mov.w	@er3,r4
+	beq	3f
+	cmp.w	r1,r4
+	beq	5f
+	adds	#2,er3
+	add.l	#MAXT,er5
+	inc.b	r0l
+	cmp.b	#NLANE,r0l
+	bcs	2b
+	rts				; eight already
+3:	mov.w	r1,@er3
+	push.l	er5
+	mov.w	#(MAXT/4),e0
+	mov.l	#0xFFFFFFFF,er6
+4:	mov.l	er6,@er5
+	adds	#4,er5
+	dec.w	#1,e0
+	bne	4b
+	pop.l	er5
+	mov.b	r0l,r1h
+	inc.b	r1h
+	mov.b	r1h,@stnew:24
+	add.b	r0l,r2h
+	bsr	step_lb:16
+	mov.b	@stval:24,r1h
+	mov.b	r1h,@er4		; near enough, until step_base knows better
+	bra	6f
+5:	add.b	r0l,r2h
+6:	mov.b	@stlk:24,r1h
+	bset	r0l,r1h
+	mov.b	r1h,@stlk:24
+	mov.b	@sthold:24,r0l
+	mov.b	#6,r0h
+	mulxu.b	r0h,r0			; r0 = where the step begins
+	extu.l	er0
+	mov.l	er5,er3
+	add.l	er0,er3			; er3 = there
+	mov.w	r0,r4
+	add.w	#6,r4
+	cmp.w	e1,r4
+	bcs	7f
+	sub.w	r4,r4
+7:	extu.l	er4
+	add.l	er5,er4			; er4 = the next step
+	mov.b	@er4,r1l
+	cmp.b	#0xFF,r1l
+	bne	12f
+	mov.w	e1,e0			; what was in force here: the last value before
+	mov.l	er3,er6
+8:	mov.b	@er6,r1l
+	cmp.b	#0xFF,r1l
+	bne	11f
+	cmp.l	er5,er6
+	bne	9f
+	sub.l	er6,er6
+	mov.w	e1,r6
+	add.l	er5,er6
+9:	subs	#1,er6
+	dec.w	#1,e0
+	bne	8b
+	mov.b	#0x80,r1l
+11:	mov.b	r1l,@er4
+12:	mov.b	@stval:24,r1l
+	mov.b	r1l,@er3
+	mov.b	#0xFF,r1h
+	mov.b	r1h,@(1,er3)
+	mov.b	r1h,@(2,er3)
+	mov.b	r1h,@(3,er3)
+	mov.b	r1h,@(4,er3)
+	mov.b	r1h,@(5,er3)
+	bsr	step_lb:16
+	mov.b	r1l,@(-12*NLANE,er4)	; lastv: the OS has just played it
+	rts
+; r2h = part * 8 + lane -> er4 = &lbase
+step_lb: sub.l	er4,er4
+	mov.b	r2h,r4l
+	add.l	#lbase,er4
+	rts
+
+; the knob just taken: its rest value is the one the sound had before the move, when that number is found in the sound
+step_base:
+	push.l	er0
+	push.l	er2
+	push.l	er4
+	mov.b	r1l,r2h
+	dec.b	r2h
+	push.w	r2
+	jsr	@step_find:24
+	pop.w	r2
+	mov.w	e0,e0
+	beq	9f
+	mov.b	r1l,r0l
+	push.w	r0
+	jsr	@cpart:24
+	pop.w	r0
+	shll.b	r3l
+	shll.b	r3l
+	shll.b	r3l
+	add.b	r3l,r2h
+	bsr	step_lb:16
+	mov.b	r0l,@er4
+	sub.b	r1l,r1l
+	mov.b	r1l,@stnew:24
+9:	pop.l	er4
+	pop.l	er2
+	pop.l	er0
+	rts
+; e0 not 0: r1l = what the sound held before (ksnap), at the one place that now holds stval
+step_find:
+	mov.l	@ksnd:24,er4
+	mov.l	#ksnap,er2
+	mov.w	#SNDLEN,e0
+	mov.b	@stval:24,r0h
+1:	mov.b	@er4+,r0l
+	mov.b	@er2+,r1l
+	cmp.b	r0l,r1l
+	beq	2f
+	cmp.b	r0h,r0l
+	beq	3f
+2:	dec.w	#1,e0
+	bne	1b
+3:	rts
+
+; the step is let go: the knobs set for it go back to rest, in the sound being heard
+step_rest:
+	SAVEALL
+	mov.b	@stnew:24,r1l
+	beq	0f
+	jsr	@step_base:24
+0:	jsr	@cpart:24
+	mov.b	r3l,r2h
+	shll.b	r2h
+	shll.b	r2h
+	shll.b	r2h
+	push.w	r3
+	jsr	@lane_ptr:24
+	pop.w	r1
+	mov.b	r1l,r0h			; part
+	mov.b	#0,r2l
+1:	mov.b	@stlk:24,r1l
+	btst	r2l,r1l
+	beq	2f
+	bsr	step_lb:16
+	mov.b	@er4,r1h
+	mov.b	r1h,@(-12*NLANE,er4)
+	mov.w	@er3,r1
+	SAVEALL
+	mov.w	r1,e0
+	mov.b	@er4,r1h
+	jsr	@param:24
+	RESTALL
+2:	adds	#2,er3
+	inc.b	r2h
+	inc.b	r2l
+	cmp.b	#NLANE,r2l
+	bcs	1b
+	sub.b	r1l,r1l
+	mov.b	r1l,@stlk:24
+	RESTALL
+	rts
+
+; step r0l is emptied: its own settings go too (one value, then nothing until the next step)
+step_free:
+	jsr	@cpart:24
+	jsr	@lane_ptr:24
+	mov.b	#6,r0h
+	mulxu.b	r0h,r0
+	extu.l	er0
+	mov.b	#NLANE,r2l
+1:	mov.w	@er3+,r1
+	beq	3f
+	mov.l	er5,er4
+	add.l	er0,er4
+	mov.b	@er4,r1l
+	bmi	3f
+	mov.b	@(1,er4),r1l
+	mov.b	@(2,er4),r1h
+	and.b	r1h,r1l
+	mov.b	@(4,er4),r1h
+	and.b	r1h,r1l
+	cmp.b	#0xFF,r1l
+	bne	3f			; a movement recorded by hand: left alone
+	mov.b	#0x80,r1l
+	mov.b	r1l,@er4
+3:	add.l	#MAXT,er5
+	dec.b	r2l
+	bne	1b
+	rts
+t_len:	.asciz	"len000%"
 t_step:	.asciz	"Step                "
 t_notes: .ascii	"C C#D D#E F F#G G#A A#B "
 	.balign	2

@@ -17,6 +17,7 @@ Le Nova II a un vocodeur de 42 bandes. D'origine, il écoute une entrée audio o
 | vowels | A, É, I, O, OU |
 | phrase | la phrase envoyée par l'application |
 | (frozen) | rien : le timbre du moment reste figé |
+| the body | la caisse d'une guitare, d'un violoncelle ou d'un violon (deuxième Data), pour nos cordes et nos tubes. Dessinées d'après leurs résonances habituelles, pas mesurées |
 
 Les mots avancent à chaque note (note), tout seuls en boucle (itself) ou avec la molette (the wheel). Le bouton Level des effets dose le vocodeur : au milieu, on n'entend que lui.
 
@@ -42,7 +43,7 @@ The Nova II has a 42-band vocoder. Out of the box it listens to an audio input o
 
 **In the app**, Vocoder tab: record your voice, open a sound file or take a ready-made phrase, then send it. Pick a rich sound (sawtooth waves), play a note: the Nova speaks.
 
-**On the Nova**: hold the Vocoder button of the Effects section. The first Data knob picks what the vocoder listens to (as set, the synth itself, vowels, the phrase, frozen), the second one how the words move on (each note, by itself, the wheel). While Vocoder is held, the filter's Cutoff knob sets the size of the mouth (left a giant, right a child, for the vowels and the phrase) and Resonance the vocoder's width. The effects' Level knob sets the balance: in the middle, only the vocoder is heard.
+**On the Nova**: hold the Vocoder button of the Effects section. The first Data knob picks what the vocoder listens to (as set, the synth itself, vowels, the phrase, frozen, or the body of a guitar, cello or violin, for our strings and tubes), the second one how the words move on (each note, by itself, the wheel). While Vocoder is held, the filter's Cutoff knob sets the size of the mouth (left a giant, right a child, for the vowels and the phrase) and Resonance the vocoder's width. The effects' Level knob sets the balance: in the middle, only the vocoder is heard.
 
 **How it works.** Nothing is changed in the mixing chip, where the vocoder runs. It reads its source at Y:($674 + Y:$39): input 1, input 2 and part are only the values 0, 1 and 2. Band levels are kept at Y:$600 to $629 and fall a little at each sample, by a factor held in the fourth of each band's seven words, from X:$400. With no signal and that factor at 1 the levels stay still, and the main processor simply writes them. A phrase is at most 96 frames of 42 levels of 4 bits, 2 KB.
 

@@ -30,6 +30,8 @@ En mode Program, il n'y a pas de boucle : OFF ou ARP.
 
 - Joue une note ou un accord, puis appuie sur les pas : il s'y pose. Un pas allumé s'éteint.
 - Garde un pas appuyé et appuie sur un autre plus loin : la note dure jusque-là.
+- **Garde un pas appuyé et tourne un bouton du son** (Cutoff, Resonance, enveloppe...) : ce réglage vaut pour ce pas seulement, puis le son revient comme avant. Huit boutons différents par part.
+- Garde un pas appuyé et tourne Data 1 : la force de la note. Data 2 : sa longueur.
 - Une mesure plus loin que la boucle : la boucle double, avec ce qu'elle contient.
 - La lumière court avec la musique. L'écran nomme les notes du pas touché.
 - C'est la même boucle que celle qu'on enregistre en jouant : on peut mélanger les deux.

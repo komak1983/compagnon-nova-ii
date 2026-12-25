@@ -345,7 +345,9 @@ knob_seen:
 	bne	1f:16
 	cmp.l	#KNMS,er2
 	bcs	9f:16
-1:	mov.w	#0xFFFF,r0
+1:
+knob_snap:
+	mov.w	#0xFFFF,r0
 	mov.w	r0,@koff:24
 	jsr	@cursnd:24
 	mov.l	er4,@ksnd:24
