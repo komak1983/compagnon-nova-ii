@@ -39,7 +39,8 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Des dessins vivants** : joue une note, et une barre avance sur l'enveloppe ou sur le LFO, là où la note en est vraiment. Le firmware le demande aux puces du son.
 
   ![Une barre avance sur l'enveloppe puis sur le LFO pendant que la note joue, en simulation](docs/img/ecran-vivant.gif)
-- **Un séquenceur 16 pas** : le pavé de choix des sons devient une grille, 16 pas par mesure, 4 mesures, pour chacune des six parts, avec des réglages propres à chaque pas, du swing et une transposition par part ([mode d'emploi](docs/menu-arp.md)).
+- **Un looper en temps réel** : tu joues, il reprend tes notes et tes mouvements de boutons, sur 1, 2 ou 4 mesures, et tu ajoutes des couches par-dessus. Une boucle pour chacune des six parts, avec du swing et une transposition ([mode d'emploi](docs/menu-arp.md)).
+- **Ou pas à pas** : la même boucle se remplit aussi sur le pavé de choix des sons, devenu une grille de 16 pas par mesure, avec des réglages propres à chaque pas.
 - **Six vumètres** : dans la page des boucles, chaque part montre ce qu'elle fait (`L` boucle, `A` arpège, `x` coupée) et son volume en direct.
 
   ![Les six parts et leurs vumètres, en simulation](docs/img/vumetres.gif)
@@ -120,7 +121,8 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Living drawings**: play a note, and a bar walks along the envelope or the LFO, where the note really is. The firmware asks the sound chips.
 
   ![A bar walks along the envelope, then the LFO, while the note plays, simulated](docs/img/ecran-vivant.gif)
-- **A 16-step sequencer**: the sound keypad becomes a grid, 16 steps a bar, 4 bars, for each of the six parts, with settings of its own for each step, swing and transpose per part.
+- **A real-time looper**: you play, it repeats your notes and knob moves over 1, 2 or 4 bars, and you add layers on top. One loop for each of the six parts, with swing and transpose.
+- **Or step by step**: the same loop can also be filled on the sound keypad, which becomes a grid of 16 steps a bar, with settings of its own for each step.
 - **Six meters**: on the loop page, each part shows what it does (`L` loop, `A` arpeggio, `x` muted) and its volume, live.
 
   ![The six parts and their meters, simulated](docs/img/vumetres.gif)

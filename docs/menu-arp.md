@@ -13,6 +13,20 @@ Chaque part a **un seul mode : OFF, ARP ou LOOP**. Le bouton Menu de l'arpégiat
 
 En mode Program, il n'y a pas de boucle : OFF ou ARP.
 
+**Enregistrer en jouant, en temps réel.** Pas besoin d'ouvrir le menu :
+
+| Geste | Ce qu'il fait |
+|---|---|
+| Latch tenu + une part (1 à 6) | la part attend ta première note, puis enregistre notes et boutons |
+| Latch + la même part | ferme la boucle sur 1, 2 ou 4 mesures ; elle tourne aussitôt |
+| encore Latch + la part | ajoute une couche ; encore une fois, arrête d'enregistrer |
+| Latch + la part, tenu 1 s | efface sa boucle |
+| Latch + Solo | annule la dernière prise |
+| Latch + Mute | coupe ou relance la boucle de la part choisie ; tenu 1 s, efface tout |
+| Latch tenu + Data | Quantise : Off (tes notes restent où tu les as jouées), 1/16, 1/8 ; se change après coup |
+
+Limites : 256 notes et 8 boutons différents par part, une seule annulation, boucles perdues à l'extinction, pédale de maintien pas enregistrée.
+
 **LOOP**, deux pages de plus. Si la boucle est vide, l'écran rappelle le geste.
 
     Loop 2 bars  PLAYING     Empty
