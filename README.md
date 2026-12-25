@@ -20,7 +20,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 
 **Dans le Nova, avec l'OS modifié** (expérimental, essayé seulement sur le Nova simulé) :
 
-- **Mode corde et tube** : l'oscillateur 3 devient une vraie corde, pincée ou frottée à l'archet, ou un tube dans lequel on souffle (clarinette, flûte de Pan, hautbois, duduk, saxophone), ou une lame qu'on frappe (marimba, cloche, tom). Un par note, avec dix-sept sons prêts à jouer. [Le tuto](docs/corde.md).
+- **Mode corde et tube** : l'oscillateur 3 devient une vraie corde, pincée ou frottée à l'archet, ou un tube dans lequel on souffle (clarinette, flûte de Pan, flûte traversière, hautbois, duduk, saxophone), ou une lame qu'on frappe (marimba, cloche, tom). Un par note, avec dix-huit sons prêts à jouer. [Le tuto](docs/corde.md).
 - **Un vocodeur qui parle sans micro** : dis une phrase à l'ordinateur, l'application l'envoie au vocodeur du Nova, et le synthé la prononce avec le son que tu joues. Des voyelles aussi, à chaque note ou à la molette. Et au tempo : un accord tenu joue une batterie, ou passe dans un filtre qui danse à chaque pas. [Comment](docs/vocodeur.md).
 - **Couleur** : une autre matière pour les oscillateurs (Métal, Verre, Voix…), ta propre courbe, ou une matière qui suit la note : elle s'ouvre tant que tu tiens la touche, ou part sauvage et se calme.
 - **Table d'ondes** : la courbe devient l'onde entière, et la position glisse dans une table de huit ondes, à la main ou avec la note. Voyelles, orgue, cloches, au hasard, ou une table tirée de ta voix ou d'un petit son (.wav, .mp3).
@@ -101,7 +101,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 
 **In the Nova, with the modified OS** (experimental, only tried on the simulated Nova):
 
-- **String and tube mode** (physical modelling): oscillator 3 becomes a real string, plucked or bowed, or a tube you blow into (clarinet, pan flute, oboe, duduk, saxophone), or a blade you strike (marimba, bell, tom). One per note, with seventeen sounds ready to play. [How to](docs/corde.md#the-string-and-tube-mode).
+- **String and tube mode** (physical modelling): oscillator 3 becomes a real string, plucked or bowed, or a tube you blow into (clarinet, pan flute, concert flute, oboe, duduk, saxophone), or a blade you strike (marimba, bell, tom). One per note, with eighteen sounds ready to play. [How to](docs/corde.md#the-string-and-tube-mode).
 - **A vocoder that speaks with no microphone**: say a sentence to the computer, the app sends it to the Nova's vocoder, and the synth speaks it with the sound you play. Vowels too, at each note or with the wheel. And in tempo: a held chord plays a drum beat, or goes through a filter that dances at each step. [How](docs/vocodeur.md#the-vocoder-without-a-microphone).
 - **Colour**: another material for the oscillators (Metal, Glass, Voice…), your own curve, or a material that follows the note: it opens as long as you hold the key, or starts wild and settles.
 - **Wavetable synthesis**: the curve becomes the whole wave, and the position glides through a table of eight waves, by hand or with the note. Vowels, organ, bells, random, or a table made from your voice or any short sound (.wav, .mp3).

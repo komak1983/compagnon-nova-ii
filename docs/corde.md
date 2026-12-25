@@ -29,7 +29,7 @@ Les boutons de l'oscillateur 3 :
 | Bouton | Ce qu'il fait |
 |---|---|
 | **Width** | La tenue. Au milieu, la note s'éteint vite ; à fond à droite, la corde dure longtemps. À gauche du milieu, ce n'est plus une corde mais **une lame** qu'on frappe : tom, marimba, puis cloche tout à gauche. |
-| **Harden** | La brillance, et la dureté du doigt : nylon vers 80, métal vers 100. |
+| **Harden** | La brillance, et la dureté du doigt : nylon vers 80, métal vers 100. À l'archet, de sourd (60) à mordant (96). |
 | **Sync** | L'archet. À zéro, la corde est pincée. Vers 60, l'archet entre lentement ; au-dessus de 100, il tient fort. |
 | **Level** | Le volume. |
 
@@ -48,10 +48,10 @@ Quelques pistes :
 2. **Sync, c'est le souffle.** Trop bas, le tube ne chante pas ; il démarre vers 100. Le mieux : Sync à 64, et l'enveloppe 2 qui le pousse à fond, avec une attaque vers 25 et un sustain au maximum.
 3. **Le bruit, c'est l'air.** Vers 6 pour une clarinette, 20 pour une flûte.
 4. **Harden** : la brillance. Vers 100, une clarinette ; vers 40, une flûte.
-   **Width** : la forme du tube. À fond, un tube droit (clarinette, flûte de Pan). Un cran plus bas, un tube conique avec une anche : hautbois vers 105, duduk vers 80, saxophone vers 40. On peut le bouger avec un LFO ou l'enveloppe 2.
+   **Width** : la forme du tube. À fond, un tube droit (clarinette, flûte de Pan). Un cran plus bas, un tube conique avec une anche : hautbois vers 100, duduk vers 80, saxophone vers 40. **À zéro, une flûte traversière** : plus d'anche, un filet d'air sur le bord du trou. On peut le bouger avec un LFO ou l'enveloppe 2.
 5. Pour une flûte, fermer un peu le filtre passe-bas (vers 90) et ajouter un léger vibrato.
 
-Le tube droit n'a que les harmoniques impairs ; le tube conique les a tous. La flûte traversière manque encore.
+Le tube droit n'a que les harmoniques impairs ; le tube conique les a tous.
 
 Le vocodeur peut y ajouter une caisse (guitare, violoncelle, violon) : bouton Vocoder tenu, premier Data au bout.
 
@@ -93,7 +93,7 @@ The knobs of oscillator 3:
 | Knob | What it does |
 |---|---|
 | **Width** | How long it rings. In the middle the note dies quickly; all the way right the string lasts. Left of the middle it is no longer a string but **a blade** you strike: tom, marimba, then a bell all the way left. |
-| **Harden** | How bright it is, and how hard the finger: nylon around 80, metal around 100. |
+| **Harden** | How bright it is, and how hard the finger: nylon around 80, metal around 100. Under the bow, from muffled (60) to biting (96). |
 | **Sync** | The bow. At zero the string is plucked. Around 60 the bow comes in slowly; above 100 it holds firmly. |
 | **Level** | The volume. |
 
@@ -105,10 +105,10 @@ Pitch, fine tuning and modulations work as before. Everything is saved in the so
 2. **Sync is the breath.** Too low and the tube stays silent; it starts around 100. Best: Sync at 64 and envelope 2 pushing it all the way, with attack around 25 and sustain at maximum.
 3. **The noise is the air.** Around 6 for a clarinet, 20 for a flute.
 4. **Harden**: how bright it is. Around 100 for a clarinet, 40 for a flute.
-   **Width**: the shape of the tube. At the top, a straight tube (clarinet, pan flute). Just below, a cone with a reed: oboe around 105, duduk around 80, saxophone around 40. An LFO or envelope 2 can move it.
+   **Width**: the shape of the tube. At the top, a straight tube (clarinet, pan flute). Just below, a cone with a reed: oboe around 100, duduk around 80, saxophone around 40. **At zero, a concert flute**: no reed any more, a jet of air on the edge of the hole. An LFO or envelope 2 can move it.
 5. For a flute, close the low-pass filter a little (around 90) and add a light vibrato.
 
-The straight tube only has odd harmonics; the cone has them all. The concert flute is still missing.
+The straight tube only has odd harmonics; the cone has them all.
 
 The vocoder can add a body (guitar, cello, violin): hold the Vocoder button, first Data knob at its end.
 

@@ -181,6 +181,7 @@ jmp $6c7
 ; (width: strslow.asm): what comes back from the end (y0) and, a little later, what comes back from the tip, both upside down.
 ; Everything at half the size, or it would not fit.
 cone:
+jmi flute
 move a1,n7
 asr b
 move #>$8570a4,x0
@@ -231,3 +232,45 @@ mac -x0,x1,b
 nop
 move b,x:<(r1+$c)
 jmp struck
+; A flute, played across: the pipe is open at both ends, a whole turn with all its harmonics, and there is no reed but a jet of air that
+; the sound itself pushes in and out of the hole (after Cook's and Verge's models): it answers half a turn late, so it is read at a
+; turn and a half (slot F, negative), and bends like x³ - x. Slot 10: what never moves, taken away or the jet would miss the edge.
+flute:
+neg a
+move b,x1
+nop
+move a1,n7
+move x:<(r1+$b),a
+move y0,b
+sub a,b
+nop
+move b,y0
+asr #$8,b,b
+add a,b
+move (r7)+n7
+move b,x:<(r1+$b)
+move x:(r7),b
+move (r7)-n7
+sub a,b
+move #>$59999a,y1
+move b,x0
+tfr x1,b
+mac -x0,y1,b
+nop
+move b,x0
+mpy x0,x0,a
+nop
+move a,y1
+mpy x0,y1,a
+sub x0,a
+move #>$666666,y1
+mac y0,y1,a
+nop
+move a,x:(r7)-
+; heard with a little of its square, which gives back the octave that the jet leaves out
+move a,x0
+mpy x0,x0,b
+asr b
+add a,b
+move x:(r1)+,x0
+jmp heard

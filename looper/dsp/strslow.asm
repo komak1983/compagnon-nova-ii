@@ -74,14 +74,14 @@ jmp back
 tone:
 btst #$4,x1
 jcs shade
-move x:<(r0+$1c),x0
-move x:<(r0+$18),x1
-mpy x0,x1,a
-asl #$11,a,a
-jsr cone
-jne known
-; Novation's own Harden stops lower and lower as the notes go up (3.8 turns / 1024): fine for an edge, but it choked the high
-; strings. There, take the knob itself, X:-$84, 1 - harden: about h2 (0.52 + 1.81 h2)
+move x:<(r0+$1c),a
+move x:<(r0+$18),b
+asl #$b,a,a
+; Novation holds its Harden back when Sync is up (the bow, the breath), and more and more as the notes go up (3.8 turns / 1024):
+; fine for an edge, but the high strings choked and the knob did nothing under a bow. There, take the knob itself, X:-$84, which is
+; 1 - harden: about h2 (0.52 + 1.81 h2)
+cmp #>$030000,b
+jge knob
 move x:<(r1+$7),b
 move b,x0
 asl #$2,b,b
@@ -90,6 +90,7 @@ nop
 move b,x0
 cmp x0,a
 jlt known
+knob:
 move #>$ffff7c,n0
 move y:$0,b
 move x:(r0+n0),x0
@@ -141,6 +142,8 @@ tgt x0,a
 ; and a short string loses less at each turn: 1 - kept goes down with the turn, from note 57 up
 jsr cone
 jne even
+cmp #>$7fffff,b
+jeq even
 move x:<(r1+$7),x0
 move #>$55c28f,y0
 mpy x0,y0,b
@@ -191,6 +194,8 @@ move x1,a
 tst a
 asr b ifeq
 jeq bare
+cmp #>$7a0000,a
+jge across
 move x:<(r1+$8),x0
 move b,a
 asr #$d,a,a
@@ -203,6 +208,24 @@ move a1,x0
 move x0,x:<(r1+$6)
 move b,x0
 mpy x0,x1,b
+jmp far
+; a flute: a whole turn, and where the jet listens, a turn and a half, at most the length of the line
+across:
+move b,a
+asr a
+add b,a
+asr #$d,a,a
+move #>$2ff,x0
+cmp x0,a
+tgt x0,a
+nop
+move a1,x0
+clr a
+sub x0,a
+move x:<(r1+$8),x0
+sub x0,b
+move a,x:<(r1+$f)
+add #>$5c0,b
 jmp far
 whole:
 move x:<(r1+$11),a
@@ -290,6 +313,8 @@ jge bent
 move a,x:<(r1+$f)
 jmp place
 bent:
+cmp #>$780000,b
+jge jet
 move #>$67ae14,a
 move b,x0
 move #>$2147ae,x1
@@ -303,6 +328,10 @@ add x0,a
 move #>$50a3d7,x0
 move x1,b
 cmp #>$40,b
+tlt x0,a
+; and as long as there is little breath: a slow attack would let the reed go before the note is there
+move x:<(r1+$b),b
+cmp #>$04f5c3,b
 tlt x0,a
 place:
 move a,x:<(r1+$d)
@@ -329,4 +358,11 @@ jcc round
 move x:<(r1+$d),b
 round:
 tst b
+jeq helped
+cmp #>$7fffff,b
+helped:
 rts
+; Width at its other end: a flute
+jet:
+move #>$7fffff,a
+jmp place
