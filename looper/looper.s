@@ -2924,7 +2924,7 @@ xamt:	.byte 127
 xdirty:	.byte 0
 xleft:	.byte 0
 xslice:	.byte 0
-rtype:	.byte 0		; reverb: 0 Novation's, 1 plate, 2 room, 3 endless
+rtype:	.byte 0		; reverb: 0 Novation's, 1 plate, 2 room, 3 endless, 4 shimmer
 ramt:	.byte 64
 rdirty:	.byte 0
 tkind:	.byte 0		; echo: 0 Novation's, 1 tape

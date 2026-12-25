@@ -160,7 +160,7 @@ my_sysex:
 	jmp	@OS_SYXDONE:24
 ; 10: the reverb, kind and movement
 17:	mov.b	@SYX+9:24,r6l
-	cmp.b	#3,r6l
+	cmp.b	#4,r6l
 	bhi	9b:16
 	mov.b	r6l,@rtype:24
 	mov.b	@SYX+10:24,r6l
@@ -432,12 +432,12 @@ rv_push:
 	mov.b	@rtype:24,r0l
 	beq	5f:16
 	dec.b	r0l
-	mov.b	#93,r0h
+	mov.b	#96,r0h
 	mulxu.b	r0h,r0
 	extu.l	er0
 	add.l	#plates,er0
 	mov.l	#dbuf,er1
-	mov.b	#93,r2l
+	mov.b	#96,r2l
 1:	mov.b	@er0+,r2h
 	mov.b	r2h,@er1
 	adds	#1,er1
@@ -460,9 +460,16 @@ rv_push:
 	jsr	@sendn:24
 	pop.w	r1
 	push.w	r1
-	mov.w	#0x003E,r4
+	mov.w	#0x0033,r4		; shimmer
 	jsr	@aim1:24
 	mov.l	#dbuf+90,er6
+	mov.b	#1,r0l
+	jsr	@sendn:24
+	pop.w	r1
+	push.w	r1
+	mov.w	#0x003E,r4
+	jsr	@aim1:24
+	mov.l	#dbuf+93,er6
 	mov.b	#1,r0l
 	jsr	@sendn:24
 	pop.w	r1
@@ -709,7 +716,10 @@ hooks:
 	sub.b	r2l,r2l
 1:	mov.l	@er6,er5
 	mov.b	@er5,r1l
-	sub.w	r0,r0
+	cmp.b	#3,r1l			; the kinds after the third run the same program
+	bls	4f:16
+	mov.b	#3,r1l
+4:	sub.w	r0,r0
 	mov.b	r2l,r0l
 	extu.l	er0
 	add.l	#hooked,er0
@@ -1908,7 +1918,7 @@ filters:			; flag 1: second stage detuned by the width, 2: stages side by side; 
 	.word	3, 0,-16384,16384,16384, 0,-16384,16384,16384		; phaser: two holes
 i_xt:	ITEM	l_xt,g_xt,s_xt,n_drv,6
 i_xa:	ITEM	l_dose,g_xa,s_xa,0,128
-i_rt:	ITEM	l_rt,g_rt,s_rt,n_rt,4
+i_rt:	ITEM	l_rt,g_rt,s_rt,n_rt,5
 i_ra:	ITEM	l_ra,g_ra,s_ra,0,128
 i_tt:	ITEM	l_tt,g_tt,s_tt,n_tt,2
 i_ta:	ITEM	l_ta,g_ta,s_ta,0,128
@@ -1934,7 +1944,7 @@ l_col:	.asciz	"Colour (all)"
 l_dose:	.asciz	"Amount"
 l_xt:	.asciz	"Distortion all"
 l_rt:	.asciz	"Reverb all"
-n_rt:	.ascii	"Normal\0Plate\0Room\0Endless\0"
+n_rt:	.ascii	"Normal\0Plate\0Room\0Endless\0Shimmer\0"
 l_ra:	.asciz	"Movement"
 l_tt:	.asciz	"Delay all"
 n_tt:	.ascii	"Normal\0Tape\0"

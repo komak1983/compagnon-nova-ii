@@ -1,6 +1,6 @@
 ; A plate reverb for the Nova II's effects chips (DSP563xx), in place of Novation's when it is chosen: after Jon Dattorro's
 ; "Effect Design" (1997), with sizes of our own. Jumped to from P:$68B, once per part and per sample, back to P:$71F.
-; X:$660... = sizes and gains, sent by the main processor. X:$37-3A = the two lengths that move (platelfo.asm).
+; X:$660... = sizes and gains, sent by the main processor. X:$37-3A = the two lengths that move (platelfo.asm). X:$33 = shimmer.
 ; X:$34-36 and X:$3D = notes for the time of a pass, X:$500 (+$99 per part) = what each part remembers.
 move (r7)+
 move (r7)+
@@ -134,7 +134,26 @@ move b,x:(r1)+n1 b,y0
 tfr x0,b x:(r0)+,n1
 mac y0,x1,b
 move x:(r1+n1),y0
+move r1,r2
 move b,x:(r1)+n1
+; Shimmer: part of what goes round again is read by two heads that run twice as fast, an octave up, one fading while the
+; other comes in (platelfo.asm)
+move x:<$33,b
+tst b
+jeq plain
+move x:>$692,n2
+move x:>$693,x1
+move x:(r2+n2),y1
+mpy y1,x1,a
+move x:>$694,n2
+move x:>$695,x1
+move x:(r2+n2),y1
+mac y1,x1,a
+move x:>$696,x1
+mac x1,y0,a
+nop
+move a,y0
+plain:
 move (r3)-
 move (r3)-
 move (r3)-

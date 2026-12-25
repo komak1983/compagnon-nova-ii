@@ -61,14 +61,17 @@ def assemble(text,org):
         elif it[0]=='code': out.append(C[it[1]])
     return out,lab
 
-# plate reverb: sizes for one kind, in the order plate.asm reads them (X:$660...), then a fixed decay or 0
-def sizes(scale,mod,decay=0,rate=.7,R=41667.,gain=.6):
-    L=lambda x:int(round(x*scale));f=lambda x:int(x*8388607)
-    d=[L(x) for x in(142,107,379,277)];A=[L(672)+64,L(4453),L(1800),L(3720)];B=[L(908)+64,L(4217),L(2656),L(3163)]
-    o=[f(.75),d[0],d[1],d[2],f(.625),d[3],A[0],int(2*rate/R*8388608),mod,f(.7),A[1],A[2],f(.5),A[3],B[0],f(.7),B[1],B[2],f(.5),B[3],0]
-    a1=sum(d)+A[0];a2=a1+A[1];a3=a2+A[2];b1=a3+A[3]+B[0];b2=b1+B[1];b3=b2+B[2];assert b3+B[3]<31200
-    return o+[f(gain),b1+L(266),b1+L(2974),b3+L(1996),a1+L(1990),a1+L(353),a1+L(3627),a3+L(2673),b1+L(2111),f(decay)]
-KINDS={'plate':sizes(1.33,12,gain=.78),'room':sizes(.55,14,gain=.75),'endless':sizes(1.33,24,.985,gain=.4)}
+# plate reverb: sizes for one kind, in the order plate.asm reads them (X:$660...), then how much shimmer, then a fixed decay or 0.
+# The lengths were found by a search (150 000 tries): the tail had to repeat itself as little as noise does, get dense early, and
+# have no bumps in its colour. First ones, after Dattorro's article: repetition 0.21; these: 0.12; noise: 0.07.
+PLATE=[0.654, 120, 93, 377, 0.6786, 205, 1247, 0.6635, 3497, 2405, 0.45, 4935, 1272, 3033, 2400, 9517, 23999, 8783, 2074, 17288, 25038, 2052, 17464, 8684]
+ROOM=[0.6898, 142, 176, 366, 0.7522, 66, 803, 0.7328, 2380, 718, 0.45, 2322, 653, 1756, 1437, 3187, 7733, 7711, 1901, 1879, 1773, 6308, 1568, 6101]
+def sizes(v,mod,decay=0,rate=.7,R=41667.,gain=.6,shimmer=0):
+    f=lambda x:int(x*8388607);g1,d0,d1,d2,g2,d3,A0,g3,A1,A2,g4,A3,B0,B1,B2,B3,*T=v
+    o=[f(g1),d0,d1,d2,f(g2),d3,A0,int(2*rate/R*8388608),mod,f(g3),A1,A2,f(g4),A3,B0,f(g3),B1,B2,f(g4),B3,0,f(gain),*T]
+    end=d0+d1+d2+d3+A0+A1+A2+A3+B0+B1+B2+B3;assert end<31200 and max(T)<end and len(T)==8
+    return o+[f(shimmer),f(decay)]
+KINDS={'plate':sizes(PLATE,12,gain=.98),'room':sizes(ROOM,14,gain=.75),'endless':sizes(PLATE,24,.985,gain=.52),'shimmer':sizes(PLATE,16,gain=.98,shimmer=.7)}
 def main():
     src=lambda n:open(os.path.join(HERE,n+'.asm'),encoding='utf8').read();out=['; made from dsp/*.asm by dsp/dspasm.py, do not edit','	.balign 2'];eq={}
     for label,org,names in(('fxcode',0x78B,('poll','lofi','ring','ringlfo','sub','tape','tapelfo','plate','platelfo','mirror','wide','jet','string','tune')),('lpcode',0x7BD,('loop',)),('stcode',0x75A,('strhost','strosc','strnote','strslow'))):
