@@ -21,6 +21,7 @@ The owner, Simon, writes in French: answer in short, plain French, no jargon. He
 - `looper/looper.s`: the looper (H8/300H assembly); hooks are listed in `looper/build.py`.
 - `simulateur/`: `board.hpp` the machine, `rig.hpp` helpers, `srv.cpp` a Nova on stdin/stdout (commands in its first line), and the looper's tests.
 - `tests/`: `bend.js` circuit bending (needs Chrome only, no simulator), `bend_nova.js` the same page driving a simulated Nova, `e2l.js` short page test, `e2e.js` everything (about 7 min), `sane.syx` a full dump of random but valid data, no real sound in it.
+- `docs/developpeurs.md` and `docs/developers.md`: how it was all done, for other developers, the same text in both languages: keep them in step.
 - `docs/menu-arp.md`: the arpeggiator menu, page by page.
 - Page tabs: `t-voc` the vocoder, `t-fx` effects (each choice is sent at once), `t-corde` strings and tubes, `t-bend` curves, folds and the loop. All share the state `S` in `bend.js`.
 - `source/clips/`: short recordings of the simulated synth, put in the page by `make.py`. Start-up settings: `BEND.boot` lists bytes, `makeLooper` writes them at the addresses in `looper.json` (`at`), and the dirty flags make the synth send them at its first turn.

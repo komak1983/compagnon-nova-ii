@@ -28,6 +28,8 @@ L'application qui va avec (une page web) montre la même chose en grand : un tab
 
 ## Pour les bidouilleurs : ce qu'on a trouvé dans la machine
 
+**La page des développeurs : [comment on a fait, étape par étape](developpeurs.md).**
+
 Tout ça vient de la lecture de l'OS 2.0. Les détails et les adresses sont dans [CLAUDE.md](../CLAUDE.md) et dans `looper/`.
 
 - **Processeur principal** : un H8/300H à 16 MHz. L'OS est copié de la mémoire flash vers la mémoire vive et tourne là. Il restait environ 78 Ko libres : c'est là que vit notre code.
@@ -73,6 +75,8 @@ The Nova II sounds great, but its interface hides a lot: submenus everywhere, mo
 The companion app (one web page) shows the same on a big screen: a "What moves what" board for the whole patch, and the list of sounds in a backup that react to aftertouch or to the wheel.
 
 ## For tinkerers: what we found inside
+
+**The developers' page: [how it was done, step by step](developers.md).**
 
 All of this comes from reading OS 2.0. Details and addresses are in [CLAUDE.md](../CLAUDE.md) and in `looper/`.
 

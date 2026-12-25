@@ -73,6 +73,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - Pour le Nova II à clavier, et en partie pour la **Supernova II** à clavier ou en rack : la corde et le tube, le filtre transformé et le tempo stable. Essayé seulement en simulation : si tu en as une, dis-nous [ici](https://github.com/komak1983/compagnon-nova-ii/issues) ce que ça donne. Projet indépendant, sans lien avec Novation.
 
 ## Pour les développeurs
+**[Ce qu'on a fait, ce qu'on a trouvé, et comment](docs/developpeurs.md)** : la page à lire en premier.
 
 Le code est dans `source/`, le looper (assembleur H8/300H) dans `looper/`, le Nova simulé dans `simulateur/`. Tout est expliqué dans [CLAUDE.md](CLAUDE.md). Le simulateur utilise le processeur émulé de [Gearmulator](https://github.com/dsp56300/gearmulator) (GPL v3), téléchargé à part.
 
@@ -156,6 +157,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - For the Nova II keyboard, and partly for the **Supernova II** keyboard or rack: string and tube, the transformed filter and the steady tempo. Only tried in simulation: if you own one, tell us [here](https://github.com/komak1983/compagnon-nova-ii/issues) how it goes. Independent project, not affiliated with Novation.
 
 ## For developers
+**[What we did, what we found, and how](docs/developers.md)**: read this first.
 
 The code is in `source/`, the looper (H8/300H assembly) in `looper/`, the simulated Nova in `simulateur/`. Everything is explained in [CLAUDE.md](CLAUDE.md), in English. The simulator uses the emulated processor from [Gearmulator](https://github.com/dsp56300/gearmulator) (GPL v3), downloaded separately.
 
