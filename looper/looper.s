@@ -2565,7 +2565,8 @@ my_tick:
 	cmp.b	#6,r3l
 	bcs	7b:16
 	jsr	@lights:24
-8:	RESTALL
+8:	jsr	@talk_beat:24
+	RESTALL
 	push.l	er0			; the instruction the hook replaced
 	jmp	@OS_TICK:24
 

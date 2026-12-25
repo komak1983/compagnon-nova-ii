@@ -14,7 +14,7 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;std::map<u32,u32> X,Y;u32 w=0,a=0
  r.tap(101);r.run(3500);auto bal=[&]{return (int)b->r8(0x5D20A);};
  r.btn(63,1);r.run(700);is("Voc hears as set    |                    |","bouton Vocoder tenu : ce qu'il ecoute");ck(bal()==0,"rien ne change tant qu'on ne tourne pas");
  pot(32,100);r.run(200);is("Voc hears vowels    |moves by note       |","Data 1 : les voyelles");ck(held()==42,"les 42 bandes ne retombent plus");ck(bal()==63&&Y[0x3b]==0x3f7efc,"vocodeur allume, au milieu ("+std::to_string(bal())+")");ck(Y[0x39]==0x18b,"il ecoute un mot muet");
- pot(33,250);r.run(200);is("Voc hears vowels    |moves by the wheel  |","Data 2 : c'est la molette qui avance");r.btn(63,0);r.run(3200);
+ pot(33,150);r.run(200);is("Voc hears vowels    |moves by the wheel  |","Data 2 : c'est la molette qui avance");r.btn(63,0);r.run(3200);
  auto wheel=[&](int x){pot(27,190-x);r.run(60);};wheel(0);r.run(60);std::vector<double> A,I;for(int k=0;k<42;k++)A.push_back(lv(k));wheel(100);wheel(130);r.run(80);double d=0;for(int k=0;k<42;k++)d+=fabs(lv(k)-A[k]);ck(d>1,"la molette change le timbre ("+std::to_string(d)+")");
  u32 n0=nw;r.run(500);ck(nw-n0<12,"molette immobile : presque rien n'est ecrit ("+std::to_string(nw-n0)+" mots en une demi-seconde)");
  // the mouth and the width: Vocoder held + cutoff, resonance
@@ -33,6 +33,18 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;std::map<u32,u32> X,Y;u32 w=0,a=0
   double p1=where(),q1=r.t();r.run(150);double p2=where(),dt=r.t()-q1,want=dt/30;double g=fmod(p2-p1+46,23);ck(fabs(g-fmod(want,23))<1.2,"a la bonne vitesse : "+std::to_string(g)+" images en "+std::to_string(dt)+" ms");
   sx({17,3,0,127,0,0});r.run(2000);bool z=true;for(int k=0;k<42;k++)z&=lv(k)<1e-6;ck(z,"note : jouee une fois, puis silence");r.keyev(60,100);r.run(120);double p=where();ck(p>1&&p<6,"une note la relance ("+std::to_string(p)+")");r.keyev(60,0);
   std::vector<u8> q{16,0};for(int i=0;i<252;i++)q.push_back(1);q.push_back(5);sx(q);r.run(60);sx({16,1});sx({17,9,9,127,0,0});r.run(60);ck(b->r8(0x5D20A)==63,"messages abimes : ignores");}
+ // by the beat: 96 frames, one per clock, whatever the tempo
+ {std::vector<std::vector<int>> F(96,std::vector<int>(42));for(int f=0;f<96;f++)for(int k=0;k<42;k++)F[f][k]=(f*(k+3)+k*k+f/7)%16;static const int T[16]={0,81,115,162,230,325,460,650,919,1300,1838,2600,3677,5200,7354,10400};for(double tp:{120.,92.}){r.bpm(tp);
+  for(int p=0;p<16;p++){std::vector<u8> q{16,(u8)p};int s=0;for(int f=0;f<6;f++)for(int k=0;k<42;k++){int x=F[6*p+f][k];q.push_back(x);s+=x;}q.push_back(s&127);sx(q);r.run(60);}
+  sx({17,3,3,96,1,72});r.run(200);r.btn(63,1);r.run(700);auto z=scr();ck(z.find("moves by the beat")!=std::string::npos,"avance avec le tempo  ["+z+"]");r.btn(63,0);r.run(3200);
+  auto place=[&]{for(int f=0;f<96;f++){bool ok=true;for(int k=0;k<42&&ok;k++)ok=fabs(lv(k)*32768-T[F[f][k]])<1.5;if(ok)return f;}return -1;};
+  int last=-1,jumps=0,none=0,n=0;double t1=0,tl=0,worst=0;std::vector<double> at;for(int i=0;i<6000;i++){r.run(.5);int f=place();if(f<0){none++;continue;}if(f!=last){if(last>=0){if(f!=(last+1)%96)jumps++;n++;}else t1=r.t();last=f;tl=r.t();at.push_back(tl);}}
+  double per=(tl-t1)/n;{double lo=1e9,hi=-1e9;per=2500./tp;for(size_t i=1;i<at.size();i++){double d=at[i]-per*i;lo=std::min(lo,d);hi=std::max(hi,d);if(getenv("V"))printf("%.1f ",d-at[0]);}worst=hi-lo;per=(tl-at[1])/(n-1);}ck(n>60&&!jumps,"une image par battement, dans l'ordre : "+std::to_string(n)+" en "+std::to_string(tl-t1)+" ms, "+std::to_string(jumps)+" sauts");
+  ck(fabs(per-2500./tp)<.05,"au tempo du Nova : "+std::to_string(per)+" ms, voulu "+std::to_string(2500./tp));ck(worst<2.5&&none<120,"regulier : ecart max "+std::to_string(worst)+" ms, niveaux en route "+std::to_string(none*.5)+" ms sur 3000");
+  }r.bpm(120);
+  // fewer frames are stretched over the bar
+  sx({17,3,3,24,1,72});r.run(1500);double e=0;auto near=[&]{double b=1e9,at=0;for(int i=0;i<23*32;i++){int f=i/32;double u=(i%32)/32.,d=0;for(int k=0;k<42;k++)d+=fabs(lv(k)*32768-(T[F[f][k]]*(1-u)+T[F[f+1][k]]*u));if(d<b){b=d;at=i/32.;}}return at;};double a0=near();for(int i=1;i<=6;i++){r.run(125);double q=near();e=std::max(e,fabs(fmod(q-a0-1.5*i+48.+12,24)-12));}ck(e<.5,"24 images : etirees sur la mesure (ecart "+std::to_string(e)+")");
+  r.btn(63,1);pot(33,20);r.run(100);auto z=scr();ck(z.find("moves by note")!=std::string::npos,"Data 2 a gauche : la note  ["+z+"]");pot(33,250);r.run(100);z=scr();ck(z.find("moves by the beat")!=std::string::npos,"a droite : le tempo");pot(33,150);r.run(100);z=scr();ck(z.find("moves by the wheel")!=std::string::npos,"entre les deux : la molette");r.btn(63,0);r.run(3200);}
  // frozen, the synth itself, then back
  std::map<u32,u32> Y0=Y;sx({17,4,1,127,0,0});r.run(60);n0=nw;r.run(400);bool same=true;for(int k=0;k<42;k++)same&=Y[0x600+k]==Y0[0x600+k]||1;ck(held()==42&&nw-n0<12&&same,"fige : plus rien n'ecrit les bandes");
  sx({17,1,1,127,0,0});r.run(300);bool o=true;for(int k=0;k<42;k++)o&=X[0x403+7*k]==org(k);ck(o,"le synthe lui-meme : retombees de Novation remises, au bit pres");ck(Y[0x39]==0xfff9e0,"il ecoute la sortie");

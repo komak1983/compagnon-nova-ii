@@ -145,13 +145,38 @@ talk_turn:
 	beq	5f
 8:	RESTALL
 9:	rts
-5:	jsr	@tk_where:24		; r2 = place in 1/256 of a frame
+5:	mov.b	@tkmove:24,r1l		; by the beat: talk_beat does it, unless something has changed
+	cmp.b	#3,r1l
+	bne	51f
+	mov.w	@tklast:24,r1
+	cmp.w	#0xFFFF,r1
+	bne	8b
+51:	jsr	@tk_where:24		; r2 = place in 1/256 of a frame
 	mov.w	@tklast:24,r0
 	cmp.w	r0,r2
 	beq	8b
 	mov.w	r2,@tklast:24
 	jsr	@tk_write:24
 	bra	8b
+
+; at each clock, after the notes: a frame each when the words move by the beat. Registers saved by my_tick
+talk_beat:
+	mov.b	@tkmove:24,r0l
+	cmp.b	#3,r0l
+	bne	9f
+	mov.b	@tksrc:24,r0l
+	beq	9f
+	cmp.b	#2,r0l
+	beq	1f
+	cmp.b	#3,r0l
+	bne	9f
+1:	jsr	@tk_where:24
+	mov.w	@tklast:24,r0
+	cmp.w	r0,r2
+	beq	9f
+	mov.w	r2,@tklast:24
+	jmp	@tk_write:24
+9:	rts
 
 ; r3 ms later -> r2 = place, in 1/256 of a frame
 tk_where:
@@ -169,10 +194,27 @@ tk_where:
 	mov.b	@tkframes:24,r5h
 	mov.w	@tkspeed:24,e5
 1:	mov.b	r5h,r5h
-	beq	9f
+	beq	9f:16
 	dec.b	r5h			; last frame
 	mov.b	@tkmove:24,r1l
-	cmp.b	#2,r1l
+	cmp.b	#3,r1l
+	bne	13f
+	mov.w	@pos:24,r2		; a bar of 96 clocks: 96 frames, one each, whatever there is otherwise is stretched over it
+	extu.l	er2
+	mov.w	#96,r0
+	divxu.w	r0,er2
+	mov.w	e2,r2
+	mov.b	r5h,r0l
+	inc.b	r0l
+	extu.w	r0
+	mulxu.w	r0,er2			; clock x frames x 256/96
+	shll.l	er2
+	shll.l	er2
+	shll.l	er2
+	mov.w	#3,r0
+	divxu.w	r0,er2
+	rts
+13:	cmp.b	#2,r1l
 	bne	2f
 	mov.b	@tkwheel:24,r0l		; the wheel is the place
 	mov.b	r5h,r0h
@@ -450,12 +492,19 @@ talk_pot:
 	mov.b	#43,r0h			; six sources
 	cmp.b	#POT_DATA1,r6l
 	beq	1f
-	mov.b	#85,r0h			; three ways
+	mov.b	#64,r0h			; four ways, or three bodies
+	mov.b	@tksrc:24,r0l
+	cmp.b	#5,r0l
+	bne	1f
+	mov.b	#85,r0h
 1:	mov.b	r6h,r1l
 	extu.w	r1
 	divxu.b	r0h,r1
 	mov.b	#6,r2l
 	cmp.b	#POT_DATA1,r6l
+	beq	2f
+	mov.b	#4,r2l
+	cmp.b	#64,r0h
 	beq	2f
 	mov.b	#3,r2l
 2:	cmp.b	r2l,r1l
@@ -577,11 +626,13 @@ talk_syx2:
 	or.b	r0l,r1l
 	mov.w	r1,@tkspeed:24
 1:	mov.b	@SYX+10:24,r0l
-	cmp.b	#3,r0l
+	cmp.b	#4,r0l
 	bcc	2f
 	mov.b	@SYX+9:24,r1l
 	cmp.b	#5,r1l			; a body: which one
 	bne	11f
+	cmp.b	#NBODY,r0l
+	bcc	2f
 	mov.b	r0l,@tkbody:24
 	mov.w	#0xFFFF,r1
 	mov.w	r1,@tklast:24
@@ -611,6 +662,7 @@ t_tkmove: .asciz "moves by "
 t_tkmv:	.asciz	"note     "
 	.asciz	"itself   "
 	.asciz	"the wheel"
+	.asciz	"the beat "
 t_tksize: .asciz	"Size  (- big)"
 t_tkwid: .asciz	"Vocoder width"
 t_tkempty: .asciz "none sent yet"

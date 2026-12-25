@@ -688,5 +688,16 @@
 "Joue une corde ou un tube : il sonne dans sa caisse.": "Play a string or a tube: it sounds inside its body.",
 "Hautbois, l’anche près du bec": "Oboe, the reed near the tip",
 "Duduk, sombre et plein de souffle": "Duduk, dark and full of breath",
-"Saxophone, dans le grave": "Saxophone, down low"
+"Saxophone, dans le grave": "Saxophone, down low",
+"Batterie : tout droit": "Drums: straight",
+"Batterie : syncopée": "Drums: syncopated",
+"Batterie : lente et lourde": "Drums: slow and heavy",
+"Filtre qui danse": "Dancing filter",
+"Filtre qui rebondit": "Bouncing filter",
+"Filtre qui monte": "Rising filter",
+"Une mesure vide, à dessiner": "An empty bar, to draw on",
+"Une mesure. Tu peux dessiner dessus : un endroit par pas, tout en bas pour un silence.": "One bar. You can draw on it: one place per step, the very bottom for a silence.",
+"C’est dans le Nova, au tempo du Nova. Tiens un accord en dents de scie : il joue le rythme. Pour la batterie, un son avec beaucoup de bruit et un oscillateur grave.": "It’s in the Nova, at the Nova’s tempo. Hold a sawtooth chord: it plays the rhythm. For the drums, a sound with plenty of noise and a low oscillator.",
+"Avec le tempo, une mesure": "With the tempo, one bar",
+"Avec le tempo, le son que tu ouvres est étiré sur une mesure : une boucle de batterie d’une mesure tombe juste. Un accord tenu joue alors le rythme.": "With the tempo, the sound you open is stretched over one bar: a one-bar drum loop falls right in place. A held chord then plays the rhythm."
 }
