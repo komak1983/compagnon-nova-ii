@@ -23,7 +23,23 @@ pic_kind:
 	bcc	9f:16
 	add.b	#4,r1l
 	rts
-2:	cmp.l	#0x46696C74,er0		; "Filt"er cutoff, resonance
+2:	cmp.l	#0x57696474,er0		; "Widt"h level: the square's
+	beq	21f:16
+	cmp.l	#0x53796E63,er0		; "Sync" level
+	bne	22f:16
+	bsr	pic_wave:16
+	bcc	9f:16
+	cmp.b	#2,r1l			; not for the audio inputs
+	bcc	9f:16
+	mov.b	#10,r1l
+	bra	8f:16
+21:	bsr	pic_wave:16
+	bcc	9f:16
+	mov.b	r1l,r1l
+	bne	9f:16
+	mov.b	#9,r1l
+	bra	8f:16
+22:	cmp.l	#0x46696C74,er0		; "Filt"er cutoff, resonance
 	bne	9f:16
 	mov.b	@OSL1+7:24,r0l
 	cmp.b	#'c',r0l
@@ -50,6 +66,24 @@ pic_kind:
 9:	sub.b	r1l,r1l
 	rts
 
+; carry set if an oscillator is selected: r1l = its wave (0 square, 1 saw, 2 and 3 the inputs, 4 double saw), er4 = its first byte
+pic_wave:
+	mov.b	@(18,er5),r0l
+	cmp.b	#3,r0l
+	bcc	9f
+	mov.b	#34,r0h
+	mulxu.b	r0h,r0
+	extu.l	er0
+	add.l	er5,er0
+	mov.l	er0,er4
+	mov.b	@(22,er4),r1l
+1:	cmp.b	#10,r1l			; written 10 to 14 and 20 to 24 for oscillators 2 and 3
+	bcs	2f
+	add.b	#-10,r1l
+	bra	1b
+2:	orc	#1,ccr
+9:	rts
+
 ; draws shape r1l of the sound er5 and sends it to the chip
 pic_draw:
 	mov.l	er5,@psnd:24
@@ -67,9 +101,12 @@ pic_draw:
 	bcs	2f
 	cmp.b	#8,r1l
 	beq	3f
+	bhi	5f
 	jsr	@pic_lfo:24
 	bra	4f
 2:	jsr	@pic_env:24
+	bra	4f
+5:	jsr	@pic_osc:24
 	bra	4f
 3:	jsr	@pic_flt:24
 4:	mov.b	#1,r0l
@@ -413,6 +450,114 @@ pic_lfo:
 half:	mov.b	@pper:24,r1l
 	shlr.b	r1l
 	add.b	r4h,r1l
+	rts
+
+; oscillator, three turns of 40 dots. r1l = 9: the square, as wide as Width says; 10: Sync, the wave starts again before its end
+pic_osc:
+	push.l	er5
+	mov.l	@psnd:24,er5
+	push.l	er4
+	push.w	r1
+	bsr	pic_wave:16
+	mov.b	r1l,@pwave:24
+	mov.b	@(41,er4),r1h
+	mov.b	r1h,@pcx:24
+	mov.b	@(47,er4),r1h
+	mov.b	r1h,@ppk:24
+	pop.w	r1
+	pop.l	er4
+	pop.l	er5
+	cmp.b	#10,r1l
+	beq	3f
+	mov.b	@pcx:24,r1l		; high for 3 to 37 dots
+	mov.b	#35,r1h
+	mulxu.b	r1h,r1
+	shll.w	r1
+	add.b	#3,r1h
+	mov.b	r1h,@pfall:24
+	mov.w	#0x0707,r3
+	sub.b	r0l,r0l
+1:	mov.b	r0l,@pseq:24		; where this turn begins
+	mov.b	r0l,r1l
+	mov.b	#7,r1h
+	bsr	pto:16
+	mov.b	@pseq:24,r1l
+	mov.b	@pfall:24,r0l
+	add.b	r0l,r1l
+	bsr	pto:16
+	sub.b	r1h,r1h
+	bsr	pto:16
+	mov.b	@pseq:24,r1l
+	add.b	#40,r1l
+	bsr	pto:16
+	mov.b	@pseq:24,r0l
+	add.b	#40,r0l
+	cmp.b	#120,r0l
+	bcs	1b:16
+	rts
+3:	mov.b	@ppk:24,r1h		; its own turn: 40 dots down to 8
+	mov.b	#33,r1l
+	mulxu.b	r1h,r1
+	shll.w	r1
+	mov.b	#40,r0l
+	sub.b	r1h,r0l
+	mov.b	r0l,@pfall:24
+	sub.b	r0l,r0l
+	mov.b	r0l,@pseq:24
+4:	mov.b	@pseq:24,r0l		; from r4h, to its own end or to the next start
+	add.b	#40,r0l
+	mov.b	@pfall:24,r1l
+	add.b	r4h,r1l
+	cmp.b	r0l,r1l
+	bls	5f
+	mov.b	r0l,r1l
+5:	mov.b	r1l,@prise:24		; the end
+	mov.b	@pwave:24,r2l
+	bne	6f
+	push.w	r1			; square: high, then low
+	mov.b	r4h,r1l
+	mov.b	#7,r1h
+	bsr	pto:16
+	mov.b	@pfall:24,r1l
+	shlr.b	r1l
+	add.b	r4h,r1l
+	mov.b	@prise:24,r0l
+	cmp.b	r0l,r1l
+	bls	51f
+	mov.b	r0l,r1l
+51:	bsr	pto:16
+	pop.w	r1
+	cmp.b	r1l,r4h
+	bcc	7f
+	sub.b	r1h,r1h
+	push.w	r1
+	mov.b	r4h,r1l
+	bsr	pto:16
+	pop.w	r1
+	bsr	pto:16
+	bra	7f
+6:	push.w	r1			; saw: up to where there is time to go
+	sub.b	r4h,r1l
+	mov.b	#7,r1h
+	mulxu.b	r1h,r1
+	mov.b	@pfall:24,r0l
+	divxu.b	r0l,r1
+	mov.b	r1l,r0l
+	push.w	r0
+	sub.b	r1h,r1h
+	mov.b	r4h,r1l
+	bsr	pto:16
+	pop.w	r0
+	pop.w	r1
+	mov.b	r0l,r1h
+	bsr	pto:16
+7:	mov.b	@pseq:24,r0l
+	add.b	#40,r0l
+	cmp.b	r0l,r4h
+	bcs	4b:16
+	mov.b	r0l,@pseq:24
+	cmp.b	#120,r0l
+	bcs	4b:16
 	rts
 
 ; filter: what goes through, low notes on the left

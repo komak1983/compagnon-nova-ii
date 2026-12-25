@@ -2875,6 +2875,7 @@ events:	.space 6*NEV*8
 	.balign 4
 ksnap:	.space 288
 kline:	.space 20
+kos2:	.space 20
 	.balign 4
 canvas:	.space 248
 kctext:	.space 44

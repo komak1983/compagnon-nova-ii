@@ -653,5 +653,18 @@
 "Le Nova dit la dernière phrase envoyée.": "The Nova says the last phrase sent.",
 "Le timbre du moment est figé.": "The present timbre is frozen.",
 "Bonjour, je suis le Nova deux": "Hello, I am the Nova two (in French)",
-"On danse, on danse": "Time to dance (in French)"
+"On danse, on danse": "Time to dance (in French)",
+"Un menu caché": "A hidden menu",
+"Appuie sur": "Press",
+"environ 2 secondes après l’allumage, pendant le démarrage : le Nova ouvre des outils MIDI absents des menus. Ils changent le canal de ce qui passe, bloquent des messages ou des canaux, et envoient un message à la main. Les boutons": "about 2 seconds after power-up, while it starts: the Nova opens MIDI tools found in no menu. They change the channel of what goes through, block messages or channels, and send a message by hand. The",
+"font défiler les quatre pages.": "buttons turn the four pages.",
+"Le mode démo": "The demo mode",
+"et": "and",
+"en même temps, puis sur une touche de part : le Nova joue un morceau.": "together, then a part key: the Nova plays a piece.",
+"Comparer avant et après": "Compare before and after",
+"Garde": "Hold",
+"appuyé : tu entends le son enregistré. Relâche : tu retrouves le tien. Avec notre système, l’écran suit aussi.": "down: you hear the stored sound. Let go: yours is back. With our system, the display follows too.",
+"Des boutons qui ne sautent plus": "Knobs that no longer jump",
+"Menu": "Menu",
+", page « Knob mode » : choisis Pickup. Un bouton n’agit qu’une fois passé par la valeur du son.": ", page \"Knob mode\": choose Pickup. A knob acts only once it has gone through the sound's value."
 }

@@ -14,7 +14,7 @@ Le Nova II sonne très bien, mais son interface cache beaucoup de choses : des s
 
 ![L'écran du Nova dessine les enveloppes, les LFO et le filtre](img/ecran.png)
 
-- **L'écran dessine.** Tourne un bouton d'enveloppe, de LFO ou de filtre : sa forme se trace en direct sur la deuxième ligne.
+- **L'écran dessine.** Tourne un bouton d'enveloppe, de LFO, de filtre, ou la largeur et la synchro d'un oscillateur : sa forme se trace en direct sur la deuxième ligne.
 - **Brancher sans menu.** Tiens le bouton d'une source (LFO, enveloppe, molette) et tourne le bouton de la cible : le lien est fait. L'aftertouch aussi : bouton Wheel tenu, puis touches bien enfoncées.
 - **Qui bouge quoi, dans les deux sens.** Pousse la molette : l'écran dit ce qu'elle module dans ce son. Garde les touches bien enfoncées : pareil pour l'aftertouch. Tourne la coupure : l'écran dit ce qui la fait bouger (enveloppes, LFO, molette). Tourne un bouton d'enveloppe ou de LFO : il dit ce que celui-ci fait bouger.
 - **La valeur d'avant.** Quand tu tournes un bouton, sa valeur de départ reste affichée à côté de la nouvelle.
@@ -34,6 +34,9 @@ Tout ça vient de la lecture de l'OS 2.0. Les détails et les adresses sont dans
 - **L'écran** : ce n'est pas un afficheur à lettres, c'est une grille de 132 × 18 points. La puce de mixage la dessine à partir d'une table de 169 caractères (8 lignes de 6 points) que l'OS lui envoie à l'allumage. On lui prête les nôtres : 20 caractères côte à côte font une image de 120 × 8 points.
 - **La mise à jour** : le fichier MIDI est reçu en entier et vérifié avant d'écrire la flash. Un OS abîmé retombe sur l'OS de secours en mémoire morte. La touche MUTE tenue à l'allumage attend un nouvel OS : c'est la porte de retour.
 - **Touches cachées à l'allumage** : Part 5 (version et test mémoire), Part 6 (remettre l'OS de secours), SOLO (envoyer cet OS par MIDI), Octave − (calibrer les molettes).
+- **Un menu MIDI caché** : appuyer sur Range environ 2 secondes après l'allumage (l'OS regarde ce bouton à la fin de son démarrage). Quatre pages : Channeliser Out/In, MIDI event Filter, MIDI channel Filter, Send MIDI stream.
+- **Mode démo** (dans le manuel) : Global et Find ensemble, puis une touche de part.
+- **Compare** (dans le manuel, tenu) : le son enregistré revient tant que le bouton est appuyé. Notre OS redessine alors la deuxième ligne : la forme d'avant, puis celle d'après.
 - **Regarder dans une vraie machine** : l'OS modifié répond à une question MIDI en lecture seule (« qu'y a-t-il à cette adresse ? »). L'application en fait un fichier de diagnostic, pour comparer avec la simulation.
 - **Méthode** : notre code s'accroche à l'OS par une vingtaine de petits détours (lecture des boutons, horloge, écran, MIDI). On ne publie que nos modifications : chacun fournit son propre fichier `n2kos2.mid` de Novation.
 - **Supernova II** (clavier et rack) : ses trois programmes de puces sont identiques à ceux du Nova II. Une partie du firmware y est portée.
@@ -54,7 +57,7 @@ Status: everything runs on a **simulated** Nova II (the original OS 2.0 in an em
 
 The Nova II sounds great, but its interface hides a lot: submenus everywhere, modulation routings you cannot find again, a display that only shows numbers. The custom firmware changes that without adding menus.
 
-- **The display draws.** Turn an envelope, LFO or filter knob: its shape is drawn live on the second line.
+- **The display draws.** Turn an envelope, LFO or filter knob, or an oscillator's width and sync: its shape is drawn live on the second line.
 - **Patch without menus.** Hold a source button (LFO, envelope, wheel) and turn the target's knob: the routing is made. Aftertouch too: hold Wheel, then press the keys hard.
 - **What moves what, both ways.** Push the mod wheel: the display says what it modulates in this patch. Keep the keys pressed hard: the same for aftertouch. Turn the cutoff: the display says what moves it (envelopes, LFOs, wheel). Turn an envelope or LFO knob: it says what that one moves.
 - **The previous value.** While you turn a knob, the value it started from stays next to the new one.
@@ -74,6 +77,9 @@ All of this comes from reading OS 2.0. Details and addresses are in [CLAUDE.md](
 - **Display**: not a character display but a grid of 132 × 18 dots. The mixing chip draws it from a table of 169 characters (8 rows of 6 dots) that the OS sends at power-up. We lend it our own: 20 characters side by side make a 120 × 8 picture.
 - **Updating**: the MIDI file is received whole and checked before flash is written. A damaged OS falls back to the rescue OS in ROM. Holding MUTE at power-up waits for a new OS: that is the way back.
 - **Hidden power-up keys**: Part 5 (version and RAM test), Part 6 (restore the rescue OS), SOLO (send that OS over MIDI), Octave − (calibrate the wheels).
+- **A hidden MIDI menu**: press Range about 2 seconds after power-up (the OS looks at that button at the end of its start). Four pages: Channeliser Out/In, MIDI event Filter, MIDI channel Filter, Send MIDI stream.
+- **Demo mode** (in the manual): Global and Find together, then a part key.
+- **Compare** (in the manual, held): the stored sound comes back while the button is down. Our OS then draws the second line again: the shape before, then the one after.
 - **Looking inside a real unit**: the modified OS answers a read-only MIDI question ("what is at this address?"). The app turns it into a diagnosis file, to compare with the simulation.
 - **Method**: our code hooks into the OS through about twenty small detours (knob reading, clock, display, MIDI). Only our changes are published: each owner supplies their own `n2kos2.mid` from Novation.
 - **Supernova II** (keyboard and rack): its three chip programs are identical to the Nova II's. Part of the firmware is ported.

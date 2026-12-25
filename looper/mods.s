@@ -371,6 +371,24 @@ knob_line:
 	bcs	1f:16
 	mov.b	@kforce:24,r1l
 	bne	11f:16
+	mov.l	#OSL1,er4		; same name, another value: the Compare button, held or let go. What moves it, or its shape, comes too
+	mov.l	#kl1,er5
+	mov.b	#4,r3l
+13:	mov.l	@er4+,er2
+	mov.l	@er5+,er1
+	cmp.l	er1,er2
+	bne	9f:16
+	dec.b	r3l
+	bne	13b:16
+	mov.l	@er4,er2
+	mov.l	@er5,er1
+	cmp.l	er1,er2
+	bne	1f:16
+	mov.l	@kpgt:24,er1		; the OS writes it twice when the button is let go
+	mov.l	er0,er2
+	sub.l	er1,er2
+	cmp.l	#300,er2
+	bcs	11f:16
 9:	rts
 1:	mov.l	er0,@kpgt:24		; the knob moves: first page
 	sub.b	r1l,r1l
@@ -400,9 +418,49 @@ knob_line:
 	bclr	#1,r1l
 4:	dec.b	r1h
 	bne	2b:16
+	mov.b	@kown:24,r0l		; the OS's own line, kept when a drawing took its place: back once nothing is to be drawn (another wave)
+	beq	42f:16
 	mov.b	r1l,r1l
-	beq	9b:16
-	mov.l	#kline,er5
+	beq	41f:16			; the OS wrote a new one
+	cmp.b	#2,r1l
+	beq	41f:16			; or left it blank
+	push.w	r1
+	jsr	@cursnd:24
+	mov.l	er4,er5
+	jsr	@pic_kind:24
+	mov.b	r1l,r0l
+	pop.w	r1
+	cmp.b	#9,r0l
+	bcc	42f:16
+	sub.b	r0l,r0l
+	mov.b	r0l,@kown:24
+	mov.l	#kos2,er5
+	mov.l	#OSL2,er6
+	mov.b	#5,r1h
+	bra	1f:16
+41:	sub.b	r0l,r0l
+	mov.b	r0l,@kown:24
+42:	mov.b	r1l,r1l
+	bne	49f:16
+	mov.b	@klast:24,r0l		; taken by the OS, for the amount of one source. The value knob of an oscillator gets its wave there:
+	cmp.b	#2,r0l			; every source follows on the next page
+	bne	9b:16
+	jsr	@cursnd:24
+	mov.l	er4,er5
+	jsr	@pic_kind:24
+	cmp.b	#9,r1l
+	bcs	9b:16
+	mov.l	#OSL2,er4
+	mov.l	#kos2,er5
+	mov.b	#5,r1h
+48:	mov.l	@er4+,er0
+	mov.l	er0,@er5
+	adds	#4,er5
+	dec.b	r1h
+	bne	48b:16
+	mov.b	#1,r0l
+	mov.b	r0l,@kown:24
+49:	mov.l	#kline,er5
 	mov.l	#0x20202020,er0
 	mov.b	#5,r1h
 5:	mov.l	er0,@er5
@@ -846,6 +904,7 @@ kold:	.byte	0
 knew:	.byte	0
 kp:	.byte	0
 kforce:	.byte	0
+kown:	.byte	0
 kfmt:	.byte	0
 mk2nd:	.byte	0
 mtgt:	.byte	0
