@@ -18,6 +18,7 @@ Le Nova II sonne très bien, mais son interface cache beaucoup de choses : des s
 - **Brancher sans menu.** Tiens le bouton d'une source (LFO, enveloppe, molette) et tourne le bouton de la cible : le lien est fait. L'aftertouch aussi : bouton Wheel tenu, puis touches bien enfoncées.
 - **Qui bouge quoi, dans les deux sens.** Pousse la molette : l'écran dit ce qu'elle module dans ce son. Garde les touches bien enfoncées : pareil pour l'aftertouch. Tourne la coupure : l'écran dit ce qui la fait bouger (enveloppes, LFO, molette). Tourne un bouton d'enveloppe ou de LFO : il dit ce que celui-ci fait bouger.
 - **La valeur d'avant.** Quand tu tournes un bouton, sa valeur de départ reste affichée à côté de la nouvelle.
+- **Le niveau de sortie.** Sur la page du son, deux barres à gauche de la deuxième ligne, un point par décibel environ. Un témoin s'allume une seconde quand la sortie sature.
 - **Un tempo qui tient.** Tourner un bouton ne fait plus trembler l'arpégiateur.
 - **Un looper MIDI en temps réel** (tu joues, il répète, tu ajoutes des couches ; ou pas à pas) et un [menu d'arpégiateur refait](menu-arp.md), en trois modes simples : OFF, ARP, LOOP.
 - **Un vocodeur qui parle sans micro** : le synthé prononce une phrase envoyée par l'application, ou des voyelles. [Le détail](vocodeur.md).
@@ -63,6 +64,7 @@ The Nova II sounds great, but its interface hides a lot: submenus everywhere, mo
 - **Patch without menus.** Hold a source button (LFO, envelope, wheel) and turn the target's knob: the routing is made. Aftertouch too: hold Wheel, then press the keys hard.
 - **What moves what, both ways.** Push the mod wheel: the display says what it modulates in this patch. Keep the keys pressed hard: the same for aftertouch. Turn the cutoff: the display says what moves it (envelopes, LFOs, wheel). Turn an envelope or LFO knob: it says what that one moves.
 - **The previous value.** While you turn a knob, the value it started from stays next to the new one.
+- **The output level.** Two bars on the left of the second line, on the sound's page, about one dot a decibel. A light comes on for a second when the output clips.
 - **A steady tempo.** Turning a knob no longer makes the arpeggiator shake.
 - **A real-time MIDI looper** (you play, it repeats, you add layers; or step by step) and a [redesigned arpeggiator menu](menu-arp.md) with three simple modes: OFF, ARP, LOOP.
 - **A vocoder that speaks with no microphone**: the synth says a phrase sent by the app, or vowels. [Details](vocodeur.md#the-vocoder-without-a-microphone).

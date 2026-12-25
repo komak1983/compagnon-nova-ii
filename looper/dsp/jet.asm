@@ -11,14 +11,19 @@ move b,x0
 mpy x1,x0,b
 move y:(r4-$4),x0
 move b,y1
-; place = ((1 + wave) / 2) squared, so that it lingers near zero
-tfr x0,b
+; place = (0.57 + 0.43 x wave) cubed: the notches go by octaves, as much time high up as low down. In a straight line, the ear only
+; hears the end of it
 lua (r6-$14),r1
-asr b
-add #>$400000,b
+move #>$370a3d,x1
+mpy x0,x1,b
+add #>$48f5c3,b
 nop
 move b,y0
 mpy y0,y0,b
+move y0,x1
+nop
+move b,y0
+mpy y0,x1,b
 nop
 move b,y0
 mpy y0,y1,a
@@ -28,14 +33,17 @@ sub b,a
 asr #$4,a,a
 nop
 move a,y:(r1+$1)
-tfr x0,b
 lua (r6-$a),r1
-neg b
-asr b
-add #>$400000,b
+move #>$370a3d,x1
+mpy -x0,x1,b
+add #>$48f5c3,b
 nop
 move b,y0
 mpy y0,y0,b
+move y0,x1
+nop
+move b,y0
+mpy y0,x1,b
 nop
 move b,y0
 mpy y0,y1,a

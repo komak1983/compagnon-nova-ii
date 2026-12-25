@@ -590,6 +590,7 @@ my_lcd:
 	bne	78f:16
 	SAVEALL
 	jsr	@vu_close:24
+	jsr	@out_line:24
 	jsr	@knob_line:24
 	jsr	@pic_off:24
 	RESTALL
@@ -2869,6 +2870,7 @@ t_8:	.ascii	" 1/8"
 	.include "pics.s"
 	.include "live.s"
 	.include "vu.s"
+	.include "out.s"
 	.include "step.s"
 	.include "arpic.s"
 	.include "conn.s"
@@ -2878,6 +2880,11 @@ t_8:	.ascii	" 1/8"
 ; (these must be right at power-up, so not in .bss, which nothing clears)
 .balign	4
 vums:	.long	0
+outt:	.long	0
+outp:	.word	0,0
+outd:	.byte	0,0		; output meter: dots shown, left and right
+outclip:	.byte	0
+outside:	.byte	0
 vupeak:	.word	0
 vuvol:	.word	0
 vurows:	.space	8
@@ -3029,7 +3036,8 @@ etype:	.byte 0		; our effect in the effects chips: 0 none, 1 lo-fi, 2 ring, 3 su
 eamt:	.byte 64
 edirty:	.byte 0
 fxk:	.byte 0		; the same, 0 when the amount is 0
-hooked:	.byte 0,0,0,0,0,0,0,0,0,0	; which of our programs are in place in the effects chips
+anyfx:	.byte 0
+hooked:	.byte 0,0,0,0,0,0,0,0,0,0,0,0	; which of our programs are in place in the effects chips
 ftype:	.byte 0		; what the Notch filter becomes
 	.balign 4
 csrc:	.long 0
@@ -3061,7 +3069,8 @@ cuser:	.fill 2*NSHAPE,1,0	; the owner's curve: in the file, so that the app can 
 	.equ tkshb,	0x33B90		; 126, the same moved. 
 	.equ ceff,	0x33C10		; 514
 	.equ calive,	0x33E20		; 508
-	.equ arbuf,	0x34020		; 64, the arpeggiator's pattern. Free from 0x34060 to 0x34D00
+	.equ arbuf,	0x34020		; 64, the arpeggiator's pattern
+	.equ OUTBUF,	0x34060		; 80, the output meter. Free from 0x340B0 to 0x34D00
 	.equ dbuf,	0x33A50		; 192
 	.section .bss
 	.balign 4

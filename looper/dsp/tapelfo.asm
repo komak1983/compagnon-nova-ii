@@ -1,8 +1,9 @@
-; The tape's waver, once per sample for the three parts: a slow round one, 0.8 Hz, as when a reel isn't quite centred, and a small
+; The tape's waver, for the three parts, every other sample (Y:$1C counts them, up to 16): a slow round one, 0.8 Hz, as when a reel isn't quite centred, and a small
 ; quick one, 6 Hz. X:$3B = how far, in samples, X:$691 and $698 = where they are.
 ; Out: Y:$38 and $3A = whole samples for the left and the right echo, one early when the other is late, Y:$39 and $3B = what is left over.
+jclr #$0,y:$1c,done
 move x:>$691,a
-add #>$140,a
+add #>$280,a
 move y:$0,b
 move a1,x:>$691
 ; p (1 - |p|): four times that is nearly a sine
@@ -20,7 +21,7 @@ asl a
 move y:$0,b
 move a,y1
 move x:>$698,a
-add #>$982,a
+add #>$1304,a
 nop
 move a1,x:>$698
 move a1,x0
@@ -52,4 +53,5 @@ lsr b
 lsr a
 move b1,y:$39
 move a1,y:$3b
+done:
 rts

@@ -125,6 +125,7 @@ mod_turn:
 	SAVEALL
 	jsr	@live_turn:24
 	jsr	@vu_turn:24
+	jsr	@out_turn:24
 	RESTALL
 	jsr	@conn_turn:24
 	jsr	@talk_turn:24

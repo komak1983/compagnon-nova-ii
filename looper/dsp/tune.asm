@@ -63,4 +63,14 @@ move b0,b1
 lsr b
 nop
 move b1,y:(r6-$2)
+; what the string reads at each sample, put side by side for it
+move r5,r1
+move #>$45b,n1
+move x:>$44,x0
+move x:>$43,x1
+move (r1)+n1
+move x0,x:(r1)+
+move (r1)+
+move (r1)+
+move x1,x:(r1)
 rts

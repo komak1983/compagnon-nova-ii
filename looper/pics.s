@@ -240,6 +240,8 @@ pic_off:
 	mov.l	@OSL2:24,er0
 	cmp.l	#0x01020304,er0
 	beq	9f
+	cmp.l	#OUTSIG,er0		; the output meter (out.s)
+	beq	9f
 	sub.b	r0l,r0l
 	mov.b	r0l,@fdirty:24
 	mov.l	#(OS_FONT+8),er4

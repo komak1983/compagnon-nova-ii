@@ -434,48 +434,49 @@ my_send:
 	jmp	@OS_DSPSEND:24
 
 ; the reverb: its sizes (plate.asm). Amount = how far the lengths move, 64 = as designed
+	.include "plates.s"
 rv_push:
 	mov.b	@rtype:24,r0l
 	beq	5f:16
 	dec.b	r0l
-	mov.b	#96,r0h
+	mov.b	#PLBYTES,r0h
 	mulxu.b	r0h,r0
 	extu.l	er0
 	add.l	#plates,er0
 	mov.l	#dbuf,er1
-	mov.b	#96,r2l
+	mov.b	#PLBYTES,r2l
 1:	mov.b	@er0+,r2h
 	mov.b	r2h,@er1
 	adds	#1,er1
 	dec.b	r2l
 	bne	1b:16
-	mov.b	@dbuf+26:24,r0l	; the ninth word
+	mov.b	@dbuf+PLMOD:24,r0l	; how far the lengths move
 	mov.b	@ramt:24,r0h
 	mulxu.b	r0h,r0
 	shll.w	r0
 	shll.w	r0
-	mov.b	r0h,@dbuf+26:24
+	mov.b	r0h,@dbuf+PLMOD:24
 	mov.b	#7,r1l
 	jsr	@2f:24
 	mov.b	#8,r1l
 2:	push.w	r1
-	mov.w	#0x0660,r4
+	mov.w	#PLDATA,r4
 	jsr	@aim1:24
 	mov.l	#dbuf,er6
-	mov.b	#30,r0l
+	mov.b	#PLWORDS,r0l
 	jsr	@sendn:24
 	pop.w	r1
 	push.w	r1
 	mov.w	#0x0033,r4		; shimmer
 	jsr	@aim1:24
-	mov.l	#dbuf+90,er6
+	mov.l	#dbuf+PLSHIM,er6
 	mov.b	#1,r0l
 	jsr	@sendn:24
 	pop.w	r1
 	push.w	r1
 	mov.w	#0x003E,r4
 	jsr	@aim1:24
-	mov.l	#dbuf+93,er6
+	mov.l	#dbuf+PLDECAY,er6
 	mov.b	#1,r0l
 	jsr	@sendn:24
 	pop.w	r1
@@ -727,6 +728,18 @@ my_note:
 ; Our programs wait behind Novation's. Each runs only if one word of Novation's program is replaced by a call to it: poll.asm does
 ; that when we send the word (X:$46), then its address (X:$47). hooked = what is in place; what has changed is sent to both chips
 hooks:
+	mov.b	@fxk:24,r0l		; any effect of ours: the silent parts rest (gate.asm)
+	mov.b	@tkind:24,r0h
+	or.b	r0h,r0l
+	mov.b	@rtype:24,r0h
+	or.b	r0h,r0l
+	mov.b	@htype:24,r0h
+	or.b	r0h,r0l
+	mov.b	@stype:24,r0h
+	or.b	r0h,r0l
+	beq	6f
+	mov.b	#1,r0l
+6:	mov.b	r0l,@anyfx:24
 	mov.l	#hooktab,er6
 	sub.b	r2l,r2l
 1:	mov.l	@er6,er5
@@ -1896,7 +1909,7 @@ steps:	.word	32767,-22937,11468,-32767,26214,-6553,19660,32767	; broken; both en
 	.endm
 	.equ JSR,  0x0D0000
 	.equ JMP,  0x0C0000
-	.equ NHOOK, 10
+	.equ NHOOK, 12
 	.include "chips.s"
 	.balign 4
 hooktab:
@@ -1910,6 +1923,8 @@ hooktab:
 	HOOK	htype,0x40E,0x381100,JSR+P_WIDE,JSR+P_JET,JSR+P_JET		; its delays and levels are written
 	HOOK	stype,0x337,0x682000,JSR+P_TUNE,JSR+P_TUNE				; the comb's delays are written
 	HOOK	stype,0x5AC,0x6A5C00,JMP+P_STRING,JMP+P_STRING			; the comb filter, back at 5CC
+	HOOK	anyfx,0x538,0x041C85,JMP+P_GATE					; start of a part's work, back at 539
+	HOOK	anyfx,HOOK_D,0,JSR+P_DOZE
 	.macro PWORD w,addr
 	.byte	(\w)>>16,((\w)>>8)&255,(\w)&255,0
 	.word	\addr

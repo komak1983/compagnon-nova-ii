@@ -11,11 +11,13 @@ move x0,p:(r1)
 clr a
 nop
 move a,x:>$47
-; three empty places: the slow movements of the tape, the plate and the ring
+; four empty places: the slow movements of the tape, the plate and the ring, and the silent parts
 hook_a:
 nop
 hook_b:
 nop
 hook_c:
+nop
+hook_d:
 nop
 rts

@@ -28,7 +28,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Notre effet** : un petit programme à nous dans les puces d'effets, avec Lo-fi, Ring (modulation en anneau) et Sub (une octave en dessous).
 - **Des patterns d'arpège qu'on voit** : l'écran dessine le motif à côté de son numéro.
 - **Réverbe et écho** : une réverbe à plaque, une pièce, une réverbe presque sans fin ou une traîne qui monte d'octave en octave (Shimmer) à la place de l'ancienne, plus chaudes et plus larges, et un écho à bande qui s'use.
-- **Chorus, flanger et peigne** : un chorus et un phaser vraiment stéréo, un flanger « jet » qui descend jusqu'à zéro, et un filtre en peigne accordé sur la note, comme une corde pincée.
+- **Chorus, flanger et peigne** : un chorus vraiment stéréo, un phaser et un flanger « jet » qui balaient par octaves, un côté monte quand l'autre descend, et un filtre en peigne accordé sur la note, comme une corde pincée.
 - **Boucle** : ce qui sort revient dans l'entrée audio, repasse par les filtres, les enveloppes et les effets, et finit par s'auto-osciller. À volume bas !
 - **Un tempo qui tient** : avec l'OS d'origine, tourner un bouton fait trembler l'arpégiateur, et peut même l'arrêter. C'est corrigé.
 - **Brancher sans menu** : tiens le bouton d'une source (LFO 1, LFO 2, Env 2, Env 3, Wheel) et tourne le bouton de ce qu'elle doit faire bouger : la coupure, la résonance, la vitesse d'un LFO, ou le bouton de valeur des oscillateurs. Le lien se crée, l'écran le confirme. Wheel tenu et touches bien enfoncées : la source devient l'aftertouch.
@@ -44,6 +44,9 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Six vumètres** : dans la page des boucles, chaque part montre ce qu'elle fait (`L` boucle, `A` arpège, `x` coupée) et son volume en direct.
 
   ![Les six parts et leurs vumètres, en simulation](docs/img/vumetres.gif)
+- **Le niveau de sortie** : sur la page du son, deux barres, gauche et droite. Un témoin s'allume quand la sortie sature.
+
+  ![Le niveau de sortie à côté du numéro du son, en simulation](docs/img/niveau.gif)
 - **Filtres** : le type Notch peut devenir Peak, Vowel ou Phaser.
 
 **Ton Nova à toi** : choisis tes effets, et l'application peut les écrire dans l'OS modifié. Le synthé les retrouve alors à chaque allumage (la boucle, jamais). Sinon rien n'est gardé : éteins le Nova, le son d'origine revient. Des extraits s'écoutent dans l'application, même sans Nova. Comment ça marche et ce qu'on a essayé : [docs/couleur.md](docs/couleur.md).
@@ -110,7 +113,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Our own effect**: a small program of ours in the effects chips, with Lo-fi, Ring (ring modulation) and Sub (an octave down).
 - **Arpeggio patterns you can see**: the display draws the pattern beside its number.
 - **Reverb and echo**: a plate, a room, an almost endless reverb or a tail that climbs octave by octave (Shimmer) in place of the old one, warmer and wider, and a tape echo that wears out.
-- **Chorus, flanger and comb**: a chorus and a phaser that are truly stereo, a "jet" flanger that sweeps down to zero, and a comb filter tuned to the note, like a plucked string.
+- **Chorus, flanger and comb**: a chorus that is truly stereo, a phaser and a "jet" flanger that sweep by octaves, one side up while the other goes down, and a comb filter tuned to the note, like a plucked string.
 - **Feedback loop**: what goes out comes back into the audio input, through the filters, envelopes and effects again, until it oscillates by itself. At low volume!
 - **A steady tempo**: with the original OS, turning a knob makes the arpeggiator shake, and can even stop it. Fixed.
 - **Patch without menus**: hold a source button (LFO 1, LFO 2, Env 2, Env 3, Wheel) and turn the knob of what it should move: cutoff, resonance, an LFO's speed, or the oscillators' value knob. The routing is made and the display confirms it. Wheel held with the keys pressed hard: the source becomes aftertouch.
@@ -126,6 +129,9 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Six meters**: on the loop page, each part shows what it does (`L` loop, `A` arpeggio, `x` muted) and its volume, live.
 
   ![The six parts and their meters, simulated](docs/img/vumetres.gif)
+- **The output level**: two bars, left and right, on the sound's page. A light comes on when the output clips.
+
+  ![The output level beside the sound's number, simulated](docs/img/niveau.gif)
 - **Filters**: the Notch type can become Peak, Vowel or Phaser.
 
 **A Nova of your own**: choose your effects and the app can write them into the modified OS, so the synth starts with them (never with the feedback loop). Otherwise nothing is kept: switch the Nova off and the original sound comes back. Samples can be heard in the app, even without a Nova. How it works and what was tried: [docs/couleur.md](docs/couleur.md) (partly in French).
