@@ -673,5 +673,6 @@
 "Joue une note : une barre avance là où la note en est.": "Play a note: a bar walks where the note is.",
 "Pousse la molette ou appuie fort sur les touches : l’écran dit ce que ça bouge.": "Push the wheel or press the keys hard: the display says what it moves.",
 "Garde un bouton de source (LFO, enveloppe, Wheel) et tourne un réglage : ils sont branchés.": "Hold a source button (LFO, envelope, Wheel) and turn a setting: they are connected.",
-"Images de la simulation.": "Pictures from the simulation."
+"Images de la simulation.": "Pictures from the simulation.",
+"Dans la page des boucles (Menu de l’arpégiateur, ou Latch gardé appuyé), chaque part a son vumètre.": "On the loop page (the arpeggiator's Menu, or Latch held down), each part has its meter."
 }

@@ -52,7 +52,7 @@ int main(int c,char**v){const char*f=v[1];
  {T r(f);r.combo(0);r.pot(2,40);r.run(50);r.note(60,200,100);for(int i=0;i<60;i++){r.pot(2,60+2*i);r.run(25);}r.run(200);r.combo(0);std::set<int> q;u32 a=0x5CB61;for(int i=0;i<96;i++){r.run(20.83);q.insert(r.b->r8(a));}ck(q.size()>40,"bouton de type NRPN rejoue ("+std::to_string(q.size())+" valeurs)");
   auto raw=[&]{std::string s;for(u32 a=0x7f000;a<0x7f0a0;a++){u8 x=r.b->r8(a);if(x>=32&&x<127)s+=x;}return s;};r.pot(8,90);r.run(300);auto x=raw();r.run(4000);auto y=raw();printf("   page affichee : [%.44s]\n   apres 4 s     : [%.44s]\n",x.c_str(),y.c_str());ck(x.substr(0,16)==y.substr(0,16),"la boucle ne fait pas sauter la page du menu");}
  // ---------- version 3
- auto lcd=[&](T&r){std::string s;for(int i=0;i<44;i++){u8 x=r.b->r8(0x7f084+i);s+=x>=32&&x<127?(char)x:'.';if(i==21)s+=" / ";}return s;};
+ auto lcd=[&](T&r){std::string s;for(int i=0;i<44;i++){u8 x=r.b->r8(0x7f084+i);s+=x>=32&&x<127?(char)x:x>0&&x<7?' ':'.';if(i==21)s+=" / ";}return s;};
  {T r(f);r.pot(6,90);r.run(200);auto p0=lcd(r);int l0=r.b->r8(0x3970B);r.btn(91,1);r.run(100);ck(lcd(r)==p0,"page discrete : rien avant 0,3 s");r.run(400);printf("   [%s]\n",lcd(r).c_str());ck(lcd(r)=="Part 1 Quantise 1/16   / 1- 2- 3- 4- 5- 6-     ","page du looper");
   r.btn(91,0);r.run(100);ck(lcd(r)==p0,"la page d'origine revient");ck(r.b->r8(0x3970B)==l0,"regarder ne change pas le Latch");
   r.tap(91);r.run(60);ck(r.b->r8(0x3970B)!=l0,"un appui court garde la fonction Latch");r.tap(91);

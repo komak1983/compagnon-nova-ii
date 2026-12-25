@@ -571,9 +571,12 @@ my_lcd:
 	mov.b	@menu:24,r4l
 	bne	0f:16
 	.ifndef SN2
+	sub.b	r4l,r4l
+	mov.b	r4l,@vuline:24
 	mov.b	@wshow:24,r4l
 	bne	78f:16
 	SAVEALL
+	jsr	@vu_close:24
 	jsr	@knob_line:24
 	jsr	@pic_off:24
 	RESTALL
@@ -588,6 +591,8 @@ my_lcd:
 	.endif
 0:	push.l	er2
 	push.l	er3
+	sub.b	r4l,r4l
+	mov.b	r4l,@vuline:24
 	jsr	@menu_draw:24
 	bra	9f:16
 1:	push.l	er2
@@ -618,7 +623,10 @@ my_lcd:
 31:	mov.l	@er5,er0
 	mov.l	er0,@LCDBUF+16:24
 3:	jsr	@parts_line:24
-9:	pop.l	er3
+9:	mov.b	@vuline:24,r4l		; no meters on this page
+	bne	91f:16
+	jsr	@vu_close:24
+91:	pop.l	er3
 	pop.l	er2
 	jmp	@0x00A0E6:24
 
@@ -658,6 +666,9 @@ t_tubename:
 
 ; second line: what each part does
 parts_line:
+	jsr	@vu_open:24
+	mov.b	#1,r3l
+	mov.b	r3l,@vuline:24
 	mov.b	#5,r3l
 4:	jsr	@symbol:24
 	mov.b	r3l,r1l
@@ -667,6 +678,9 @@ parts_line:
 	extu.l	er1
 	add.l	#(LCDBUF+23),er1
 	mov.b	r0l,@er1
+	mov.b	r3l,r0l			; its meter
+	inc.b	r0l
+	mov.b	r0l,@(1,er1)
 	dec.b	r3l
 	bpl	4b:16
 	rts
@@ -2746,6 +2760,7 @@ t_8:	.ascii	" 1/8"
 	.include "mods.s"
 	.include "pics.s"
 	.include "live.s"
+	.include "vu.s"
 	.include "conn.s"
 	.include "talk.s"
 	.include "bend.s"
@@ -2899,6 +2914,16 @@ events:	.space 6*NEV*8
 ksnap:	.space 288
 kline:	.space 20
 kos2:	.space 20
+	.balign	4
+vums:	.long	0
+vupeak:	.word	0
+vuvol:	.word	0
+vurows:	.space	8
+vuh:	.space	6		; height shown
+vushow:	.byte	0
+vupart:	.byte	0
+vuline:	.byte	0
+	.balign	4
 	.balign 4
 canvas:	.space 248
 kctext:	.space 44

@@ -124,6 +124,7 @@ mod_turn:
 	jsr	@knob_turn:24
 	SAVEALL
 	jsr	@live_turn:24
+	jsr	@vu_turn:24
 	RESTALL
 	jsr	@conn_turn:24
 	jsr	@talk_turn:24

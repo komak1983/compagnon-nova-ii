@@ -45,7 +45,7 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;
   touch(0);r.run(2900);is(w,"relachees : l'ecran d'avant revient");
   b->w8(S+213,64);touch(200);r.run(900);is("Touch> nothing      |                    |","un son ou l'appui ne fait rien");
   wheel(100);wheel(110);r.run(300);is("Wheel>Osc vibrato+20|Wheel>O2 pitch   -04|","la molette prend la place");touch(0);}
- {r.tap(102);r.run(300);r.tap(24);r.run(300);b->w8(S+207,3);b->w8(S+208,2);b->w8(S+221,90);std::vector<u32> w;auto&cp=b->m.cpu();auto look=[&](double ms){double e=r.t()+ms;while(r.t()<e){if(cp.pc()==0x2474&&(cp.er(3)>>16)==40)w.push_back(cp.er(4));b->step();}};
+ {r.tap(102);r.run(300);r.tap(24);r.run(300);b->w8(S+207,3);b->w8(S+208,2);b->w8(S+221,90);std::vector<u32> w;auto&cp=b->m.cpu();auto look=[&](double ms){double e=r.t()+ms;while(r.t()<e){if(cp.pc()==0x2474&&(cp.er(3)>>16)==40){static double last=-9;static u32 le=0;if(r.t()-last>.3||le!=cp.er(4))w.push_back(cp.er(4));last=r.t();le=cp.er(4);/* an interrupt there shows the same place twice */}b->step();}};
   r.run(2600);pot(6,100);look(200);{bool k=true;for(int i=0;i<20;i++)k&=b->r8(0x7f09a+i)==1+i;ck(k&&!w.empty()&&w.back()!=0x36644,"filtre : dessin envoye a la puce");
    int top=0,n=0;if(!w.empty())for(int g=0;g<20;g++)for(int y=0;y<8;y++)for(int q=b->r8(w.back()+8*g+y);q;q&=q-1){n++;top+=y==1;}ck(n>=120&&n<200&&top>0,"une courbe continue, avec la bosse de la resonance ("+std::to_string(n)+" points)");}
   w.clear();r.run(1300);look(300);ck(w.size()==1&&w[0]==0x36644,"les signes du Nova reviennent avec le texte");

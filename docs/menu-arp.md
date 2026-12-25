@@ -4,7 +4,9 @@
 
 Chaque part a **un seul mode : OFF, ARP ou LOOP**. Le bouton Menu de l'arpégiateur ouvre la page 1. Les boutons Page passent d'une page à l'autre ; ils s'allument quand il y a une suite. Menu referme.
 
-**Page 1** : Data du haut choisit le mode. La ligne du bas montre les 6 parts : `L` boucle, `A` arpège, `x` boucle coupée, `R` enregistre, `?` attend la première note, `-` rien.
+**Page 1** : Data du haut choisit le mode. La ligne du bas montre les 6 parts : `L` boucle, `A` arpège, `x` boucle coupée, `R` enregistre, `?` attend la première note, `-` rien. À côté, un petit vumètre par part.
+
+![Les six parts et leurs vumètres](img/vumetres.gif)
 
     Part 1          LOOP
     1L 2A 3x 4- 5- 6-
