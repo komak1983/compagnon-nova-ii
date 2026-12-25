@@ -20,6 +20,7 @@ Le Nova II sonne très bien, mais son interface cache beaucoup de choses : des s
 - **La valeur d'avant.** Quand tu tournes un bouton, sa valeur de départ reste affichée à côté de la nouvelle.
 - **Un tempo qui tient.** Tourner un bouton ne fait plus trembler l'arpégiateur.
 - **Un looper MIDI** et un [menu d'arpégiateur refait](menu-arp.md), en trois modes simples : OFF, ARP, LOOP.
+- **Un vocodeur qui parle sans micro** : le synthé prononce une phrase envoyée par l'application, ou des voyelles. [Le détail](vocodeur.md).
 - **Du son en plus** : un oscillateur à [corde et à tube](corde.md), des effets refaits, du [circuit bending](couleur.md) sans fer à souder.
 
 L'application qui va avec (une page web) montre la même chose en grand : un tableau « Qui bouge quoi » pour tout le son, et la liste des sons d'une sauvegarde qui réagissent à l'aftertouch ou à la molette.
@@ -59,6 +60,7 @@ The Nova II sounds great, but its interface hides a lot: submenus everywhere, mo
 - **The previous value.** While you turn a knob, the value it started from stays next to the new one.
 - **A steady tempo.** Turning a knob no longer makes the arpeggiator shake.
 - **A MIDI looper** and a [redesigned arpeggiator menu](menu-arp.md) with three simple modes: OFF, ARP, LOOP.
+- **A vocoder that speaks with no microphone**: the synth says a phrase sent by the app, or vowels. [Details](vocodeur.md#the-vocoder-without-a-microphone).
 - **More sound**: a [string and tube oscillator](corde.md#the-string-and-tube-mode) (physical modelling), rebuilt effects, [circuit bending](couleur.md) without a soldering iron.
 
 The companion app (one web page) shows the same on a big screen: a "What moves what" board for the whole patch, and the list of sounds in a backup that react to aftertouch or to the wheel.

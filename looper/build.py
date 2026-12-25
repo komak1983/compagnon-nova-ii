@@ -48,6 +48,7 @@ def main(mid,out,s='looper.s'):
     patch(0x19366,bytes.fromhex('01006df0'),b'\x5a'+a3(sym['my_tick']))
     patch(0x119E6,bytes.fromhex('6df26df3'),b'\x5a'+a3(sym['my_knob']))
     patch(0x15842,bytes.fromhex('5e00b6d2'),b'\x5e'+a3(sym['my_wheel']))
+    patch(0x157DE,bytes.fromhex('5e00b6d2'),b'\x5e'+a3(sym['my_wheel']))  # the same in Program mode
     patch(0x240B0,bytes.fromhex('5e009b20'),b'\x5e'+a3(sym['my_pot']))
     patch(0x9FEA,bytes.fromhex('6df401006df1'),b'\x5a'+a3(sym['my_lcd'])+b'\x00\x00')
     patch(0x1F200,bytes.fromhex('5800175a'),b'\x5a'+a3(sym['my_sysex']))
@@ -71,7 +72,7 @@ def main(mid,out,s='looper.s'):
     # identity reply above
     n=len(new)//448
     new[0x104:0x108]=len(new).to_bytes(4,'big');new[0x108:0x10a]=n.to_bytes(2,'big')
-    assert len(new)+4<=0x7F000 and sym['bssend']<0x7E000,'memory full'
+    assert len(new)+4<=0x7F000 and sym['bssend']<0x7EE00,'memory full' # the OS's own display buffers start at 0x7F000; nothing writes below (soak2 checks it)
     print('memory used up to %#x'%sym['bssend'])
     open(out,'wb').write(new)
     with open('sym.h','w') as f:

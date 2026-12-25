@@ -72,6 +72,10 @@ my_sysex:
 	.ifndef SN2
 	cmp.b	#15,r6l
 	beq	peek:16
+	cmp.b	#16,r6l
+	beq	talk_syx:16
+	cmp.b	#17,r6l
+	beq	talk_syx2:16
 	.endif
 9:	jmp	@OS_SYXDONE:24
 ; 0 and 1: half a curve, 127 points of 14 bits, then the sum
@@ -665,11 +669,17 @@ my_note:
 	push.l	er0			; the instruction the hook replaced
 	mov.b	r5l,r5l
 	beq	1f:16
-	cmp.b	#6,r6l
-	bcc	1f:16
-	push.w	r1
+	.ifndef SN2
+	mov.b	#1,r0l			; the vocoder's words start again (talk.s)
+	mov.b	r0l,@tkgo:24
+	.endif
 	sub.w	r0,r0
 	mov.b	r6l,r0l
+	cmp.b	#6,r0l
+	bcs	11f:16
+	bne	1f:16
+	sub.b	r0l,r0l			; 6 = Program mode: its effects are those of the first part
+11:	push.w	r1
 	extu.l	er0
 	add.l	#snote,er0
 	mov.b	r6h,@er0

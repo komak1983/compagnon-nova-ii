@@ -68,7 +68,7 @@ main.wide{max-width:1560px;padding:14px}
 .pair{display:flex;gap:10px 26px;flex-wrap:wrap;margin-bottom:4px}
 </style></head><body>
 <header><div class="top"><h1>Compagnon Nova II</h1><div class="lcd" id="lcd" role="status" aria-live="polite"></div><button class="b alt" id="bconn"></button><button class="b alt" id="blang"></button></div>
-<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="fx">Effets</button><button data-t="corde">Cordes et tubes</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="sn" hidden>Supernova II</button><button data-t="help">Secours</button></nav></header>
+<nav role="tablist"><button data-t="sons" aria-selected="true">Mes sons</button><button data-t="live">Réglages</button><button data-t="fx">Effets</button><button data-t="corde">Cordes et tubes</button><button data-t="voc">Vocodeur</button><button data-t="bend">Circuit bending</button><button data-t="fw">Firmware</button><button data-t="sn" hidden>Supernova II</button><button data-t="help">Secours</button></nav></header>
 <main>
 <section id="t-sons">
  <div class="card"><h2>Sauvegarder le Nova</h2><p>Copie tout ce qui est dans le synthé : sons, performances, batteries, patterns et réglages. Compte environ 6 minutes.</p>
@@ -99,6 +99,20 @@ main.wide{max-width:1560px;padding:14px}
   <p class="soft" id="bstrinfo" role="status" style="margin:8px 0 0;min-height:1.5em"></p>
   <h3 style="margin-top:14px">Les boutons de l’oscillateur 3</h3><p><kbd>Width</kbd> : la tenue, pour la corde. <kbd>Harden</kbd> : la brillance. <kbd>Sync</kbd> : l’archet, à zéro la corde est pincée ; pour le tube, le souffle. <kbd>Level</kbd> : le volume. Ce qui pince la corde, c’est le bruit, dosé par l’enveloppe 2.</p>
   <p>Ensuite, le filtre, l’Overdrive et les enveloppes marchent comme d’habitude. Ces sons ont le filtre grand ouvert : ferme-le un peu, la corde devient plus ronde.</p></div>
+</section>
+<section id="t-voc" hidden>
+ <div class="card"><h2>Faire parler le Nova</h2><p>Dis une phrase à l’ordinateur : la page la découpe en 42 bandes et l’envoie au vocodeur du Nova. Le synthé la prononce ensuite avec le son que tu joues, <b>sans micro branché dessus</b>.</p>
+  <div class="row"><button class="b" id="vocrec">Enregistrer ma voix</button><label class="b alt">Ouvrir un son<input type="file" id="vocfile" accept="audio/*,.wav,.mp3" hidden></label><select id="vocex" aria-label="Phrases toutes prêtes"><option value="">Phrases toutes prêtes…</option></select></div>
+  <canvas id="voccv" width="960" height="168" style="width:100%;height:150px;border-radius:5px;margin:12px 0 4px;display:block" role="img" aria-label="Les 42 bandes de la phrase"></canvas>
+  <p class="soft" id="vocname" style="margin:0 0 8px;min-height:1.5em"></p>
+  <div class="row"><button class="b alt" id="vocplay" data-need-voice disabled>Écouter</button><button class="b" id="vocsend" data-need data-need-voice disabled>Envoyer au Nova</button></div>
+  <p class="soft" id="vocinfo" role="status" style="margin:8px 0 0;min-height:1.5em"></p></div>
+ <div class="card"><h2>Ce que le vocodeur écoute</h2><p>D’origine, il écoute une entrée audio ou une part. Avec l’OS modifié, il peut écouter autre chose.</p>
+  <div class="row"><button class="b alt" data-vs="2" data-need>Des voyelles</button><button class="b alt" data-vs="3" data-need>La phrase envoyée</button><button class="b alt" data-vs="1" data-need>Le synthé lui-même</button><button class="b alt" data-vs="4" data-need>Rien : timbre figé</button><button class="b alt" data-vs="0" data-need>Comme dans le menu du Nova</button></div>
+  <h3 style="margin-top:14px">Les mots avancent</h3><div class="row"><button class="b alt" data-vw="0">À chaque note</button><button class="b alt" data-vw="1">Tout seuls, en boucle</button><button class="b alt" data-vw="2">Avec la molette</button></div>
+  <h3 style="margin-top:14px">Sur le Nova</h3><p>Tiens le bouton <kbd>Vocoder</kbd> de la section Effets : l’écran dit ce qu’il écoute. En le tenant, le premier bouton <kbd>Data</kbd> change la source, le deuxième change la façon d’avancer. Le bouton <kbd>Level</kbd> des effets dose le vocodeur : au milieu, on n’entend que lui.</p>
+  <p class="soft">La phrase reste dans le Nova jusqu’à ce que tu l’éteignes. Essayé seulement en simulation.</p>
+  <h3 style="margin-top:14px">Écouter la simulation</h3><div class="row"><button class="b alt" data-vclip="voix phrase">Une phrase en français</button><button class="b alt" data-vclip="voix voyelles">Les cinq voyelles sur un accord</button></div></div>
 </section>
 <section id="t-bend" hidden>
  <div class="card"><h2>Tordre le son à la source</h2><p>Le Nova dessine chaque saut de l’onde avec cette petite courbe. Change la courbe, et la matière du son change, avant même le filtre.</p>
@@ -155,7 +169,8 @@ main.wide{max-width:1560px;padding:14px}
 <dialog id="dlg"></dialog>
 <script>
 "use strict";
-const PARAMS=/*PARAMS*/,LOOPER=/*LOOPER*/,STRINGS=/*STRINGS*/,CLIPS=/*CLIPS*/;
+const PARAMS=/*PARAMS*/,LOOPER=/*LOOPER*/,STRINGS=/*STRINGS*/,CLIPS=/*CLIPS*/,VOICES=/*VOICES*/;
+/*VOICE*/
 /* ---- French and English: the French text is the key, {0} {1} stand for what varies ---- */
 const EN=/*EN*/;let lang='fr';
 const forms=Object.entries(EN).filter(([k])=>k.includes('{')).map(([k,v])=>[RegExp('^'+k.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\d\}/g,'(.+)')+'$'),v]);
@@ -218,7 +233,8 @@ const osName=r=>{const v=r[12],c=r[15];return c===0x4C?'OS 2.0 + looper':v===0x2
 const KIN={0x22:'Supernova II à clavier',0x23:'Nova II à clavier',0x24:'Supernova II en rack'};let sure=false;
 async function probe(){let other=null;for(const o of access.outputs.values()){let r=null;const f=(d,i)=>{if(d[1]===0x7E&&d[3]===6&&d[4]===2&&d[5]===0&&d[6]===0x20&&d[7]===0x29)r=[d,i]};hear.add(f);try{o.send([0xF0,0x7E,0x7F,6,1,0xF7])}catch(e){}for(let t=0;t<12&&!r;t++)await sleep(60);hear.delete(f);if(r&&r[0][8]===1&&r[0][10]===0x23)return{o,i:r[1],r:r[0]};if(r)other={wrong:r[0][8]===1&&KIN[r[0][10]]||'un autre appareil Novation',kin:r[0][8]===1&&{0x22:'k',0x24:'r'}[r[0][10]],o,i:r[1],r:r[0]}}return other}
 /* ---- a look inside a real Nova, with our OS: it answers what is in its memory. Reading only ---- */
-async function peek(a,n){let r=null;const f=(d,i)=>{if(i===inp&&isNova(d)&&d[7]===0x60&&d[8]===15&&(d[9]<<21|d[10]<<14|d[11]<<7|d[12])===a)r=d};hear.add(f);out.send(sx(0x60,15,a>>21&127,a>>14&127,a>>7&127,a&127,n));for(let t=0;t<400&&!r;t++)await sleep(5);hear.delete(f);if(!r)throw Error('Le Nova n’a pas répondu. Ce diagnostic demande l’OS modifié.');const k=r[13],o=new Uint8Array(k);for(let i=0;i<k;i++)o[i]=r[14+2*i]<<4|r[15+2*i];return o}
+async function peek(a,n){for(let t=0;;t++)try{return await peek1(a,n)}catch(e){if(t>1)throw e}}
+async function peek1(a,n){let r=null;const f=(d,i)=>{if(i===inp&&isNova(d)&&d[7]===0x60&&d[8]===15&&(d[9]<<21|d[10]<<14|d[11]<<7|d[12])===a)r=d};hear.add(f);out.send(sx(0x60,15,a>>21&127,a>>14&127,a>>7&127,a&127,n));for(let t=0;t<400&&!r;t++)await sleep(5);hear.delete(f);if(!r)throw Error('Le Nova n’a pas répondu. Ce diagnostic demande l’OS modifié.');const k=r[13],o=new Uint8Array(k);for(let i=0;i<k;i++)o[i]=r[14+2*i]<<4|r[15+2*i];return o}
 const voiceText=v=>v>12?`${v} voix : 12 d’origine, et ${v-12} sur la carte d’extension.`:`${v} voix, sans carte d’extension.`;
 async function diagnose(rom){const A=[[0x039000,0x1C00,'variables'],[0x27F000,0xA00,'display and chips'],[0x4BFF00,0x100,'settings in flash'],[0x030700,0x240,'chip table']];if(rom)A.push([0x600000,0x80000,'ROM']);const tot=A.reduce((s,a)=>s+a[1],0),j=job('Diagnostic du Nova'),D={what:'Nova II diagnostic',date:new Date().toISOString(),identity:nova.id?.map(x=>x.toString(16).padStart(2,'0')).join(' '),os:nova.os,areas:[]};let done=0;
  try{D.voices=(await peek(0x39B6C,1))[0];D.first=(await peek(0x27F8CB,1))[0];for(const[a,n,name]of A){let h='';for(let o=0;o<n;o+=64){if(stopIt)throw Error('stop');const b=await peek(a+o,Math.min(64,n-o));if(!b.length)throw Error('Le Nova a refusé une lecture.');h+=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');done+=b.length;j.at(done/tot,`${Math.round(done/1024)} Ko sur ${Math.round(tot/1024)}`)}D.areas.push({name,at:a.toString(16),hex:h})}
@@ -383,9 +399,11 @@ $('#bgetos').onclick=async()=>{try{await openMidi()}catch(e){return fail(e)}cons
 const still=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('script,kbd,#lcd,#bconn,#blang,#liveinfo,h1')||!n.data.trim()?2:1});while(w.nextNode()){const n=w.currentNode,f=n.data,k=f.trim();still.push(()=>n.data=f.replace(k,()=>tr(k)))}}
 function setLang(l){lang=l;document.documentElement.lang=l;document.title=tr('Compagnon Nova II : éditeur pour Novation Nova II');for(const f of still)f();const q=$('#q');q.placeholder=tr('Trouver un réglage');q.setAttribute('aria-label',q.placeholder);$('#blang').textContent=l==='fr'?'English':'Français';$('#blang').lang=l==='fr'?'en':'fr';
  const old=rowsOf.splice(0);LK.length=0;byCmd.clear();used.clear();drawParams();if(old.length)rowsOf.forEach((x,i)=>{if(cur)x.set(cur.d);if(!old[i].el.classList.contains('unk'))x.mirror(old[i].get())});if(q.value)q.oninput({target:q});
- const s=said;idle();if(s&&nova)lcd(s);info(told);draw();drawFw()}
+ const s=said;idle();if(s&&nova)lcd(s);info(told);draw();drawFw();vocLang()}
+let vocLang=()=>{};
 $('#blang').onclick=()=>{const l=lang==='fr'?'en':'fr';pref.set('lang',l);setLang(l)};
 /*BEND*/
+/*VOCPAGE*/
 /*SNOVA*/
 /* ---- start ---- */
 for(let i=0;i<16;i++)$('#chan').append(el('option',{value:i},i+1));$('#chan').onchange=()=>{$('#chan').dataset.touched=1;chanOk=true};

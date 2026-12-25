@@ -75,15 +75,108 @@ pic_draw:
 4:	mov.b	#1,r0l
 	mov.b	r0l,@fdirty:24
 	mov.l	#canvas,er4
+	mov.b	#40,r0l			; characters 1 to 20
 pic_send:
+	mov.b	r0l,@picn:24
 	push.l	er4
 	sub.b	r0l,r0l
 	jsr	@OS_CHIP:24
 	mov.w	#0x0102,r4
 	jsr	@OS_DSPADR:24
 	pop.l	er4
-	mov.w	#62,e3			; characters 1 to 31
-	jmp	@OS_FONTSND:24
+	mov.b	@picn:24,r0l		; words: two a character
+	extu.w	r0
+	mov.w	r0,e3
+	mov.b	@picmax:24,r0h		; what will have to be put back
+	cmp.b	r0h,r0l
+	bls	1f
+	mov.b	r0l,@picmax:24
+1:	jmp	@OS_FONTSND:24
+; a gauge of 72 dots in the first 12 characters of the second line: the value as a bar (from the middle when it has a sign),
+; and a notch where it was before the move
+gauge:	mov.b	@knew:24,r1l
+	bsr	gx:16
+	mov.b	r1l,r2h			; r2l to r2h: the bar
+	sub.b	r2l,r2l
+	mov.b	@kfmt:24,r0l
+	cmp.b	#'0',r0l
+	bcc	1f
+	mov.b	#36,r2l
+	cmp.b	r2l,r2h
+	bcc	1f
+	mov.b	r2h,r2l
+	mov.b	#36,r2h
+1:	mov.b	@kold:24,r1l
+	bsr	gx:16
+	mov.b	r1l,r3l			; the notch
+	mov.l	#canvas,er4
+	sub.b	r3h,r3h			; x
+2:	mov.b	r2l,r1l			; r1l = the bar's dots in this character, r1h = the notch's
+	bsr	gmask:16
+	mov.b	r0l,r1h
+	mov.b	r2h,r1l
+	inc.b	r1l
+	bsr	gmask:16
+	not.b	r0l
+	and.b	r1h,r0l
+	push.w	r0
+	mov.b	r3l,r1l
+	bsr	gmask:16
+	mov.b	r0l,r1h
+	mov.b	r3l,r1l
+	inc.b	r1l
+	bsr	gmask:16
+	not.b	r0l
+	and.b	r0l,r1h
+	pop.w	r0
+	mov.b	r0l,r1l
+	add.b	#6,r3h
+	mov.b	r1h,@er4
+	mov.b	r1h,@(1,er4)
+	mov.b	r1h,@(6,er4)
+	or.b	r1h,r1l
+	mov.b	r1l,@(2,er4)
+	mov.b	r1l,@(3,er4)
+	mov.b	r1l,@(4,er4)
+	mov.b	r1l,@(5,er4)
+	mov.b	#0x3F,r0l
+	mov.b	r0l,@(7,er4)
+	add.l	#8,er4
+	cmp.b	#72,r3h
+	bcs	2b
+	mov.l	#kline,er6
+	mov.b	#1,r0h
+6:	mov.b	r0h,@er6
+	adds	#1,er6
+	inc.b	r0h
+	cmp.b	#13,r0h
+	bne	6b
+	mov.b	#1,r0l
+	mov.b	r0l,@fdirty:24
+	mov.l	#canvas,er4
+	mov.b	#24,r0l
+	jmp	@pic_send:24
+; dots of the character at x = r3h that are at r1l or after -> r0l
+gmask:	mov.b	#0x3F,r0l
+	sub.b	r3h,r1l
+	bls	9f			; all of them
+	cmp.b	#6,r1l
+	bcs	1f
+	sub.b	r0l,r0l			; none
+	rts
+1:	shlr.b	r0l
+	dec.b	r1l
+	bne	1b
+9:	rts
+; r1l = 0 to 127 -> 0 to 71
+gx:	mov.b	#9,r0l
+	mulxu.b	r0l,r1
+	shlr.w	r1
+	shlr.w	r1
+	shlr.w	r1
+	shlr.w	r1
+	rts
+
 ; the start-up picture, over the two lines: instead of the wheel's text
 logo:	mov.l	#logo_txt,er5
 	mov.l	#LCDBUF,er6
@@ -99,6 +192,7 @@ logo:	mov.l	#logo_txt,er5
 	mov.b	r0l,@wpages:24
 	mov.b	r0l,@fdirty:24
 	mov.l	#logo_chr,er4
+	mov.b	#62,r0l
 	jmp	@pic_send:24
 ; the OS's signs come back when the picture is no longer there
 pic_off:
@@ -110,7 +204,11 @@ pic_off:
 	sub.b	r0l,r0l
 	mov.b	r0l,@fdirty:24
 	mov.l	#(OS_FONT+8),er4
-	jmp	@pic_send:24
+	mov.b	@picmax:24,r0l
+	jsr	@pic_send:24
+	sub.b	r0l,r0l
+	mov.b	r0l,@picmax:24
+	rts
 9:	rts
 
 ; from where the pen is to x = r1l, height r1h
@@ -417,6 +515,8 @@ ppk:	.byte	0
 pfall:	.byte	0
 prise:	.byte	0
 fdirty:	.byte	0
+picn:	.byte	0
+picmax:	.byte	0
 	.balign	4
 	.include "logo.s"
 	.balign	4

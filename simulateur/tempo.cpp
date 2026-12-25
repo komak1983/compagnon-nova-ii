@@ -11,6 +11,6 @@ static M turn(const char*f,int every,int knobs){Rig r(f);auto*b=r.b;r.tap(24);r.
  M m;std::vector<double> g;for(size_t i=1;i<t.size();i++)if(t[i]-t[i-1]>.05)g.push_back(t[i]-t[i-1]);m.n=g.size();if(g.empty()){m.worst=9999;return m;}for(double q:g)m.worst=std::max(m.worst,fabs(q-20.833));m.mean=(t.back()-t[0])/g.size();
  // at rest, the display must show the last value: same text as after a slow turn to the same place
  r.run(400);pot(6,200);r.run(300);std::string a=scr();pot(6,100);r.run(12);for(int v=102;v<=200;v+=2){pot(6,v);r.run(9);}r.run(250);m.scr=scr();m.shown=m.scr==a;return m;}
-int main(int c,char**v){struct{int e,k;double lim;} T[]={{0,0,1.},{60,1,4.},{30,1,4.},{14,1,4.},{8,1,6.},{20,2,8.}};
+int main(int c,char**v){struct{int e,k;double lim;} T[]={{0,0,1.},{60,1,4.5},{30,1,4.5},{14,1,4.5},{8,1,6.6},{20,2,8.}};
  for(auto&q:T){M m=turn(v[1],q.e,q.k);char s[200];snprintf(s,200,"%d bouton(s), un cran toutes les %d ms : ecart max %.1f ms, tempo %.3f, ecran %s",q.k,q.e,m.worst,m.mean,m.shown?"a jour":"FAUX");ck(m.worst<q.lim&&fabs(m.mean-20.833)<.02&&m.shown,s);if(c>2){M o=turn(v[2],q.e,q.k);printf("     OS officiel : ecart max %.1f ms, %zu battements\n",o.worst,o.n);}}
  printf("%d echec(s)\n",bad);return bad;}

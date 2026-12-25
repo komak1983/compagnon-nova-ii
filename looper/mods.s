@@ -24,6 +24,7 @@ ask_lcd:
 
 ; r6h = position of the wheel. A small tremble of an old wheel does not count
 wheel_seen:
+	mov.b	r6h,@tkwheel:24
 	mov.b	@kcsrc:24,r0l
 	cmp.b	#0xFF,r0l
 	beq	0f
@@ -122,6 +123,7 @@ mod_turn:
 7:	jsr	@touch_turn:24
 	jsr	@knob_turn:24
 	jsr	@conn_turn:24
+	jsr	@talk_turn:24
 	mov.b	@wshow:24,r0l
 	beq	8f:16
 	mov.l	@MSNOW:24,er0
@@ -438,8 +440,21 @@ knob_line:
 	bne	7f:16
 	cmp.b	#13,r3l
 	bcc	7f:16
+	sub.b	r0l,r0l
+	mov.b	r0l,@kwok:24
 	push.w	r3
 	jsr	@kwas:24
+	pop.w	r3
+	mov.b	r3h,r3h			; a plain value, nothing moves it, no shape: a gauge, with a notch where it was
+	bne	7f:16
+	mov.b	@kpic:24,r0l
+	bne	7f:16
+	mov.b	@kwok:24,r0l
+	beq	7f:16
+	push.w	r3
+	push.l	er5
+	jsr	@gauge:24
+	pop.l	er5
 	pop.w	r3
 7:	mov.b	#1,r2h			; pages so far
 	cmp.b	#4,r3h
@@ -555,6 +570,7 @@ kfind:	push.l	er5
 	bcs	3f:16
 	add.b	#100,r1l
 3:	mov.b	r2l,@kfmt:24
+	mov.b	r1l,@knew:24
 	mov.w	@koff:24,r3
 	cmp.w	#0xFFFF,r3
 	bne	9f:16
@@ -664,6 +680,9 @@ kwas:	mov.b	@kfmt:24,r2l
 	extu.l	er3
 	add.l	#ksnap,er3
 	mov.b	@er3,r1l
+	mov.b	r1l,@kold:24
+	mov.b	#1,r0l
+	mov.b	r0l,@kwok:24
 	push.l	er5
 	mov.l	#(kline+13),er6
 	mov.l	#t_was,er5
@@ -822,6 +841,9 @@ kpg:	.byte	0
 booted:	.byte	0
 kpages:	.byte	0
 kpic:	.byte	0
+kwok:	.byte	0
+kold:	.byte	0
+knew:	.byte	0
 kp:	.byte	0
 kforce:	.byte	0
 kfmt:	.byte	0

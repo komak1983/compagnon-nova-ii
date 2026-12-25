@@ -716,9 +716,20 @@ my_pot:
 	mov.b	@kcsrc:24,r5l		; a source is held: this knob says how much it moves that
 	cmp.b	#0xFF,r5l
 	beq	15f:16
+	mov.b	r5l,r5h
 	mov.b	@menu:24,r5l
 	bne	15f:16
-	jsr	@conn_is:24
+	cmp.b	#6,r5h			; the Vocoder button
+	bne	14f
+	cmp.b	#POT_DATA1,r6l
+	bcs	15f:16
+	cmp.b	#POT_DATA2,r6l
+	bhi	15f:16
+	SAVEALL
+	jsr	@talk_pot:24
+	RESTALL
+	bra	my_pot:16
+14:	jsr	@conn_is:24
 	beq	15f:16
 	SAVEALL
 	jsr	@conn_pot:24
@@ -2713,6 +2724,7 @@ t_8:	.ascii	" 1/8"
 	.include "mods.s"
 	.include "pics.s"
 	.include "conn.s"
+	.include "talk.s"
 	.include "bend.s"
 	.balign 1024		; variables away from the code (emulator requirement)
 state:	.byte 0		; 0 idle, 1 armed, 2 recording, 3 adding a layer
@@ -2853,6 +2865,10 @@ active:	.space 6*NACT*4
 	.balign 4
 cuser:	.fill 2*NSHAPE,1,0	; the owner's curve: in the file, so that the app can put one there (start-up settings)
 ; Not in the OS file: only read once the counters above say so.
+; The OS keeps the chips' programs in RAM and sends them once, at power-up, before its main loop: 11 KB nobody reads again.
+; 0x32060 to 0x33660 (voices) and 0x33680 to 0x34D00 (effects, still free). Not cleared at power-up: garbage there must be harmless.
+	.equ ulanes,	0x32060		; NLANE*MAXT, 3072 bytes
+	.equ phrase,	0x32C60		; NFRAME*FSIZE, 2016 bytes, to 0x33440
 	.section .bss
 	.balign 4
 events:	.space 6*NEV*8
@@ -2863,7 +2879,6 @@ kline:	.space 20
 canvas:	.space 248
 kctext:	.space 44
 lanes:	.space 6*NLANE*MAXT
-ulanes:	.space NLANE*MAXT
 ucode:	.space NLANE*2
 tmp:	.space MAXT
 	.balign 4

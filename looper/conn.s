@@ -17,6 +17,8 @@ conn_btn:
 	add.b	#-16,r0l		; 120 to 124
 	cmp.b	#5,r0l
 	bcs	1f
+	cmp.b	#63,r6l			; Vocoder: what it hears (talk.s)
+	beq	1f
 	cmp.b	#1,r6h			; any other button pressed ends it
 	bne	9f
 8:	mov.b	#0xFF,r0l
@@ -28,11 +30,15 @@ conn_btn:
 	cmp.b	r0h,r6l
 	beq	8b
 	rts
-2:	extu.w	r0
+2:	cmp.b	#63,r6l
+	bne	3f
+	mov.b	#6,r0l
+	bra	4f
+3:	extu.w	r0
 	extu.l	er0
 	add.l	#c_who,er0
 	mov.b	@er0,r0l
-	mov.b	r0l,@kcsrc:24
+4:	mov.b	r0l,@kcsrc:24
 	mov.b	r6l,@kcbtn:24
 	mov.w	#0xFFFF,r0
 	mov.w	r0,@kclast:24
@@ -74,7 +80,13 @@ conn_turn:
 	mov.b	@menu:24,r0l
 	bne	9b
 	SAVEALL
-	jsr	@kctitle:24
+	mov.b	@kcsrc:24,r0l
+	cmp.b	#6,r0l
+	bne	3f
+	jsr	@talk_say:24
+	RESTALL
+	rts
+3:	jsr	@kctitle:24
 	mov.l	#t_cwhat,er5
 	jsr	@mcopy:24
 	mov.l	#(kctext+22),er6

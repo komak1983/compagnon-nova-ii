@@ -45,7 +45,7 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;
   touch(0);r.run(2900);is(w,"relachees : l'ecran d'avant revient");
   b->w8(S+213,64);touch(200);r.run(900);is("Touch> nothing      |                    |","un son ou l'appui ne fait rien");
   wheel(100);wheel(110);r.run(300);is("Wheel>Osc vibrato+20|Wheel>O2 pitch   -04|","la molette prend la place");touch(0);}
- {b->w8(S+207,3);b->w8(S+208,2);b->w8(S+221,90);std::vector<u32> w;auto&cp=b->m.cpu();auto look=[&](double ms){double e=r.t()+ms;while(r.t()<e){if(cp.pc()==0x2474&&(cp.er(3)>>16)==62)w.push_back(cp.er(4));b->step();}};
+ {r.tap(102);r.run(300);r.tap(24);r.run(300);b->w8(S+207,3);b->w8(S+208,2);b->w8(S+221,90);std::vector<u32> w;auto&cp=b->m.cpu();auto look=[&](double ms){double e=r.t()+ms;while(r.t()<e){if(cp.pc()==0x2474&&(cp.er(3)>>16)==40)w.push_back(cp.er(4));b->step();}};
   r.run(2600);pot(6,100);look(200);{bool k=true;for(int i=0;i<20;i++)k&=b->r8(0x7f09a+i)==1+i;ck(k&&!w.empty()&&w.back()!=0x36644,"filtre : dessin envoye a la puce");
    int top=0,n=0;if(!w.empty())for(int g=0;g<20;g++)for(int y=0;y<8;y++)for(int q=b->r8(w.back()+8*g+y);q;q&=q-1){n++;top+=y==1;}ck(n>=120&&n<200&&top>0,"une courbe continue, avec la bosse de la resonance ("+std::to_string(n)+" points)");}
   w.clear();r.run(1300);look(300);ck(w.size()==1&&w[0]==0x36644,"les signes du Nova reviennent avec le texte");
@@ -62,4 +62,8 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;
   pot(30,200);r.run(700);is("Touch > ?           |turn a knob to link |","molette tenue + appui fort : la source devient l'appui");pot(30,0);r.run(30);pot(5,100);r.run(60);pot(5,90);r.run(200);is("Touch > LFO 2 speed |amount           -05|","l'appui sur la vitesse du LFO 2");ck(by(176)==59&&by(175)==74,"chacun a sa place");rel(124);
   hold(121);pot(5,100);r.run(200);is("LFO 2 > LFO 2 speed |no such link here   |","un LFO sur sa propre vitesse : non");rel(121);r.run(3000);{auto s=scr();ck(s.substr(0,5)!="LFO 2","puis l'ecran revient ["+s+"]");}
   hold(122);r.tap(25);r.run(100);r.tap(24);r.run(100);rel(122);int f=by(211);pot(6,70);r.run(60);pot(6,80);r.run(200);ck(by(211)!=f,"un autre bouton appuye annule : la coupure repond");}
+ {r.tap(101);r.run(500);const u32 P=0x5D1FA;for(int o:{33,67,101,28,62,96,212,222,218,228,199,125,131,137,42,76,110,48,82,116,36,70,104,165,175,143,149,155,202,34,68,102,213,223,219,229,200,166,176})b->w8(P+o,64);b->w8(P+212,96);b->w8(P+213,50);r.run(100);
+  wheel(20);wheel(60);r.run(200);is("Wheel>Filter freq+32|Touch>Filter freq-14|","mode Program : la molette aussi");r.run(3000);pot(30,200);r.run(900);is("Touch>Filter freq-14|                    |","et l'appui");pot(30,0);r.run(3000);
+  b->w8(P+216,64);r.btn(120,1);r.run(60);pot(6,100);r.run(60);pot(6,140);r.run(200);is("LFO 1 > Filter freq |amount           +20|","et brancher sans menu");ck(b->r8(P+216)==84,"dans le son du programme");r.btn(120,0);
+  r.run(3000);pot(11,40);r.run(60);pot(11,100);r.run(200);ck(b->r8(0x7f09a)==1&&b->r8(0x7f09a+11)==12&&b->r8(0x7f09a+13)=='w',"jauge avec l'ancienne valeur ["+scr()+"]");}
  printf("%d echec(s)\n",bad);return bad;}
