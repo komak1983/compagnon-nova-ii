@@ -18,6 +18,22 @@ En mode Program, il n'y a pas de boucle : OFF ou ARP.
     Loop 2 bars  PLAYING     Empty
     Quantise        1/16     Latch + Part 1 = rec
 
+**Les pas.** Tant que ce menu est ouvert sur une part en LOOP, le pavé devient sa grille :
+
+| Boutons | Ce qu'ils font |
+|---|---|
+| 0 à 70 (rangée du haut) | pas 1 à 8 |
+| 0 à 7 (rangée du bas) | pas 9 à 16 |
+| 80, 90, 100, 110 | mesures 1 à 4 |
+
+![Le pavé pendant que la boucle joue, en simulation](img/pas.gif)
+
+- Joue une note ou un accord, puis appuie sur les pas : il s'y pose. Un pas allumé s'éteint.
+- Garde un pas appuyé et appuie sur un autre plus loin : la note dure jusque-là.
+- Une mesure plus loin que la boucle : la boucle double, avec ce qu'elle contient.
+- La lumière court avec la musique. L'écran nomme les notes du pas touché.
+- C'est la même boucle que celle qu'on enregistre en jouant : on peut mélanger les deux.
+
 **ARP**, sept pages de plus, les plus utiles d'abord :
 
 | Page | En haut | En bas |

@@ -17,6 +17,11 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;std::map<u32,u32> X,Y;u32 w=0,a=0
  pot(33,250);r.run(200);is("Voc hears vowels    |moves by the wheel  |","Data 2 : c'est la molette qui avance");r.btn(63,0);r.run(3200);
  auto wheel=[&](int x){pot(27,190-x);r.run(60);};wheel(0);r.run(60);std::vector<double> A,I;for(int k=0;k<42;k++)A.push_back(lv(k));wheel(100);wheel(130);r.run(80);double d=0;for(int k=0;k<42;k++)d+=fabs(lv(k)-A[k]);ck(d>1,"la molette change le timbre ("+std::to_string(d)+")");
  u32 n0=nw;r.run(500);ck(nw-n0<12,"molette immobile : presque rien n'est ecrit ("+std::to_string(nw-n0)+" mots en une demi-seconde)");
+ // the mouth and the width: Vocoder held + cutoff, resonance
+ {wheel(0);r.run(80);std::vector<double> N;for(int k=0;k<42;k++)N.push_back(lv(k));r.btn(63,1);pot(6,120);pot(6,160);r.run(80);is("Mouth (- big)    +08|                    |","Vocoder tenu + Cutoff : la taille de la bouche");double e=0;for(int k=2;k<42;k++)e=std::max(e,fabs(lv(k)-N[k-2]));ck(e<.002,"tout monte de deux bandes (ecart "+std::to_string(e)+")");
+  pot(6,86);r.run(80);e=0;for(int k=0;k<38;k++){double t=-(-11)/4.,f=t-floor(t);int i=k+2;e=std::max(e,fabs(lv(k)-(N[i]*(1-f)+N[i+1]*f)));}ck(e<.002,"ou descend, entre deux bandes aussi (ecart "+std::to_string(e)+")  ["+scr()+"]");
+  int cut=b->r8(0x5D1FA+211);pot(6,128);r.run(80);e=0;for(int k=0;k<42;k++)e=std::max(e,fabs(lv(k)-N[k]));ck(e<1e-6,"au milieu : la voix d'avant");ck(b->r8(0x5D1FA+211)==cut,"le filtre du son n'a pas bouge");
+  pot(10,100);pot(10,200);r.run(60);is("Vocoder width     12|                    |","+ Resonance : la largeur");ck((b->r8(0x5D2F7)>>2&31)==12&&Y[0x3a]==0x180000,"comme dans son menu (Y3A="+std::to_string(Y[0x3a])+")");r.btn(63,0);r.run(3200);}
  // a phrase from the app
  {std::vector<std::vector<int>> F(24,std::vector<int>(42));for(int f=0;f<24;f++)for(int k=0;k<42;k++)F[f][k]=f==23?0:(k*7+f*5)%16;
   for(int p=0;p<4;p++){std::vector<u8> q{16,(u8)p};int s=0;for(int f=0;f<6;f++)for(int k=0;k<42;k++){int x=F[6*p+f][k];q.push_back(x);s+=x;}q.push_back(s&127);sx(q);r.run(60);}

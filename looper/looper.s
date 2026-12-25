@@ -96,7 +96,8 @@ my_getkey:
 	RESTALL
 0:	sub.w	r6,r6
 	rts
-1:	SAVEALL
+1:	jsr	@step_key:24
+	SAVEALL
 	mov.b	@state:24,r0l
 	beq	9f:16
 	mov.w	r6,r0			; r0h velocity / bit 7 release, r0l key
@@ -274,6 +275,8 @@ set_grid:
 	cmp.b	r1h,r3l
 	beq	9f:16
 1:	mov.b	r1l,@er4
+	mov.b	#0xFF,r1l		; the step lights must look again
+	mov.b	r1l,@stkey:24
 	jsr	@grid_of:24
 	jsr	@len_ptr:24
 	mov.w	@er4,r1
@@ -382,6 +385,9 @@ my_event:
 	jsr	@bend_run:24
 	jsr	@holding:24
 	jsr	@paging:24
+	SAVEALL
+	jsr	@step_turn:24
+	RESTALL
 	mov.b	@pend:24,r6l
 	beq	1f:16
 	sub.b	r6l,r6l
@@ -594,6 +600,7 @@ my_lcd:
 	sub.b	r4l,r4l
 	mov.b	r4l,@vuline:24
 	jsr	@menu_draw:24
+	jsr	@step_line:24
 	bra	9f:16
 1:	push.l	er2
 	push.l	er3
@@ -757,10 +764,8 @@ my_pot:
 	bne	15f:16
 	cmp.b	#6,r5h			; the Vocoder button
 	bne	14f
-	cmp.b	#POT_DATA1,r6l
-	bcs	15f:16
-	cmp.b	#POT_DATA2,r6l
-	bhi	15f:16
+	jsr	@talk_mine:24
+	bne	15f:16
 	SAVEALL
 	jsr	@talk_pot:24
 	RESTALL
@@ -1669,7 +1674,17 @@ loop_mute:
 menu_btn:
 	sub.b	r1l,r1l
 	mov.b	r1l,@mswal:24
-	cmp.b	#1,r6h
+	mov.b	@stepon:24,r1l		; the keypad is the step grid
+	beq	0f:16
+	mov.b	@latch:24,r1l
+	bne	0f:16
+	cmp.b	#BTN_STEP,r6l
+	bcs	0f:16
+	cmp.b	#(BTN_STEP+22),r6l
+	bhi	0f:16
+	jsr	@step_btn:24
+	bra	swal:16
+0:	cmp.b	#1,r6h
 	beq	1f:16
 	mov.b	@msw:24,r1l
 	cmp.b	r1l,r6l
@@ -2628,6 +2643,8 @@ run_part:
 ; ------------------------------------------------------------- lights
 ; keypad: upper row = block of 8 steps, lower row = step in the block
 lights:
+	mov.b	@stepon:24,r1h		; step.s has the keypad
+	bne	blink:16
 	jsr	@sum_len:24
 	mov.b	@paused:24,r1h
 	bne	21f:16
@@ -2761,10 +2778,39 @@ t_8:	.ascii	" 1/8"
 	.include "pics.s"
 	.include "live.s"
 	.include "vu.s"
+	.include "step.s"
 	.include "conn.s"
 	.include "talk.s"
 	.include "bend.s"
 	.balign 1024		; variables away from the code (emulator requirement)
+; (these must be right at power-up, so not in .bss, which nothing clears)
+.balign	4
+vums:	.long	0
+vupeak:	.word	0
+vuvol:	.word	0
+vurows:	.space	8
+vuh:	.space	6		; height shown
+vushow:	.byte	0
+vupart:	.byte	0
+vuline:	.byte	0
+	.balign	4
+sttime:	.long	0		; last step touched, 0 = none yet
+stlast:	.long	0
+stcnt:	.word	0
+stlen:	.word	0
+stmask:	.word	0
+kcl:	.byte	60,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0	; the last chord: note, velocity
+stkey:	.byte	0
+stbar:	.byte	0
+sthold:	.byte	0
+sttied:	.byte	0
+stto:	.byte	0
+stseen:	.byte	0
+save7:	.byte	0
+stepon:	.byte	0
+kcdown:	.byte	0
+kcn:	.byte	1
+	.balign	4
 state:	.byte 0		; 0 idle, 1 armed, 2 recording, 3 adding a layer
 rpart:	.byte 0
 tpart:	.byte 0
@@ -2904,32 +2950,26 @@ active:	.space 6*NACT*4
 cuser:	.fill 2*NSHAPE,1,0	; the owner's curve: in the file, so that the app can put one there (start-up settings)
 ; Not in the OS file: only read once the counters above say so.
 ; The OS keeps the chips' programs in RAM and sends them once, at power-up, before its main loop: 11 KB nobody reads again.
-; 0x32060 to 0x33660 (voices) and 0x33680 to 0x34D00 (effects, still free). Not cleared at power-up: garbage there must be harmless.
+; 0x32060 to 0x33660 (voices) and 0x33680 to 0x34D00 (effects). Not cleared at power-up: garbage there must be harmless.
 	.equ ulanes,	0x32060		; NLANE*MAXT, 3072 bytes
 	.equ phrase,	0x32C60		; NFRAME*FSIZE, 2016 bytes, to 0x33440
+	.equ ksnap,	0x33680		; 288
+	.equ canvas,	0x337A0		; 248
+	.equ kctext,	0x338A0		; 44
+	.equ tmp,	0x338D0		; MAXT, 384
+	.equ tkbuf,	0x33B10		; 126, vocoder levels
+	.equ tkshb,	0x33B90		; 126, the same moved. Free from 0x33C10 to 0x34D00
+	.equ dbuf,	0x33A50		; 192
 	.section .bss
 	.balign 4
 events:	.space 6*NEV*8
 	.balign 4
-ksnap:	.space 288
 kline:	.space 20
 kos2:	.space 20
 	.balign	4
-vums:	.long	0
-vupeak:	.word	0
-vuvol:	.word	0
-vurows:	.space	8
-vuh:	.space	6		; height shown
-vushow:	.byte	0
-vupart:	.byte	0
-vuline:	.byte	0
-	.balign	4
 	.balign 4
-canvas:	.space 248
-kctext:	.space 44
 lanes:	.space 6*NLANE*MAXT
 ucode:	.space NLANE*2
-tmp:	.space MAXT
 	.balign 4
 ceff:	.space 2*257
 calive:	.space 2*NSHAPE
@@ -2946,6 +2986,5 @@ aleft:	.space 1
 pslice:	.space 1
 pchip:	.space 1
 	.balign 4
-dbuf:	.space 3*64
 	.balign 4
 bssend:	.global bssend

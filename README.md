@@ -38,6 +38,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Des dessins vivants** : joue une note, et une barre avance sur l'enveloppe ou sur le LFO, là où la note en est vraiment. Le firmware le demande aux puces du son.
 
   ![Une barre avance sur l'enveloppe puis sur le LFO pendant que la note joue, en simulation](docs/img/ecran-vivant.gif)
+- **Un séquenceur 16 pas** : le pavé de choix des sons devient une grille, 16 pas par mesure, 4 mesures, pour chacune des six parts ([mode d'emploi](docs/menu-arp.md)).
 - **Six vumètres** : dans la page des boucles, chaque part montre ce qu'elle fait (`L` boucle, `A` arpège, `x` coupée) et son volume en direct.
 
   ![Les six parts et leurs vumètres, en simulation](docs/img/vumetres.gif)
@@ -117,6 +118,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Living drawings**: play a note, and a bar walks along the envelope or the LFO, where the note really is. The firmware asks the sound chips.
 
   ![A bar walks along the envelope, then the LFO, while the note plays, simulated](docs/img/ecran-vivant.gif)
+- **A 16-step sequencer**: the sound keypad becomes a grid, 16 steps a bar, 4 bars, for each of the six parts.
 - **Six meters**: on the loop page, each part shows what it does (`L` loop, `A` arpeggio, `x` muted) and its volume, live.
 
   ![The six parts and their meters, simulated](docs/img/vumetres.gif)

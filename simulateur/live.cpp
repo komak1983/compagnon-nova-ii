@@ -15,7 +15,8 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;Chip ch[16];std::map<u32,u32> x0;
  auto pic=[&]{std::vector<std::string> p(8);for(int g=0;g<20;g++)for(int h=0;h<2;h++){u32 w=x0[0x102+2*g+h];for(int y=0;y<4;y++)for(int i=0;i<6;i++)p[4*h+y]+=(w>>(18-6*y)>>(5-i)&1)?'#':'.';}return p;};
  auto scr=[&]{std::string s;for(int i=0;i<20;i++){u8 x=b->r8(0x7f084+i);s+=x>=32&&x<127?(char)x:' ';}return s;};
  const u32 S1=0x5CB46;bool show=c>2;std::vector<std::string> base;
- auto bar=[&]{auto p=pic();for(int x=0;x<119;x++){bool k=true;for(int y=0;y<8;y++)k&=p[y][x]!=base[y][x]&&p[y][x+1]!=base[y][x+1];if(k)return x;}return p==base?-1:-2;};
+ auto bar1=[&]{auto p=pic();for(int x=0;x<119;x++){bool k=true;for(int y=0;y<8;y++)k&=p[y][x]!=base[y][x]&&p[y][x+1]!=base[y][x+1];if(k)return x;}return p==base?-1:-2;};
+ auto bar=[&]{int x=bar1();for(int i=0;i<3&&x<0;i++){r.run(.6);x=bar1();}return x;}; // between the old place and the new one it is away for 0.2 ms
  auto look=[&](const char*n){int x=bar();if(show){printf("%s, colonne %d\n",n,x);for(auto&l:pic())puts(l.c_str());}return x;};
  r.tap(24);r.run(300);for(auto[o,x]:std::map<int,int>{{194,64},{195,64},{196,64},{197,64},{188,40},{189,64},{190,90},{191,64},{193,60},{163,20},{161,18},{173,20},{171,20}})b->w8(S1+o,x);
  auto att=[&](int k){r.tap(k);r.run(60);pot(0,120);r.run(60);pot(0,128);r.run(200);return scr();};ck(att(10).substr(0,12)=="Env 1 attack","enveloppe 1 ["+scr()+"]");

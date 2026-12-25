@@ -228,7 +228,7 @@ tk_write:
 2:	mov.b	r2l,r3l			; how far between the two
 	extu.w	r3
 	shlr.w	r3
-	mov.l	#canvas,er6
+	mov.l	#tkbuf,er6
 	mov.b	#FSIZE,r3h
 	push.w	r3
 	mov.b	r3h,@tkleft:24
@@ -257,10 +257,65 @@ tk_write:
 	sub.b	r1l,r1l
 	mov.w	#0x8600,r4
 	jsr	@aim1:24
-	mov.l	#canvas,er6
+	mov.b	@tksize:24,r0l
+	bne	4f
+	mov.l	#tkbuf,er6
+	mov.b	#42,r0l
+	jmp	@sendn:24
+4:	bsr	tk_size:16
+	mov.l	#tkshb,er6
 	mov.b	#42,r0l
 	jmp	@sendn:24
 9:	rts
+; another mouth: every band takes the level found tksize quarters of a band below it. Keeps every register
+tk_size: SAVEALL
+	mov.b	@tksize:24,r3l
+	neg.b	r3l
+	exts.w	r3			; r3 = place, in quarters of a band
+	mov.l	#tkshb,er6
+	mov.b	#42,r4h
+1:	mov.w	r3,r0
+	bpl	2f
+	sub.w	r0,r0
+2:	cmp.w	#164,r0
+	bls	3f
+	mov.w	#164,r0
+3:	mov.b	r0l,r4l
+	and.b	#3,r4l			; quarters
+	shlr.w	r0
+	shlr.w	r0
+	mov.w	r0,r1
+	add.w	r1,r1
+	add.w	r0,r1
+	extu.l	er1
+	add.l	#tkbuf,er1
+	mov.w	@er1,r2			; r2 = this band, r5 = the next one
+	mov.w	r2,r5
+	cmp.b	#41,r0l
+	bcc	4f
+	adds	#2,er1
+	adds	#1,er1
+	mov.b	@er1,r5h
+	mov.b	@(1,er1),r5l
+4:	sub.w	r2,r5
+	mov.b	r4l,r0l
+	extu.w	r0
+	mulxs.w	r0,er5
+	shar.l	er5
+	shar.l	er5
+	add.w	r5,r2
+	mov.b	r2h,@er6
+	mov.b	r2l,@(1,er6)
+	sub.b	r0l,r0l
+	mov.b	r0l,@(2,er6)
+	adds	#2,er6
+	adds	#1,er6
+	inc.w	#2,r3
+	inc.w	#2,r3
+	dec.b	r4h
+	bne	1b:16
+	RESTALL
+	rts
 ; r0l level now, r0h level of the next frame, e3 = 0 to 127 between them -> three bytes at er6. er0 to er2 lost
 tk_level:
 	sub.l	er1,er1
@@ -294,10 +349,91 @@ tk_level:
 	adds	#1,er6
 	rts
 
-; Vocoder button held: r6l = 32 or 33, r6h = where the knob is
+; Z set when knob r6l is one of ours while Vocoder is held: the two Data knobs, and the filter's cutoff and resonance
+	.equ POT_CUT,    6
+	.equ POT_RES,    10
+	.equ OS_VOCW,    0x001798	; r6l = width, 0 to 15, to the chip
+talk_mine:
+	cmp.b	#POT_DATA1,r6l
+	beq	1f
+	cmp.b	#POT_DATA2,r6l
+	beq	1f
+	cmp.b	#POT_CUT,r6l
+	beq	1f
+	cmp.b	#POT_RES,r6l
+1:	rts
+; the size of the mouth: r6h in the middle = as it is
+talk_size:
+	mov.b	r6h,r1l
+	add.b	#-128,r1l
+	shar.b	r1l
+	shar.b	r1l
+	mov.b	r1l,@tksize:24
+	mov.w	#0xFFFF,r0
+	mov.w	r0,@tklast:24		; the levels go out again
+	mov.l	#t_tksize,er5
+	mov.b	#'+',r0h
+	mov.b	r1l,r0l
+	bpl	1f
+	mov.b	#'-',r0h
+	neg.b	r0l
+	bra	1f
+; the width of Novation's vocoder, 0 to 15, kept in the sound or the Performance as its own menu does
+talk_width:
+	mov.b	r6h,r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	shlr.b	r1l
+	mov.b	@MODE:24,r0l
+	cmp.b	#2,r0l
+	beq	2f
+	mov.b	@0x05D2F7:24,r0l
+	and.b	#0x83,r0l
+	mov.b	r1l,r0h
+	shll.b	r0h
+	shll.b	r0h
+	or.b	r0h,r0l
+	mov.b	r0l,@0x05D2F7:24
+	bra	3f
+2:	mov.b	r1l,r0l
+	add.b	#0x70,r0l
+	mov.b	r0l,@0x05DC0B:24
+3:	push.w	r1
+	mov.b	r1l,r6l
+	jsr	@OS_VOCW:24
+	pop.w	r1
+	mov.l	#t_tkwid,er5
+	mov.b	#' ',r0h
+	mov.b	r1l,r0l
+1:	push.w	r0
+	mov.l	#kctext,er6
+	mov.l	#0x20202020,er0
+	mov.b	#11,r1l
+4:	mov.l	er0,@er6
+	adds	#4,er6
+	dec.b	r1l
+	bne	4b
+	mov.l	#kctext,er6
+	jsr	@mcopy:24
+	pop.w	r0
+	mov.b	r0h,@kctext+17:24
+	extu.w	r0
+	mov.b	#10,r1l
+	divxu.b	r1l,r0
+	add.w	#0x3030,r0
+	mov.b	r0l,@kctext+18:24
+	mov.b	r0h,@kctext+19:24
+	jmp	@kcshow:24
+
+; Vocoder button held: r6l = one of these four, r6h = where the knob is
 talk_pot:
 	mov.l	@MSNOW:24,er0
 	mov.l	er0,@kctime:24
+	cmp.b	#POT_CUT,r6l
+	beq	talk_size:16
+	cmp.b	#POT_RES,r6l
+	beq	talk_width:16
 	mov.b	#51,r0h			; five sources
 	cmp.b	#POT_DATA1,r6l
 	beq	1f
@@ -437,11 +573,14 @@ t_tkmove: .asciz "moves by "
 t_tkmv:	.asciz	"note     "
 	.asciz	"itself   "
 	.asciz	"the wheel"
+t_tksize: .asciz	"Mouth (- big)"
+t_tkwid: .asciz	"Vocoder width"
 t_tkempty: .asciz "none sent yet"
 	.balign	2
 ; level -> word: 3 dB a step
 tk_tab:	.word	0,81,115,162,230,325,460,650,919,1300,1838,2600,3677,5200,7354,10400
 	.include "vowels.s"
+tksize:	.byte	0		; mouth: quarters of a band, + = smaller
 	.balign	4
 tkms:	.long	0
 tkpos:	.word	0
