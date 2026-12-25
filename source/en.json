@@ -666,5 +666,12 @@
 "appuyé : tu entends le son enregistré. Relâche : tu retrouves le tien. Avec notre système, l’écran suit aussi.": "down: you hear the stored sound. Let go: yours is back. With our system, the display follows too.",
 "Des boutons qui ne sautent plus": "Knobs that no longer jump",
 "Menu": "Menu",
-", page « Knob mode » : choisis Pickup. Un bouton n’agit qu’une fois passé par la valeur du son.": ", page \"Knob mode\": choose Pickup. A knob acts only once it has gone through the sound's value."
+", page « Knob mode » : choisis Pickup. Un bouton n’agit qu’une fois passé par la valeur du son.": ", page \"Knob mode\": choose Pickup. A knob acts only once it has gone through the sound's value.",
+"L’écran, avec l’OS modifié": "The display, with the modified OS",
+"Une barre avance sur l’enveloppe, puis sur le LFO": "A bar walks along the envelope, then the LFO",
+"Tourne un bouton d’enveloppe, de LFO, de filtre, ou la largeur d’un oscillateur : sa forme se dessine.": "Turn an envelope, LFO or filter knob, or an oscillator's width: its shape is drawn.",
+"Joue une note : une barre avance là où la note en est.": "Play a note: a bar walks where the note is.",
+"Pousse la molette ou appuie fort sur les touches : l’écran dit ce que ça bouge.": "Push the wheel or press the keys hard: the display says what it moves.",
+"Garde un bouton de source (LFO, enveloppe, Wheel) et tourne un réglage : ils sont branchés.": "Hold a source button (LFO, envelope, Wheel) and turn a setting: they are connected.",
+"Images de la simulation.": "Pictures from the simulation."
 }

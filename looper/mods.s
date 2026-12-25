@@ -122,6 +122,9 @@ mod_turn:
 	jsr	@wheel_on:24
 7:	jsr	@touch_turn:24
 	jsr	@knob_turn:24
+	SAVEALL
+	jsr	@live_turn:24
+	RESTALL
 	jsr	@conn_turn:24
 	jsr	@talk_turn:24
 	mov.b	@wshow:24,r0l
@@ -541,6 +544,8 @@ knob_line:
 
 ; next page of the second line, once the knob is left alone; after a while it stops on the first
 knob_turn:
+	mov.b	@lvon:24,r0l		; a note walks along the drawing: it stays
+	bne	9f:16
 	mov.b	@kpages:24,r0l
 	cmp.b	#2,r0l
 	bcs	9f:16
@@ -905,6 +910,7 @@ knew:	.byte	0
 kp:	.byte	0
 kforce:	.byte	0
 kown:	.byte	0
+potpass:	.byte	0
 kfmt:	.byte	0
 mk2nd:	.byte	0
 mtgt:	.byte	0

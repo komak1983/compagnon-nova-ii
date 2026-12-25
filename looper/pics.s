@@ -87,6 +87,8 @@ pic_wave:
 ; draws shape r1l of the sound er5 and sends it to the chip
 pic_draw:
 	mov.l	er5,@psnd:24
+	mov.b	#0xFF,r0l
+	mov.b	r0l,@lvx:24
 	mov.l	#canvas,er6
 	sub.l	er0,er0
 	mov.b	#40,r2l
@@ -337,12 +339,17 @@ pic_env:
 	add.b	#2,r1l
 	sub.b	r1h,r1h
 	bsr	pto:16
+	mov.b	r4h,@ex0:24
 	mov.b	@er6,r1l
 	bsr	quart:16
 	add.b	r4h,r1l
 	mov.b	#7,r1h
 	bsr	pto:16
+	mov.b	r4h,@ex1:24
 	mov.b	@(2,er6),r1l		; height of the sustain
+	mov.b	r1l,r0l
+	shll.b	r0l
+	mov.b	r0l,@esus:24
 	bsr	h7:16
 	mov.b	r1l,r1h
 	mov.b	@(1,er6),r0l
@@ -350,6 +357,7 @@ pic_env:
 	bsr	quart:16
 	add.b	r4h,r1l
 	bsr	pto:16
+	mov.b	r4h,@ex2:24
 	mov.b	@(3,er6),r1l
 	bsr	quart:16
 	mov.b	r1l,r0l
@@ -358,10 +366,12 @@ pic_env:
 	push.w	r0
 	bsr	pto:16
 	pop.w	r0
+	mov.b	r4h,@ex3:24
 	mov.b	r4h,r1l
 	add.b	r0l,r1l
 	sub.b	r1h,r1h
 	bsr	pto:16
+	mov.b	r4h,@ex4:24
 	mov.b	#120,r1l
 	bra	pto:16
 ; r1l = 0 to 127 -> 1 to 32 dots; keeps r1h
@@ -397,9 +407,9 @@ pic_lfo:
 	sub.b	r0h,r0h
 	mov.b	r0h,@pseq:24
 	sub.w	r1,r1
-	cmp.b	#0,r0l
+	cmp.b	#2,r0l
 	bne	2f
-	mov.w	#0x0707,r3		; the square starts high
+	mov.w	#0x0707,r3		; the triangle starts high, the square low, the saw rises: measured in the chip
 2:	mov.b	@pwave:24,r0l
 	beq	3f
 	cmp.b	#1,r0l
@@ -420,12 +430,12 @@ pic_lfo:
 	bsr	half:16
 	bsr	pto:16
 	bra	7f
-3:	mov.b	#7,r1h
+3:	sub.b	r1h,r1h
 	mov.b	r4h,r1l
 	bsr	pto:16
 	bsr	half:16
 	bsr	pto:16
-	sub.b	r1h,r1h
+	mov.b	#7,r1h
 	bsr	pto:16
 	bsr	half:16
 	bsr	pto:16
@@ -438,10 +448,10 @@ pic_lfo:
 	add.b	r4h,r1l
 	bsr	pto:16
 	bra	7f
-5:	mov.b	#7,r1h			; triangle
+5:	sub.b	r1h,r1h			; triangle
 	bsr	half:16
 	bsr	pto:16
-	sub.b	r1h,r1h
+	mov.b	#7,r1h
 	bsr	half:16
 	bsr	pto:16
 7:	cmp.b	#120,r4h

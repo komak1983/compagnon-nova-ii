@@ -553,16 +553,11 @@ my_lcd:
 	mov.l	@MSNOW:24,er0
 	mov.b	@inpot:24,r1l
 	beq	1f:16
-	mov.l	@lcdlast:24,er1
-	sub.l	er1,er0
-	cmp.l	#LCDMAX,er0
-	bcc	2f:16
-	mov.b	#1,r0l
+	mov.b	#1,r0l			; a knob: the sound first, the display on the next turn of the main loop (lcd_late)
 	mov.b	r0l,@lcdlate:24
 	pop.l	er1
 	pop.l	er0
 	rts
-2:	mov.l	@MSNOW:24,er0
 1:	mov.l	er0,@lcdlast:24
 	sub.b	r0l,r0l
 	mov.b	r0l,@lcdlate:24
@@ -706,13 +701,40 @@ symbol:
 	rts
 
 ; pots: while Latch is held, either data knob sets the grid of the selected part
+	.equ POTW,	0x039438	; the OS's queue of knob moves: 256 words, place and knob
+	.equ POTR,	0x03943A
+	.equ POTQ,	0x03943C
 my_pot:
-	jsr	@OS_GETPOT:24
-	mov.w	e6,e6
-	bne	1f:16
+	mov.b	@potpass:24,r6l		; one move a turn of the main loop, so that the clock gets its say in between
+	beq	10f
+	sub.l	er6,er6
+	mov.b	r6l,@potpass:24
 	rts
+10:	jsr	@OS_GETPOT:24
+	mov.w	e6,e6
+	bne	11f:16
+	rts
+11:	cmp.b	#32,r6l			; the same knob moved again meanwhile: only its last place counts. The OS worked through them all,
+	bcc	1f:16			; up to 5 ms each with four notes held, and the clock waited
+	push.l	er0
+	push.l	er1
+	mov.w	@POTR:24,r0
+	mov.w	@POTW:24,r1
+	cmp.w	r0,r1
+	beq	12f
+	extu.l	er0
+	add.l	#POTQ,er0
+	mov.w	@er0,r1
+	cmp.b	r6l,r1l
+	bne	12f
+	pop.l	er1
+	pop.l	er0
+	bra	my_pot:16
+12:	pop.l	er1
+	pop.l	er0
 1:	mov.b	#1,r5l
 	mov.b	r5l,@inpot:24
+	mov.b	r5l,@potpass:24
 	mov.b	@kcsrc:24,r5l		; a source is held: this knob says how much it moves that
 	cmp.b	#0xFF,r5l
 	beq	15f:16
@@ -2723,6 +2745,7 @@ t_16:	.ascii	"1/16"
 t_8:	.ascii	" 1/8"
 	.include "mods.s"
 	.include "pics.s"
+	.include "live.s"
 	.include "conn.s"
 	.include "talk.s"
 	.include "bend.s"
