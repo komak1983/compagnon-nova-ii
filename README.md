@@ -2,6 +2,8 @@
 
 **Français** · [English](#english)
 
+**[Ouvrir l'application](https://komak1983.github.io/compagnon-nova-ii/)** (Chrome ou Edge) · **[Open the app](https://komak1983.github.io/compagnon-nova-ii/)** (Chrome or Edge)
+
 
 Un petit logiciel pour le **Novation Nova II** (Nova 2), le synthétiseur à clavier du constructeur anglais Novation : une seule page web, sans rien à installer. Le logiciel est en français ou en anglais, avec un bouton en haut à droite.
 
@@ -58,7 +60,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 ## Utiliser
 
 1. Brancher les deux câbles MIDI (IN et OUT) entre l'ordinateur et le Nova.
-2. Télécharger `index.html` et l'ouvrir avec **Chrome** ou **Edge** (Safari ne sait pas parler en MIDI).
+2. Ouvrir [l'application](https://komak1983.github.io/compagnon-nova-ii/) avec **Chrome** ou **Edge**, ou télécharger `index.html` et l'ouvrir (Safari ne sait pas parler en MIDI).
 3. Cliquer sur **Connecter**, puis commencer par une sauvegarde.
 
 ## À savoir
@@ -141,7 +143,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 ## How to use it
 
 1. Connect both MIDI cables (IN and OUT) between the computer and the Nova.
-2. Download `index.html` and open it in **Chrome** or **Edge** (Safari does not support MIDI).
+2. Open [the app](https://komak1983.github.io/compagnon-nova-ii/) in **Chrome** or **Edge**, or download `index.html` and open it (Safari does not support MIDI).
 3. Click **Connect**, then start with a backup.
 
 ## Good to know
