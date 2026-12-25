@@ -28,7 +28,7 @@ Les boutons de l'oscillateur 3 :
 
 | Bouton | Ce qu'il fait |
 |---|---|
-| **Width** | La tenue. Au milieu, la note s'éteint vite ; à fond, elle dure longtemps. |
+| **Width** | La tenue. Au milieu, la note s'éteint vite ; à fond à droite, la corde dure longtemps. À gauche du milieu, ce n'est plus une corde mais **une lame** qu'on frappe : tom, marimba, puis cloche tout à gauche. |
 | **Harden** | La brillance, et la dureté du doigt : nylon vers 80, métal vers 100. |
 | **Sync** | L'archet. À zéro, la corde est pincée. Vers 60, l'archet entre lentement ; au-dessus de 100, il tient fort. |
 | **Level** | Le volume. |
@@ -59,8 +59,8 @@ Le vocodeur peut y ajouter une caisse (guitare, violoncelle, violon) : bouton Vo
 
 - Les sons ordinaires ne changent pas : la corde ne remplace que l'onde « Audio input (2) » de l'oscillateur 3, et le tube l'onde « Audio input (1) ». Un son qui écoute vraiment une entrée audio avec cet oscillateur ne marche donc plus tant que la corde est allumée.
 - Sous le La1 (55 Hz), la mémoire est trop courte : la corde sonne une octave plus haut.
-- Tout en haut du clavier, au-dessus de la note MIDI 93, la corde s'éteint très vite.
-- Mélanger dans un même moment des cordes et des sons ordinaires charge un peu plus les puces que l'OS d'origine (environ 4 %). Si un vrai Nova craque, ce sera sans doute là. Que des cordes : pas plus chargé que l'original. Que des tubes : environ 1 % de plus, 2 à 3 % s'ils sont coniques.
+- Tout en haut du clavier, au-dessus de la note MIDI 93, une corde pincée s'éteint vite. À l'archet et dans les tubes, ça tient.
+- Le travail des puces, compté par l'émulateur : quatre cordes ou quatre tubes demandent 18 à 22 % de moins que quatre sons d'origine, parce que les oscillateurs 1 et 2 ne sont plus calculés quand leur niveau est à zéro. Avec l'oscillateur 1 en plus, c'est comme l'original. Avec les deux, 7 à 12 % de plus : si un vrai Nova craque, ce sera là. Les sons ordinaires joués pendant que le mode est allumé : 2 % de plus.
 
 ---
 
@@ -92,7 +92,7 @@ The knobs of oscillator 3:
 
 | Knob | What it does |
 |---|---|
-| **Width** | How long it rings. In the middle the note dies quickly; at the top it lasts. |
+| **Width** | How long it rings. In the middle the note dies quickly; all the way right the string lasts. Left of the middle it is no longer a string but **a blade** you strike: tom, marimba, then a bell all the way left. |
 | **Harden** | How bright it is, and how hard the finger: nylon around 80, metal around 100. |
 | **Sync** | The bow. At zero the string is plucked. Around 60 the bow comes in slowly; above 100 it holds firmly. |
 | **Level** | The volume. |
@@ -116,5 +116,5 @@ The vocoder can add a body (guitar, cello, violin): hold the Vocoder button, fir
 
 - Ordinary sounds do not change: the string only replaces the "Audio input (2)" wave of oscillator 3, and the tube its "Audio input (1)" wave. A sound that really listens to an audio input with that oscillator will not work while the string is on.
 - Below A1 (55 Hz) there is not enough memory: the string plays an octave higher.
-- At the very top, above MIDI note 93, the string dies very quickly.
-- Playing strings and ordinary sounds at the same moment loads the chips slightly more than the original OS (about 4 %). If a real Nova crackles, it will probably be there. Strings alone: no more than the original. Tubes alone: about 1 % more, 2 to 3 % for cones.
+- At the very top, above MIDI note 93, a plucked string dies quickly. Bowed strings and tubes hold.
+- The chips' load, as the emulator counts it: four strings or four tubes take 18 to 22 % less than four original sounds, because oscillators 1 and 2 are no longer worked out when their level is zero. With oscillator 1 added, about the same as the original. With both, 7 to 12 % more: if a real Nova crackles, it will be there. Ordinary sounds played while the mode is on: 2 % more.

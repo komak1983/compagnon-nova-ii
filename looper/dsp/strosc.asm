@@ -1,6 +1,6 @@
-; A string in place of oscillator 3, for the Nova II's voice chips (DSP563xx). Jumped to from P:$65C, once per voice and per
-; sample, just before oscillator 3; back at P:$65D when the voice wants its oscillator 3, at P:$6C7 (the mixer) when it wants a string,
-; which is when the wave of oscillator 3 is "audio input 2" (word 6), or a tube, "audio input 1" (word 5). What oscillators 1 and 2 and the noise send to the mixer plucks it.
+; A string in place of oscillator 3, for the Nova II's voice chips (DSP563xx), when the wave of oscillator 3 is "audio input 2"
+; (word 6), or a tube, "audio input 1" (word 5). Back at P:$6C7 (the mixer). What oscillators 1 and 2 and the noise send to the
+; mixer plucks it.
 ; In: r0 = the settings of oscillator 3 (wave +A, level +C, noise level +E), r4 = just behind what oscillator 2 has written,
 ; r2 = noise, m7 = $5ff (strslow.asm). Free: a, b, x0, x1, y0, y1, r1, r7, n0, n1.
 ; X:$480 (+$10E per voice) = what a voice remembers: 0 place in its line, 1 length, 2 what is left over, 3 highs kept, 4 softened
@@ -8,11 +8,38 @@
 ; A and B = 3 and 5 as the settings want them, C = what is slow in what plucks, D = what never moves in the string,
 ; E how round the finger is, F the rounded sound that plucks.
 ; The lines: X:$800, $B00, $1000, $1300, 768 samples each.
+; Every voice comes here at each sample, in place of P:$5FE (jumped to from P:$31A and from strslow.asm). Slot 12, written by
+; strslow.asm: 0 = no string here, bit 16 = a string or a tube, bit 17 = and oscillators 1 and 2 and the
+; rings are silent, bit 18 = and oscillator 2 and the rings are.
+hook_gate:
+move x:(r0+$381),x0
+btst #$10,x0
+jcc $5fe
+btst #$11,x0
+jcc both
+; silent: oscillators 1 and 2 are not worked out at all, about 200 cycles less for each voice
+lua (r4+$8),r4
+lua (r0+$14),r0
 move x:<(r0+$a),a
-and #<$3,a
-jne strg
-move x:(r0)+,x0
-jmp $65d
+jmp strg
+; oscillators 1 and 2: a copy of Novation's loop, P:$600 to $65B, that the main processor puts behind the first line of strloop.asm at
+; power-up. Once when oscillator 2 is silent, twice otherwise. Then hook_tail
+both:
+btst #$12,x0
+move #>$2,b
+move #>$1,x1
+tcs x1,b
+move r0,x:>$47e
+move b,x1
+jmp $75a
+hook_tail:
+move n3,r4
+move x:>$47e,r0
+nop
+lua (r4+$8),r4
+lua (r0+$14),r0
+nop
+move x:<(r0+$a),a
 strg:
 lsr a
 jcs tube
@@ -23,13 +50,18 @@ lua (r0)+n0,r1
 move x:(r1)+,r7
 move x:(r1)+,n7
 move x:(r1)+,x1
-move y:<(r4-$4),b
 move (r7)+n7
 move x:(r7)+,y0
 mpy -x1,y0,a
 add y0,a x:(r7)-,y0
 mac x1,y0,a x:(r1)+,y0
 move (r7)-n7
+; a blade? slot 11: 0 for a string
+move x:<(r1+$d),b
+tst b
+jne blade
+struck:
+move y:<(r4-$4),b
 ; kept highs: old + kept x (new - old). y0 = kept
 move x:(r1),x1
 move a,x0
@@ -185,3 +217,17 @@ tfr x1,b (r4)+
 sub x0,b
 move x:(r1)+,x0
 jmp heard
+; A blade, when the hold is on the left of its middle: marimba, bell, skin. An all-pass (slot 10 = what it remembers) turns the line
+; over around the note, so that the next sounds are 2.76, 4.6 and 6.4 times higher, as in a struck bar, instead of 2, 3 and 4.
+blade:
+move b,x1
+move a,x0
+move x:<(r1+$c),a
+mac x0,x1,a
+tfr x0,b
+nop
+move a,x0
+mac -x0,x1,b
+nop
+move b,x:<(r1+$c)
+jmp struck

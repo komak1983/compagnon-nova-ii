@@ -45,7 +45,7 @@ def assemble(text,org):
         if not l: continue
         if l.endswith(':'): items.append(('label',l[:-1]));continue
         m=re.match(r'(jmp|j[a-z]{2}) >?(\$[0-9a-f]+|[a-z_]\w*)$',l)
-        if m and (m[1]=='jmp' or m[1] in CC): items.append(('jump',m[1],m[2],l));continue
+        if m and (m[1] in('jmp','jsr') or m[1] in CC): items.append(('jump',m[1],m[2],l));continue
         items.append(('code',len(code)));code.append(l)
     S=[short(c) for c in code];C=asm('\n'.join('nop' if w else c for w,c in zip(S,code))) if code else []
     C=[([w],c) if w else q for w,c,q in zip(S,code,C)]
@@ -57,7 +57,7 @@ def assemble(text,org):
     for it in items:
         if it[0]=='jump':
             a=int(it[2][1:],16) if it[2][0]=='$' else lab[it[2]];assert a<4096
-            out.append((['%06x'%((0x0c0000 if it[1]=='jmp' else 0x0e0000|CC[it[1]]<<12)|a)],it[3]))
+            out.append((['%06x'%(({'jmp':0x0c0000,'jsr':0x0d0000}.get(it[1]) or 0x0e0000|CC[it[1]]<<12)|a)],it[3]))
         elif it[0]=='code': out.append(C[it[1]])
     return out,lab
 
@@ -72,15 +72,21 @@ def sizes(v,mod,decay=0,rate=.7,R=41667.,gain=.6,shimmer=0):
     end=d0+d1+d2+d3+A0+A1+A2+A3+B0+B1+B2+B3;assert end<31200 and max(T)<end and len(T)==8
     return o+[f(shimmer),f(decay)]
 KINDS={'plate':sizes(PLATE,12,gain=.98),'room':sizes(ROOM,14,gain=.75),'endless':sizes(PLATE,24,.985,gain=.52),'shimmer':sizes(PLATE,16,gain=.98,shimmer=.7)}
+LOOP=0x65C-0x600 # words of Novation's oscillator loop, copied at power-up behind the first two of strloop.asm
 def main():
     src=lambda n:open(os.path.join(HERE,n+'.asm'),encoding='utf8').read();out=['; made from dsp/*.asm by dsp/dspasm.py, do not edit','	.balign 2'];eq={}
-    for label,org,names in(('fxcode',0x78B,('poll','lofi','ring','ringlfo','sub','tape','tapelfo','plate','platelfo','mirror','wide','jet','string','tune')),('lpcode',0x7BD,('loop',)),('stcode',0x75A,('strhost','strosc','strnote','strslow'))):
+    for label,org,names in(('fxcode',0x78B,('poll','lofi','ring','ringlfo','sub','tape','tapelfo','plate','platelfo','mirror','wide','jet','string','tune')),('lpcode',0x7BD,('loop',)),('stcode',0x75A,('strloop','strhost','strosc','strnote','strslow'))):
         out.append(label+':');pc=org
         for n in names:
-            code,lab=assemble(src(n).replace('$WIDE','$%x'%eq.get('P_WIDE',0)),pc);eq.update({k.upper():v for k,v in lab.items() if k.startswith('hook')});eq['P_'+n.upper()]=pc;out.append(f'; {n}.asm at P:${pc:X}')
+            t=src(n).replace('$WIDE','$%x'%eq.get('P_WIDE',0)).replace('$GATE','$%x'%eq.get('HOOK_GATE',0))
+            if n=='strloop': t=t.replace('$TAIL','$0')
+            code,lab=assemble(t,pc);
+            if n=='strloop': loop=len(out)+3;pc+=LOOP # the loop comes from the OS (my_send)
+            eq.update({k.upper():v for k,v in lab.items() if k.startswith('hook')});eq['P_'+n.upper()]=pc;out.append(f'; {n}.asm at P:${pc:X}')
             for w,t in code: out.append('	.byte	'+','.join('0x'+x[i:i+2] for x in w for i in(0,2,4))+'	; '+t)
             if n=='loop': eq['P_RIGHT']=pc+sum(len(w) for w,t in code)//2
             pc+=sum(len(w) for w,t in code)
+        if label=='stcode': j='0c%04x'%eq['HOOK_TAIL'];out[loop-1]=out[loop-1].replace('0x0c,0x00,0x00','0x0c,0x'+j[2:4]+',0x'+j[4:]);assert '0x'+j[4:] in out[loop-1],out[loop-1]
         eq[{'fxcode':'FXWORDS','lpcode':'LPWORDS','stcode':'STWORDS'}[label]]=pc-org
     out.append('plates:	; '+', '.join(KINDS));out+=['	.byte	'+','.join(f'{b}' for v in k for b in v.to_bytes(3,'big')) for k in KINDS.values()]
     out+=['	.balign 2']+[f'	.equ {k}, {v}' for k,v in eq.items()]+[''];open(os.path.join(HERE,'../chips.s'),'w',encoding='utf8').write('\n'.join(out));print(eq)

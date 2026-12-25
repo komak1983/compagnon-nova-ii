@@ -423,8 +423,14 @@ my_send:
 	sub.w	#STWORDS,r0
 	mov.w	r0,e3
 	jsr	@OS_DSPSEND:24
-	mov.l	#stcode,er4
-	mov.w	#STWORDS,e3
+	mov.l	#stcode,er4		; the first line of strloop.asm, Novation's oscillator (92 words, P:$600) once more, then the rest
+	mov.w	#2,e3
+	jsr	@OS_DSPSEND:24
+	mov.l	#(VPROG+6+3*0x600),er4
+	mov.w	#92,e3
+	jsr	@OS_DSPSEND:24
+	mov.l	#(stcode+6),er4
+	mov.w	#(STWORDS-94),e3
 	jmp	@OS_DSPSEND:24
 
 ; the reverb: its sizes (plate.asm). Amount = how far the lengths move, 64 = as designed
@@ -766,7 +772,7 @@ os_push:
 	beq	4f:16
 	sub.b	r2h,r2h			; first what its four voices remember
 2:	push.w	r2
-	mov.b	#48,r0l
+	mov.b	#60,r0l
 	mulxu.b	r2h,r0
 	extu.l	er0
 	add.l	#strinit,er0
@@ -780,7 +786,7 @@ os_push:
 	mov.b	r2l,r0l
 	jsr	@aim:24
 	pop.l	er6
-	mov.b	#16,r0l
+	mov.b	#20,r0l
 	jsr	@sendn:24
 	pop.w	r2
 	inc.b	r2h
@@ -1898,13 +1904,13 @@ hooktab:
 	.endm
 strput:	PWORD	JSR+P_STRNOTE,0x299	; a note begins
 	PWORD	JMP+P_STRSLOW,0x5FD	; the settings of a voice are ready, back at 5FE
-	PWORD	JMP+P_STROSC,0x65C	; oscillator 3 begins, back at 65D or 6C7
-strback:	PWORD	0x44D800,0x65C
+	PWORD	JMP+HOOK_GATE,0x31A	; the oscillators of a voice begin, back at 5FE or 6C7
+strback:	PWORD	0x0C05FE,0x31A
 	PWORD	0x237400,0x5FD
 	PWORD	0x313F00,0x299
 	.macro VOICE line		; what a voice's string remembers (strosc.asm)
 	.byte	0,\line,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0x18,0,0,0,0x40,0
-	.fill	21,1,0
+	.fill	33,1,0
 	.endm
 strinit:	VOICE	0x08
 	VOICE	0x0B

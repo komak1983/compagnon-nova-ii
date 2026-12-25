@@ -95,6 +95,12 @@ sn_send:
 	sub.w	#STWORDS,r0
 	mov.w	r0,e3
 	jsr	@OS_DSPSEND:24
-	mov.l	#stcode,er4
-	mov.w	#STWORDS,e3
+	mov.l	#stcode,er4		; the first line of strloop.asm, Novation's oscillator (92 words, P:$600) once more, then the rest
+	mov.w	#2,e3
+	jsr	@OS_DSPSEND:24
+	mov.l	#(VPROG+6+3*0x600),er4
+	mov.w	#92,e3
+	jsr	@OS_DSPSEND:24
+	mov.l	#(stcode+6),er4
+	mov.w	#(STWORDS-94),e3
 1:	jmp	@OS_DSPSEND:24

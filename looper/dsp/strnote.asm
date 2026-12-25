@@ -4,5 +4,6 @@ move #$0,r1
 move r1,x:(r0+$456)
 move r1,x:(r0+$451)
 move r1,x:(r0+$45c)
+move r1,x:(r0+$45d)
 move #$3f,r1
 rts

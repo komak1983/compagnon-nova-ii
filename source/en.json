@@ -680,7 +680,7 @@
 "règle la taille de la bouche, du géant à l’enfant, et": "sets the size of the mouth, from giant to child, and",
 "la largeur du vocodeur.": "the vocoder's width.",
 "Ouvre le Menu de l’arpégiateur, mets la part en LOOP : le pavé des sons devient un séquenceur. 16 pas par mesure, 4 mesures avec les boutons 80 à 110. Garde un pas appuyé et tourne un bouton du son : ce réglage ne vaut que pour lui.": "Open the arpeggiator's Menu, set the part to LOOP: the sound keypad becomes a sequencer. 16 steps a bar, 4 bars with buttons 80 to 110. Hold a step and turn a sound knob: that setting is for this step alone.",
-": la tenue, pour la corde ; pour le tube, à fond c’est une clarinette, et dès qu’on le baisse le tube s’évase, du hautbois au saxophone.": ": how long it rings, for the string; for the tube, at the top it is a clarinet, and as you lower it the tube opens into a cone, from oboe to saxophone.",
+": la tenue, pour la corde ; à gauche du milieu, la corde devient une lame qu’on frappe, du tom à la cloche ; pour le tube, à fond c’est une clarinette, et dès qu’on le baisse le tube s’évase, du hautbois au saxophone.": ": how long it rings, for the string; left of the middle, the string becomes a blade you strike, from tom to bell; for the tube, at the top it is a clarinet, and as you lower it the tube opens into a cone, from oboe to saxophone.",
 "La caisse d’un instrument": "The body of an instrument",
 "Une corde ou un tube y gagne beaucoup : chaque note prend une couleur un peu différente, comme en vrai.": "A string or a tube gains a lot from it: each note takes a slightly different colour, as in real life.",
 "Guitare": "Guitar",
@@ -700,5 +700,8 @@
 "Une mesure. Tu peux dessiner dessus : un endroit par pas, tout en bas pour un silence.": "One bar. You can draw on it: one place per step, the very bottom for a silence.",
 "C’est dans le Nova, au tempo du Nova. Tiens un accord en dents de scie : il joue le rythme. Pour la batterie, un son avec beaucoup de bruit et un oscillateur grave.": "It’s in the Nova, at the Nova’s tempo. Hold a sawtooth chord: it plays the rhythm. For the drums, a sound with plenty of noise and a low oscillator.",
 "Avec le tempo, une mesure": "With the tempo, one bar",
-"Avec le tempo, le son que tu ouvres est étiré sur une mesure : une boucle de batterie d’une mesure tombe juste. Un accord tenu joue alors le rythme.": "With the tempo, the sound you open is stretched over one bar: a one-bar drum loop falls right in place. A held chord then plays the rhythm."
+"Avec le tempo, le son que tu ouvres est étiré sur une mesure : une boucle de batterie d’une mesure tombe juste. Un accord tenu joue alors le rythme.": "With the tempo, the sound you open is stretched over one bar: a one-bar drum loop falls right in place. A held chord then plays the rhythm.",
+"Marimba, une lame de bois": "Marimba, a wooden bar",
+"Cloche, une lame de métal": "Bell, a metal bar",
+"Tom, une peau accordée": "Tom, a tuned skin"
 }

@@ -6,7 +6,7 @@
 move x:<(r0+$1e),x0
 move x0,a
 and #<$3,a
-jeq back
+jeq plain
 move #>$36f,n0
 move #>$5ff,m7
 lua (r0)+n0,r1
@@ -58,17 +58,101 @@ move a,x0
 mac x0,x1,b
 nop
 move b,x:<(r1+$7)
+; a blade when the hold is on the left of its middle: its all-pass, - 1 + 0.99 / turn (0.55 of the turn stays in the line)
+clr a
+move x:<(r0+$1d),b
+tst b
+jpl stiff
+move #>$800000,a
+move #>$3f5c29,x0
+mac x0,y1,a
+stiff:
+nop
+move a,x:<(r1+$11)
 jmp back
 ; highs kept each turn: harden
 tone:
+btst #$4,x1
+jcs shade
 move x:<(r0+$1c),x0
 move x:<(r0+$18),x1
 mpy x0,x1,a
 asl #$11,a,a
+jsr cone
+jne known
+; Novation's own Harden stops lower and lower as the notes go up (3.8 turns / 1024): fine for an edge, but it choked the high
+; strings. There, take the knob itself, X:-$84, 1 - harden: about h2 (0.52 + 1.81 h2)
+move x:<(r1+$7),b
+move b,x0
+asl #$2,b,b
+sub x0,b
+nop
+move b,x0
+cmp x0,a
+jlt known
+move #>$ffff7c,n0
+move y:$0,b
+move x:(r0+n0),x0
+sub x0,b
+move #>$73bcd3,y0
+move b,x0
+mpy x0,x0,b
+move #>$211a00,a
+move b,x0
+mac x0,y0,a
+nop
+move a,x1
+mpy x0,x1,a
+asl a
+known:
+nop
+move a,x:<(r1+$13)
+; are oscillator 2 and the two rings silent, and oscillator 1? Since last time too: then they can be left out (strosc.asm)
+move x:<(r0+$13),a
+move x:<(r0+$23),x0
+or x0,a
+move x:<(r0+$24),x0
+or x0,a
+nop
+move a1,a
+move #>$050000,b
+move #>$010000,x0
+tst a
+tne x0,b
+move x:<(r0+$9),x1
+or x1,a
+move #>$070000,x1
+nop
+move a1,a
+tst a
+teq x1,b
+move x:<(r1+$12),x1
+btst #$10,x1
+tcc x0,b
+nop
+move b,x:<(r1+$12)
+jmp back
+shade:
+move x:<(r1+$13),a
 add #>$0ccccd,a
 move #>$7c0000,x0
 cmp x0,a
 tgt x0,a
+; and a short string loses less at each turn: 1 - kept goes down with the turn, from note 57 up
+jsr cone
+jne even
+move x:<(r1+$7),x0
+move #>$55c28f,y0
+mpy x0,y0,b
+asl #$3,b,b
+move a,x1
+move b,y0
+move y:$0,b
+sub x1,b
+move y:$0,a
+move b,x1
+mac -x1,y0,a
+even:
 move x:<(r1+$8),x1
 move a,y1
 move #>$2000,a
@@ -106,7 +190,7 @@ move x:<(r1+$d),x1
 move x1,a
 tst a
 asr b ifeq
-jeq whole
+jeq bare
 move x:<(r1+$8),x0
 move b,a
 asr #$d,a,a
@@ -121,6 +205,13 @@ move b,x0
 mpy x0,x1,b
 jmp far
 whole:
+move x:<(r1+$11),a
+tst a
+jeq bare
+move b,x0
+move #>$466666,x1
+mpy x0,x1,b
+bare:
 move x:<(r1+$8),x0
 sub x0,b
 far:
@@ -158,6 +249,12 @@ add #>$400000,b
 move x:<(r0+$1e),x0
 btst #$0,x0
 jcs reed
+; on the left of the middle too, the end is the longest
+sub #>$400000,b
+abs b
+neg b
+add #>$400000,b
+nop
 move b,x0
 mpy x0,x0,b
 nop
@@ -170,12 +267,18 @@ asl b
 ; what the bow gives back: sync
 bow:
 move x:<(r0+$18),a
+blow:
 sub #>$020000,a
 asr #$3,a,a
 sub b,a
 nop
 move a,x:<(r1+$b)
 back:
+move n3,r4
+jmp $GATE
+plain:
+move #$0,x0
+move x0,x:(r0+$381)
 move n3,r4
 jmp $5fe
 ; a tube: width places the reed. At its end the tube is straight; from there down to the other end the reed moves along a cone, from
@@ -191,7 +294,39 @@ move #>$67ae14,a
 move b,x0
 move #>$2147ae,x1
 mac -x0,x1,a
+; closer to the tip than a third, the octave would start before the note: each note begins with the reed at 0.37, where it
+; can't, then the reed slides to its place in about a tenth of a second
+move x:<(r1+$d),x0
+sub x0,a
+asr #$7,a,a
+add x0,a
+move #>$50a3d7,x0
+move x1,b
+cmp #>$40,b
+tlt x0,a
 place:
-clr b
 move a,x:<(r1+$d)
-jmp bow
+; Novation holds Sync back as the notes go up, to 8 turns / 1024: above note 84 no breath was left. At that limit, a full breath
+clr b
+move x:<(r0+$18),a
+move x:<(r1+$7),x0
+move #>$7e6666,y0
+mpy x0,y0,b
+asl #$3,b,b
+move b,x0
+cmp x0,a
+jlt breath
+move #>$6a0000,a
+breath:
+clr b
+jmp blow
+; NE when the voice is a cone: its high notes don't need help, they would jump to the next sound of the tube. b, x0 lost
+cone:
+move x:<(r0+$1e),x0
+clr b
+btst #$0,x0
+jcc round
+move x:<(r1+$d),b
+round:
+tst b
+rts
