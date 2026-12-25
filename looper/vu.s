@@ -7,8 +7,9 @@
 	.equ VUMS,       7
 
 vu_turn:
-	mov.b	@vushow:24,r0l
-	beq	9f:16
+	mov.b	@vushow:24,r0l		; 2 = the signs are arpic.s's
+	cmp.b	#1,r0l
+	bne	9f:16
 	mov.l	@MSNOW:24,er0
 	mov.l	@vums:24,er1
 	mov.l	er0,er2
@@ -106,7 +107,8 @@ vu_sign:
 vu_open:
 	SAVEALL
 	mov.b	@vushow:24,r0l
-	bne	9f:16
+	cmp.b	#1,r0l
+	beq	9f:16
 	mov.b	#1,r0l
 	mov.b	r0l,@vushow:24
 	mov.b	r0l,@fdirty:24

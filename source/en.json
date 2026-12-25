@@ -453,7 +453,7 @@
 "Écho": "Echo",
 "Bande": "Tape",
 "Usure": "Wear",
-"Chaque répétition perd des aigus, sature et flotte un peu, comme sur une vieille bande.": "Each repeat loses some highs, saturates and wavers a little, as on an old tape.",
+"Chaque répétition perd des aigus et un peu de graves, sature et flotte, comme sur une vieille bande.": "Each repeat loses some highs and a little bass, saturates and wavers, as on an old tape.",
 "Chorus": "Chorus",
 "Large": "Wide",
 "Jet": "Jet",
@@ -462,7 +462,7 @@
 "Corde": "String",
 "Deux cordes": "Two strings",
 "Tenue": "Ring time",
-"Large : le chorus et le phaser s’ouvrent enfin en stéréo. Jet : un flanger qui descend jusqu’à zéro, un côté monte quand l’autre descend. Vitesse et profondeur se règlent dans le son.": "Wide: the chorus and the phaser finally open up in stereo. Jet: a flanger that comes all the way down to zero, one side rising while the other falls. Speed and depth are set in the sound.",
+"Large : le chorus et le phaser s’ouvrent enfin en stéréo. Jet : un flanger qui descend jusqu’à zéro, un côté monte quand l’autre descend. Ensemble : Large, plus un petit frisson rapide, comme les machines à cordes des années 70. Vitesse et profondeur se règlent dans le son.": "Wide: the chorus and the phaser finally open up in stereo. Jet: a flanger that comes all the way down to zero, one side rising while the other falls. Ensemble: Wide, plus a small quick shiver, like the string machines of the seventies. Speed and depth are set in the sound.",
 "Le filtre en peigne s’accorde sur la dernière note jouée et sonne comme une corde pincée. Deux cordes : les deux dernières notes, une de chaque côté.": "The comb filter tunes itself to the last note played and sounds like a plucked string. Two strings: the last two notes, one on each side.",
 "Guitare douce, au doigt": "Soft guitar, played with the finger",
 "Guitare claire, au médiator": "Bright guitar, played with a pick",
@@ -703,5 +703,6 @@
 "Avec le tempo, le son que tu ouvres est étiré sur une mesure : une boucle de batterie d’une mesure tombe juste. Un accord tenu joue alors le rythme.": "With the tempo, the sound you open is stretched over one bar: a one-bar drum loop falls right in place. A held chord then plays the rhythm.",
 "Marimba, une lame de bois": "Marimba, a wooden bar",
 "Cloche, une lame de métal": "Bell, a metal bar",
-"Tom, une peau accordée": "Tom, a tuned skin"
+"Tom, une peau accordée": "Tom, a tuned skin",
+"Ensemble": "Ensemble"
 }

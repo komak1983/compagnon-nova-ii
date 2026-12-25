@@ -184,7 +184,7 @@ my_sysex:
 	jmp	@OS_SYXDONE:24
 ; 12: the chorus, kind and amount
 19:	mov.b	@SYX+9:24,r6l
-	cmp.b	#3,r6l
+	cmp.b	#4,r6l
 	bhi	9b:16
 	mov.b	r6l,@htype:24
 	mov.b	@SYX+10:24,r6l
@@ -529,7 +529,16 @@ ch_push:
 	beq	1f:16
 	dec.b	r1l
 	beq	2f:16
-	mov.b	r0l,r0l			; jet: as wide as can be
+	cmp.b	#3,r1l			; ensemble: wide, and the quick shake (mirror.asm)
+	bne	6f:16
+	mov.b	#6,r1h
+	mov.b	r0l,r1l
+	mulxu.b	r1h,r1
+	mov.b	r1h,@(6,er2)
+	mov.b	r1l,@(7,er2)
+	mov.b	#127,r0l
+	bra	2f
+6:	mov.b	r0l,r0l			; jet: as wide as can be
 	bne	3f:16
 	mov.b	#1,r0l
 3:	mov.b	r0l,@(6,er2)
@@ -722,9 +731,12 @@ hooks:
 	sub.b	r2l,r2l
 1:	mov.l	@er6,er5
 	mov.b	@er5,r1l
-	cmp.b	#3,r1l			; the kinds after the third run the same program
+	cmp.b	#3,r1l			; kinds after the third: the reverb's run the third's program, the chorus's the first's
 	bls	4f:16
 	mov.b	#3,r1l
+	cmp.l	#htype,er5
+	bne	4f:16
+	mov.b	#1,r1l
 4:	sub.w	r0,r0
 	mov.b	r2l,r0l
 	extu.l	er0
@@ -1928,7 +1940,7 @@ i_rt:	ITEM	l_rt,g_rt,s_rt,n_rt,5
 i_ra:	ITEM	l_ra,g_ra,s_ra,0,128
 i_tt:	ITEM	l_tt,g_tt,s_tt,n_tt,2
 i_ta:	ITEM	l_ta,g_ta,s_ta,0,128
-i_ht:	ITEM	l_ht,g_ht,s_ht,n_ht,4
+i_ht:	ITEM	l_ht,g_ht,s_ht,n_ht,5
 i_ha:	ITEM	l_dose,g_ha,s_ha,0,128
 i_st:	ITEM	l_st,g_st,s_st,n_st,3
 i_sa:	ITEM	l_sa,g_sa,s_sa,0,128
@@ -1956,7 +1968,7 @@ l_tt:	.asciz	"Delay all"
 n_tt:	.ascii	"Normal\0Tape\0"
 l_ta:	.asciz	"Wear"
 l_ht:	.asciz	"Chorus all"
-n_ht:	.ascii	"Normal\0Wide\0Jet\0Jet neg\0"
+n_ht:	.ascii	"Normal\0Wide\0Jet\0Jet neg\0Ensemble\0"
 l_st:	.asciz	"Comb all"
 n_st:	.asciz	"Normal"
 	.asciz	"String"

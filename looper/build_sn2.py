@@ -30,7 +30,7 @@ def main(kind,mid,out):
     src+=cut(loop,'	.equ LCDMS','	push.w	r4')+'	push.w	r4\n	push.l	er1\n	push.l	er0\n	jmp	@(OS_LCD+10):24\n'+cut(loop,'lcd_late:','my_event:')
     for a,b in parts: src+=cut(bend,a,b)
     src+=''.join(l+'\n' for l in chips.split('\n') if '.equ' in l)
-    i=chips.index('stcode:');src+=''.join(l+'\n' for l in chips[i:].split('\n') if '.equ' not in l)+'	.balign 4\n'
+    i=chips.index('stcode:');src+=''.join(l+'\n' for l in chips[i:].split('\n') if '.equ' not in l and '.previous' not in l)+'	.balign 4\n'
     src+=cut(bend,'	.macro PWORD','\nturns:')+cut(bend,'filters:','\ni_xt:')
     src+='inpot:	.byte 0\nlcdlate:	.byte 0\nticked:	.byte 0\n	.balign 4\nlcdlast:	.long 0\nVOFFS:	.byte 0\nomode:	.byte 0\noseen:	.byte 0\nohave:	.byte 0\nftype:	.byte 0\n	.balign 4\nbssend:\n'
     open(os.path.join(H,'sn2_all.s'),'w').write(src)

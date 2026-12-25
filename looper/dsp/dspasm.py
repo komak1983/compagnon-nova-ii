@@ -74,7 +74,7 @@ def sizes(v,mod,decay=0,rate=.7,R=41667.,gain=.6,shimmer=0):
 KINDS={'plate':sizes(PLATE,12,gain=.98),'room':sizes(ROOM,14,gain=.75),'endless':sizes(PLATE,24,.985,gain=.52),'shimmer':sizes(PLATE,16,gain=.98,shimmer=.7)}
 LOOP=0x65C-0x600 # words of Novation's oscillator loop, copied at power-up behind the first two of strloop.asm
 def main():
-    src=lambda n:open(os.path.join(HERE,n+'.asm'),encoding='utf8').read();out=['; made from dsp/*.asm by dsp/dspasm.py, do not edit','	.balign 2'];eq={}
+    src=lambda n:open(os.path.join(HERE,n+'.asm'),encoding='utf8').read();out=['; made from dsp/*.asm by dsp/dspasm.py, do not edit','	.balign 2','; sent to the chips at power-up, never read again: the loops are kept over it afterwards (build.py)','	.section .once,"ax"'];eq={}
     for label,org,names in(('fxcode',0x78B,('poll','lofi','ring','ringlfo','sub','tape','tapelfo','plate','platelfo','mirror','wide','jet','string','tune')),('lpcode',0x7BD,('loop',)),('stcode',0x75A,('strloop','strhost','strosc','strnote','strslow'))):
         out.append(label+':');pc=org
         for n in names:
@@ -88,6 +88,7 @@ def main():
             pc+=sum(len(w) for w,t in code)
         if label=='stcode': j='0c%04x'%eq['HOOK_TAIL'];out[loop-1]=out[loop-1].replace('0x0c,0x00,0x00','0x0c,0x'+j[2:4]+',0x'+j[4:]);assert '0x'+j[4:] in out[loop-1],out[loop-1]
         eq[{'fxcode':'FXWORDS','lpcode':'LPWORDS','stcode':'STWORDS'}[label]]=pc-org
+    out.append('	.previous')
     out.append('plates:	; '+', '.join(KINDS));out+=['	.byte	'+','.join(f'{b}' for v in k for b in v.to_bytes(3,'big')) for k in KINDS.values()]
     out+=['	.balign 2']+[f'	.equ {k}, {v}' for k,v in eq.items()]+[''];open(os.path.join(HERE,'../chips.s'),'w',encoding='utf8').write('\n'.join(out));print(eq)
 if __name__=='__main__': main()

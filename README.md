@@ -26,6 +26,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Table d'ondes** : la courbe devient l'onde entière, et la position glisse dans une table de huit ondes, à la main ou avec la note. Voyelles, orgue, cloches, au hasard, ou une table tirée de ta voix ou d'un petit son (.wav, .mp3).
 - **Pliage** : le bouton Overdrive replie l'onde, avec un son proche de la FM, ou la casse en morceaux. L'effet Distorsion peut plier tout l'accord.
 - **Notre effet** : un petit programme à nous dans les puces d'effets, avec Lo-fi, Ring (modulation en anneau) et Sub (une octave en dessous).
+- **Des patterns d'arpège qu'on voit** : l'écran dessine le motif à côté de son numéro.
 - **Réverbe et écho** : une réverbe à plaque, une pièce, une réverbe presque sans fin ou une traîne qui monte d'octave en octave (Shimmer) à la place de l'ancienne, plus chaudes et plus larges, et un écho à bande qui s'use.
 - **Chorus, flanger et peigne** : un chorus et un phaser vraiment stéréo, un flanger « jet » qui descend jusqu'à zéro, et un filtre en peigne accordé sur la note, comme une corde pincée.
 - **Boucle** : ce qui sort revient dans l'entrée audio, repasse par les filtres, les enveloppes et les effets, et finit par s'auto-osciller. À volume bas !
@@ -38,7 +39,7 @@ Le Nova II est entièrement numérique. On peut donc le détourner par le logici
 - **Des dessins vivants** : joue une note, et une barre avance sur l'enveloppe ou sur le LFO, là où la note en est vraiment. Le firmware le demande aux puces du son.
 
   ![Une barre avance sur l'enveloppe puis sur le LFO pendant que la note joue, en simulation](docs/img/ecran-vivant.gif)
-- **Un séquenceur 16 pas** : le pavé de choix des sons devient une grille, 16 pas par mesure, 4 mesures, pour chacune des six parts, avec des réglages propres à chaque pas ([mode d'emploi](docs/menu-arp.md)).
+- **Un séquenceur 16 pas** : le pavé de choix des sons devient une grille, 16 pas par mesure, 4 mesures, pour chacune des six parts, avec des réglages propres à chaque pas, du swing et une transposition par part ([mode d'emploi](docs/menu-arp.md)).
 - **Six vumètres** : dans la page des boucles, chaque part montre ce qu'elle fait (`L` boucle, `A` arpège, `x` coupée) et son volume en direct.
 
   ![Les six parts et leurs vumètres, en simulation](docs/img/vumetres.gif)
@@ -106,6 +107,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Wavetable synthesis**: the curve becomes the whole wave, and the position glides through a table of eight waves, by hand or with the note. Vowels, organ, bells, random, or a table made from your voice or any short sound (.wav, .mp3).
 - **Wave folding**: the Overdrive knob folds the wave, for a sound close to FM, or breaks it to pieces. The Distortion effect can fold the whole chord.
 - **Our own effect**: a small program of ours in the effects chips, with Lo-fi, Ring (ring modulation) and Sub (an octave down).
+- **Arpeggio patterns you can see**: the display draws the pattern beside its number.
 - **Reverb and echo**: a plate, a room, an almost endless reverb or a tail that climbs octave by octave (Shimmer) in place of the old one, warmer and wider, and a tape echo that wears out.
 - **Chorus, flanger and comb**: a chorus and a phaser that are truly stereo, a "jet" flanger that sweeps down to zero, and a comb filter tuned to the note, like a plucked string.
 - **Feedback loop**: what goes out comes back into the audio input, through the filters, envelopes and effects again, until it oscillates by itself. At low volume!
@@ -118,7 +120,7 @@ The Nova II is entirely digital, so it can be bent in software: we change the cu
 - **Living drawings**: play a note, and a bar walks along the envelope or the LFO, where the note really is. The firmware asks the sound chips.
 
   ![A bar walks along the envelope, then the LFO, while the note plays, simulated](docs/img/ecran-vivant.gif)
-- **A 16-step sequencer**: the sound keypad becomes a grid, 16 steps a bar, 4 bars, for each of the six parts, with settings of its own for each step.
+- **A 16-step sequencer**: the sound keypad becomes a grid, 16 steps a bar, 4 bars, for each of the six parts, with settings of its own for each step, swing and transpose per part.
 - **Six meters**: on the loop page, each part shows what it does (`L` loop, `A` arpeggio, `x` muted) and its volume, live.
 
   ![The six parts and their meters, simulated](docs/img/vumetres.gif)

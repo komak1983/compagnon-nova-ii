@@ -1,7 +1,7 @@
 ; A tape echo for the Nova II's effects chips (DSP563xx), inside Novation's delay. Called at P:$731, once per part and per sample.
 ; In: a = what goes into the delay line (the sound and what comes back), x1 and y1 = the left and right echoes just read,
 ; r1 = r2 = where to write, n1 and n2 = the two lengths. x0 must come back as it was. b, y0, r0, r1, r2, n1 and n2 are free after.
-; X:$3C = how much of the highs is left each time, Y:$38-3B = the waver (tapelfo.asm), X:$508 (+$99 per part) = softened sound.
+; X:$3C = how much of the highs is left each time, Y:$38-3B = the waver (tapelfo.asm), X:$508 and $509 (+$99 per part) = softened sound, lows.
 move x0,y:$3c
 move y1,y:$3d
 ; the tape saturates: x - x³/4 (the line runs close to full scale)
@@ -17,8 +17,16 @@ tfr y1,a b,y0
 mac -y1,x0,a
 mac y0,x0,a
 nop
-move a,x:(r1)
 move a,x:(r4+$3de)
+; and its lows, under 80 Hz, or they pile up from one echo to the next and cover the rest
+move x:(r4+$3df),b
+move #>$018a00,x0
+sub b,a
+nop
+move a,y0
+mac x0,y0,b
+move a,x:(r1)
+move b,x:(r4+$3df)
 ; it wavers: both echoes are read a little beside their place, one early when the other is late.
 ; Not a very short one: it would be read before it is written
 move y:$3d,y1

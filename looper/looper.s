@@ -608,6 +608,7 @@ my_lcd:
 	mov.b	r4l,@vuline:24
 	jsr	@menu_draw:24
 	jsr	@step_line:24
+	jsr	@arp_pic:24
 	bra	9f:16
 1:	push.l	er2
 	push.l	er3
@@ -1914,7 +1915,7 @@ npages:	jsr	@g_mode:24
 	mov.b	#8,r1l
 	cmp.b	#1,r0l
 	beq	1f:16
-	mov.b	#2,r1l
+	mov.b	#3,r1l
 1:	mov.b	r1l,r0l
 	mov.b	@mpg:24,r1l
 	cmp.b	r0l,r1l
@@ -1954,7 +1955,15 @@ item:	mov.b	@menu:24,r1l
 	pop.w	r2
 	cmp.b	#2,r0l
 	bne	2f:16
-	mov.l	#i_quant,er3
+	mov.b	@mpg:24,r1l
+	cmp.b	#2,r1l
+	bne	11f
+	mov.l	#i_swing,er3
+	mov.b	r2l,r2l
+	beq	9b:16
+	mov.l	#i_tune,er3
+	rts
+11:	mov.l	#i_quant,er3
 	mov.b	r2l,r2l
 	bne	9b:16
 	mov.l	#i_loop,er3
@@ -2271,6 +2280,31 @@ s_quant: push.w	r1
 	mulxu.b	r1h,r1
 	jmp	@set_grid:24
 
+g_swing: jsr	@cpart:24
+	mov.l	#swing,er4
+	bra	1f
+g_tune:	jsr	@cpart:24
+	mov.l	#transp,er4
+1:	sub.l	er5,er5
+	mov.b	r3l,r5l
+	add.l	er5,er4
+	mov.b	@er4,r0l
+	cmp.l	#transp,er4
+	bcs	2f
+	add.b	#12,r0l
+2:	rts
+s_swing: push.w	r1
+	bsr	g_swing
+	pop.w	r1
+	mov.b	r1l,@er4
+	rts
+s_tune:	push.w	r1
+	bsr	g_tune
+	pop.w	r1
+	add.b	#-12,r1l
+	mov.b	r1l,@er4
+	rts
+
 ; r0l minus r1l when below r1h, else 0
 within:	sub.b	r1l,r0l
 	cmp.b	r1h,r0l
@@ -2428,6 +2462,8 @@ s_range: add.b	#0x4E,r1l
 i_mode:	ITEM	0,g_mode,s_mode,n_mode,3
 i_loop:	ITEM	0,g_loop,0,n_loop,0
 i_quant: ITEM	l_quant,g_quant,s_quant,n_quant,3
+i_swing: ITEM	l_swing,g_swing,s_swing,n_swing,4
+i_tune:	ITEM	l_tune,g_tune,s_tune,n_tune,25
 i_style: ITEM	l_style,g_style,s_style,n_style,4
 i_patt:	ITEM	l_patt,g_patt,s_patt,0,128
 i_step:	ITEM	l_step,g_step,s_step,n_step,34
@@ -2446,6 +2482,8 @@ arppages:
 	.long	i_style,i_patt, i_step,i_rest, i_hold,i_time, i_order,i_vel
 	.long	i_fill,i_trans, i_to,i_chan, i_const,i_range
 l_quant: .asciz "Quantise"
+l_swing: .asciz "Swing"
+l_tune:	.asciz	"Loop transpose"
 l_style: .asciz "Style"
 l_patt:	.asciz	"Pattern"
 l_step:	.asciz	"Step length"
@@ -2463,6 +2501,8 @@ l_range: .asciz "Output ranging"
 n_mode:	.ascii	"OFF\0ARP\0LOOP\0"
 n_loop:	.ascii	"PLAYING\0MUTED\0WAITING NOTE\0RECORDING\0LAYER\0"
 n_quant: .ascii	"Off\0001/16\0001/8\0"
+n_swing: .ascii	"Off\0Light\0Triplet\0Hard\0"
+n_tune:	.ascii	"-12\0-11\0-10\0-9\0-8\0-7\0-6\0-5\0-4\0-3\0-2\0-1\0None\0+1\0+2\0+3\0+4\0+5\0+6\0+7\0+8\0+9\0+10\0+11\0+12\0"
 n_style: .ascii	"Single\0Chord\0User U\0User V\0"
 n_step:	.ascii	"1/32T\0001/32\0001/16T\0001/16\0001/8T\0001/16.\0001/8\0001/4T\0001/8.\0001/4\0001/2T\0001/4.\0001/2\0001 bar T\0001/2.\000"
 	.ascii	"1 bar\0002 bar T\0001 bar.\0002 bars\0004 bar T\0003 bars\0005 bar T\0004 bars\0003 bar.\0007 bar T\0005 bars\0008 bar T\0006 bars\000"
@@ -2621,7 +2661,34 @@ run_part:
 	dec.b	r4l
 	bne	11b:16
 	pop.l	er2
-	mov.b	@tp2:24,r3l
+	sub.l	er4,er4
+	mov.b	@tp2:24,r4l
+	add.l	#swing,er4
+	mov.b	@er4,r0l
+	beq	14f			; straight
+	push.l	er2			; swing: what is on the second of two sixteenths comes 1, 2 or 3 clocks late
+	mov.w	e2,r2
+	sub.w	e2,e2
+	mov.w	#12,r1
+	divxu.w	r1,er2
+	mov.w	e2,r1
+	pop.l	er2
+	cmp.w	#6,r1
+	beq	8f:16
+	extu.w	r0
+	add.w	#6,r0
+	cmp.w	r0,r1
+	bne	14f
+	push.w	r0
+	jsr	@now:24
+	pop.w	r0
+	sub.w	#6,r0
+	sub.w	r0,e2
+14:	jsr	@now:24
+8:	pop.w	r3
+9:	rts
+; the notes of part tp2 whose place is e2
+now:	mov.b	@tp2:24,r3l
 	jsr	@grid_of:24
 	mov.w	@qg:24,r1
 	beq	15f:16
@@ -2648,6 +2715,12 @@ run_part:
 14:	mov.b	@(4,er3),r1h
 	mov.w	@(6,er3),e0
 	beq	2f:16			; still held
+	sub.l	er4,er4
+	mov.b	@tp2:24,r4l
+	add.l	#transp,er4
+	mov.b	@er4,r1l
+	add.b	r1l,r1h
+	bmi	2f:16			; beyond the last note
 	push.l	er3
 	mov.b	@tp2:24,r3l
 	jsr	@play:24
@@ -2656,8 +2729,7 @@ run_part:
 	adds	#4,er3
 	dec.w	#1,r5
 	bne	1b:16
-8:	pop.w	r3
-9:	rts
+8:	rts
 
 ; ------------------------------------------------------------- lights
 ; keypad: upper row = block of 8 steps, lower row = step in the block
@@ -2798,6 +2870,7 @@ t_8:	.ascii	" 1/8"
 	.include "live.s"
 	.include "vu.s"
 	.include "step.s"
+	.include "arpic.s"
 	.include "conn.s"
 	.include "talk.s"
 	.include "bend.s"
@@ -2812,6 +2885,8 @@ vuh:	.space	6		; height shown
 vushow:	.byte	0
 vupart:	.byte	0
 vuline:	.byte	0
+	.balign	2
+arpkey:	.word	0		; the pattern drawn
 	.balign	4
 sttime:	.long	0		; last step touched, 0 = none yet
 stlast:	.long	0
@@ -2874,6 +2949,8 @@ page:	.byte 0
 paused:	.byte 0
 hpart:	.byte 0
 qset:	.byte 6,6,6,6,6,6
+swing:	.byte 0,0,0,0,0,0	; of each part, in clocks
+transp:	.byte 0,0,0,0,0,0	; of each part's loop, in semitones
 scan:	.byte 0
 	.balign 2
 ucount:	.word 0
@@ -2983,7 +3060,8 @@ cuser:	.fill 2*NSHAPE,1,0	; the owner's curve: in the file, so that the app can 
 	.equ tkbuf,	0x33B10		; 126, vocoder levels
 	.equ tkshb,	0x33B90		; 126, the same moved. 
 	.equ ceff,	0x33C10		; 514
-	.equ calive,	0x33E20		; 508. Free from 0x34020 to 0x34D00
+	.equ calive,	0x33E20		; 508
+	.equ arbuf,	0x34020		; 64, the arpeggiator's pattern. Free from 0x34060 to 0x34D00
 	.equ dbuf,	0x33A50		; 192
 	.section .bss
 	.balign 4

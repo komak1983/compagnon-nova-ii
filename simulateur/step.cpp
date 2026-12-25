@@ -1,3 +1,4 @@
+#include <map>
 #include "rig.hpp"
 #include "../looper/sym.h"
 // the step sequencer on the keypad: ./step looper_os.bin
@@ -62,4 +63,13 @@ int main(int c,char**v){T r(v[1]);auto*b=r.b;
  r.btn(91,1);r.tap(24);r.btn(91,0);r.run(100);r.keyev(72,100);r.run(200);r.keyev(72,0x80);r.run(300);r.btn(91,1);r.tap(24);r.btn(91,0);r.run(200);ck(r.cnt(0)==cn+1,"une couche jouee par-dessus");
  // full: never beyond 256
  r.tap(81);r.run(200);{int m=0;for(int n:{36,40,43,47,50,53,57,60}){r.keyev(n,100);}for(int s=0;s<16;s++){r.st(s);}for(int k=0;k<3;k++){r.tap(59+k);r.run(80);for(int s=0;s<16;s++)r.st(s);}for(int n:{36,40,43,47,50,53,57,60})r.keyev(n,0x80);m=r.cnt(0);ck(m==256,"plein : "+std::to_string(m)+" notes, pas une de plus");}
+ // swing and transpose, from their page
+ {T r(v[1]);auto*b=r.b;r.tap(24);r.run(200);r.tap(81);r.run(200);r.loopmode();r.keyev(60,100);r.keyev(60,0x80);for(int s=0;s<16;s++)r.st(s);
+  auto heard=[&](int ms){std::map<int,int> h;std::map<int,int> n;while(b->r16(S_pos)%96!=3)b->step();/* a whole bar, from between two steps */double t0=r.t();auto&cp=b->m.cpu();while(r.t()<t0+ms){if(cp.pc()==0x11868&&(cp.er(6)>>8&0xff)&&(cp.er(6)>>24&0xf0)==0x90){h[b->r16(S_pos)%12]++;n[cp.er(6)>>16&0xff]++;}b->step();}std::string s;for(auto&[a,x]:h)s+=std::to_string(a)+"x"+std::to_string(x)+" ";s+="| ";for(auto&[a,x]:n)s+=std::to_string(a)+"x"+std::to_string(x)+" ";return s;};
+  auto a=heard(2000);ck(a=="0x8 6x8 | 60x16 ","sans swing : seize notes bien droites ["+a+"]");
+  r.tap(87);r.run(200);r.tap(87);r.run(200);printf("   %s\n",r.scr().c_str());ck(r.scr()=="Swing            Off|Loop transpose  None|","page Swing");
+  auto turn=[&](int k,int x){for(int q:{128,100})r.pot(k,q);r.pot(k,x);r.run(100);};
+  turn(32,160);ck(r.scr().substr(0,20)=="Swing        Triplet","triolet ["+r.scr()+"]");a=heard(2000);ck(a=="0x8 8x8 | 60x16 ","un pas sur deux arrive deux battements plus tard ["+a+"]");
+  turn(32,250);a=heard(2000);ck(a=="0x8 9x8 | 60x16 ","Hard : trois ["+a+"]");turn(32,96);a=heard(2000);ck(a=="0x8 7x8 | 60x16 ","Light : un ["+a+"]");
+  turn(33,205);ck(r.scr().substr(21,20)=="Loop transpose    +8","transpose ["+r.scr()+"]");a=heard(2000);ck(a=="0x8 7x8 | 68x16 ","la boucle monte de huit demi-tons ["+a+"]");turn(33,128);turn(32,10);a=heard(2000);ck(a=="0x8 6x8 | 60x16 ","tout revient droit ["+a+"]");}
  printf("%d echec(s)\n",bad);return bad;}

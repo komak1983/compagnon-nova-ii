@@ -34,7 +34,10 @@ def main(mid,out,s='looper.s'):
     run=lambda *a:subprocess.run(a,check=True,capture_output=True,text=True)
     try:
         run(B+'as','-o','looper.o',s)
-        run(B+'ld','-mh8300helf','-Ttext=%#x'%BASE,'-e','my_tick','--defsym','_start=%#x'%BASE,'-o','looper.elf','looper.o')
+        link=lambda *x:run(B+'ld','-mh8300helf','-Ttext=%#x'%BASE,'-e','my_tick','--defsym','_start=%#x'%BASE,*x,'-o','looper.elf','looper.o')
+        # what .bss holds lies over .once, the chips' programs, which are sent at power-up and never read again: 4 KB more
+        link();once=[l for l in subprocess.run([B+'nm','looper.elf'],capture_output=True,text=True).stdout.splitlines() if l.endswith(' fxcode')][0]
+        link('--no-check-sections','-Tbss=%#x'%((int(once.split()[0],16)+255)&~255))
     except subprocess.CalledProcessError as e: print(e.stderr);sys.exit(1)
     run(B+'objcopy','-O','binary','looper.elf','looper.bin')
     sym={l.split()[2]:int(l.split()[0],16) for l in run(B+'nm','looper.elf').stdout.splitlines()}

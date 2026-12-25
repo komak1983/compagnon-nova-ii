@@ -13,10 +13,15 @@ Chaque part a **un seul mode : OFF, ARP ou LOOP**. Le bouton Menu de l'arpégiat
 
 En mode Program, il n'y a pas de boucle : OFF ou ARP.
 
-**LOOP**, une page de plus. Si la boucle est vide, l'écran rappelle le geste.
+**LOOP**, deux pages de plus. Si la boucle est vide, l'écran rappelle le geste.
 
     Loop 2 bars  PLAYING     Empty
     Quantise        1/16     Latch + Part 1 = rec
+
+    Swing        Triplet
+    Loop transpose    +5
+
+**Swing** retarde un pas sur deux : Light un peu, Triplet jusqu'au triolet, Hard encore plus. Seulement les notes posées sur la grille : ce que tu as joué librement ne bouge pas. **Loop transpose** monte ou descend la boucle, d'une octave au plus, pendant qu'elle tourne. Les deux se règlent part par part, et ne changent pas ce qui est enregistré.
 
 **Les pas.** Tant que ce menu est ouvert sur une part en LOOP, le pavé devient sa grille :
 
@@ -47,6 +52,10 @@ En mode Program, il n'y a pas de boucle : OFF ou ARP.
 | 6 | Fill in | Transpose zone |
 | 7 | Notes to : Nova, Nova + MIDI, MIDI | MIDI channel |
 | 8 | Constant pitch | Output ranging |
+
+**Le pattern se voit.** À côté de son numéro, l'écran dessine ses seize premiers pas. En Single, chaque hauteur est une des touches tenues, la plus basse en bas. En Chord, l'accord entier monte ou descend. Un trait long est une note tenue, un vide un silence. Les onze premiers de Single portent un nom : Up, Down, Up+down, Up+down x2 (les bouts joués deux fois), Played (dans l'ordre où tu as joué), Bass+, Top+ et First+ (la plus basse, la plus haute ou la première revient une note sur deux), et trois Random.
+
+![Des patterns à l'écran, en simulation](img/patterns.gif)
 
 « Relaxed » : une note jouée un peu en retard sonne tout de suite, la suite se recale. « lock » : calé aussi sur le séquenceur et les autres arpèges. `T` = triolet, `.` = pointé.
 

@@ -1,11 +1,13 @@
+#include <algorithm>
+#include <vector>
 #include "rig.hpp"
 #include <map>
 // the six meters in "1L 2A 3x 4- 5- 6-": ./vu looper_os.bin. The effects chips' peaks are played by the test
 static int bad=0;static void ck(bool c,const std::string&n){printf("%s %s\n",c?"OK  ":"FAIL",n.c_str());if(!c)bad++;}
 struct Chip{u32 w=0,a=0;bool addr=false;};
-int main(int c,char**v){Rig r(v[1]);auto*b=r.b;Chip ch[16];std::map<u32,u32> x0;u32 peak[16][3]{},vol[16][3];for(auto&q:vol)for(auto&x:q)x=0x7f0000;int writes=0,other=0;
+int main(int c,char**v){Rig r(v[1]);auto*b=r.b;Chip ch[16];std::map<u32,u32> x0;u32 peak[16][3]{},vol[16][3];for(auto&q:vol)for(auto&x:q)x=0x7f0000;int writes=0,other=0,nfont=0;
  auto owr=b->misc.wr;auto ord=b->misc.rd;
- b->misc.wr=[&](u32 a,u8 y){owr(a,y);if(a<0x800000)return;int s=a&15,q=(a>>16)&7;auto&k=ch[s];if(q==0){if(y&8)k.addr=true;}else if(q==5)k.w=(k.w&0xffff)|y<<16;else if(q==6)k.w=(k.w&0xff00ff)|y<<8;else if(q==7){k.w=(k.w&0xffff00)|y;if(k.addr){k.addr=false;k.a=k.w;}else{u32 A=k.a&0xffff;if(!s)x0[A]=k.w;if(s==8||s==9)for(int p=0;p<3;p++)if(A==0x80C7u+0x99*p){peak[s][p]=k.w;writes++;}k.a++;}}};
+ b->misc.wr=[&](u32 a,u8 y){owr(a,y);if(a<0x800000)return;int s=a&15,q=(a>>16)&7;auto&k=ch[s];if(q==0){if(y&8)k.addr=true;}else if(q==5)k.w=(k.w&0xffff)|y<<16;else if(q==6)k.w=(k.w&0xff00ff)|y<<8;else if(q==7){k.w=(k.w&0xffff00)|y;if(k.addr){k.addr=false;k.a=k.w;}else{u32 A=k.a&0xffff;if(!s){x0[A]=k.w;if(A>=0x102&&A<0x112)nfont++;}if(s==8||s==9)for(int p=0;p<3;p++)if(A==0x80C7u+0x99*p){peak[s][p]=k.w;writes++;}k.a++;}}};
  b->misc.rd=[&](u32 a)->int{if(a>=0x800000&&(a>>16&7)>=5){int s=a&15,q=(a>>16)&7;if(!(ch[s].a>>23))return 0;static u32 w=0;if(q==5){w=0;u32 A=ch[s].a&0xffff;if(s==8||s==9)for(int p=0;p<3;p++){if(A==0x80C7u+0x99*p)w=peak[s][p];if(A==0x18Du+0x67*p)w=vol[s][p];}}return w>>(8*(7-q))&255;}return ord(a);};
  auto lcd=[&]{std::string s;for(int l=0;l<2;l++){for(int i=0;i<20;i++){u8 x=b->r8(0x7f084+22*l+i);s+=x>=32&&x<127?(char)x:x>0&&x<7?'_':'*';}s+='|';}return s;};
  auto h=[&](int p){int n=0;for(int k=0;k<2;k++)for(u32 w=x0[0x102+2*p+k];w;w&=w-1)n++;return n/4;};
@@ -20,4 +22,15 @@ int main(int c,char**v){Rig r(v[1]);auto*b=r.b;Chip ch[16];std::map<u32,u32> x0;
  // a drawing behind
  auto pot=[&](int k,int x){u16 w=b->r16(0x39438);b->w8(0x3943C+w,x);b->w8(0x3943D+w,k);w=(w+2)&0x1fe;b->w8(0x39438,w>>8);b->w8(0x39439,w);};
  pot(0,60);r.run(60);pot(0,90);r.run(200);auto cv=[&]{std::vector<u32> q;for(int i=0;i<40;i++)q.push_back(x0[0x102+i]);return q;};auto d=cv();ck(b->r8(0x7f09a)==1,"un dessin d'enveloppe");r.tap(81);r.run(300);ck(lcd()[23]=='_',"menu par-dessus");r.tap(81);r.run(200);ck(b->r8(0x7f09a)!=1||cv()==d,"le dessin revient intact ["+lcd()+"]");
+ // the arpeggiator's pattern, beside its number
+ {auto dots=[&]{std::string o;for(int y=0;y<8;y++){for(int k=0;k<8;k++){u32 w=x0[0x102+2*k+y/4];int row=(w>>(18-6*(y%4)))&63;for(int q=5;q>=0;q--)o+=row>>q&1?'#':'.';}o+='\n';}return o;};
+  r.tap(24);r.run(200);r.tap(81);r.run(200);for(int x:{20,60,100,128})pot(32,x),r.run(30);r.run(200);r.tap(87);r.run(300);for(int x:{40,90,20})pot(32,x),r.run(30);
+  auto patt=[&](int p){pot(33,p*2+1>128?20:220);r.run(20);pot(33,p*2+1);r.run(150);};patt(0);auto z=lcd();printf("   [%s]\n",z.c_str());ck(z.substr(21,20)=="Pattern Up       000","le premier a un nom");
+  patt(2);ck(lcd().substr(21,20)=="Pattern Up+down  002","Up+down ["+lcd()+"]");
+  patt(11);z=lcd();auto D=dots();printf("   [%s]\n%s",z.c_str(),D.c_str());ck(b->r8(0x7f084+22+8)==1&&b->r8(0x7f084+22+15)==8,"huit signes a nous");
+  // what the picture should be, from the OS's own table
+  auto want=[&](u32 a,bool one){std::vector<std::string> g(8,std::string(48,'.'));int n=std::min<int>(16,b->r8(a+one)),y=-1;for(int i=0;i<n;i++){int v=b->r8(a+3+2*i),k=(signed char)b->r8(a+2+2*i);auto put=[&](int x){g[y][x]=g[y+1][x]='#';};if(!v){y=-1;continue;}if(v==128){if(y<0)continue;put(3*i-1);}else y=one?8-2*std::min(k,4):std::clamp(3-(k>>2),0,6);put(3*i);put(3*i+1);}std::string o;for(auto&l:g)o+=l+"\n";return o;};
+  ck(D==want(0x423a2,true),"pattern 011 : ses notes, bien dessinees");patt(60);ck(dots()==want(0x423a2+130*49,true),"pattern 060");
+  for(int x:{60,90})pot(32,x),r.run(30);r.run(200);for(int p:{0,41,100,117}){patt(p);bool ok=dots()==want(0x4a052+130*p,false);ck(ok,"accord, pattern "+std::to_string(p)+"  ["+lcd()+"]");if(p==41||!ok)printf("%s",dots().c_str());}
+  int w=nfont;r.run(600);ck(nfont==w,"image fixe : rien n'est renvoye");r.tap(127);r.run(300);z=lcd();ck(z[23]=='_'&&all()=="1 1 1 1 1 1 ","page 1 : les vumetres reprennent leurs signes ["+z+"] "+all());r.tap(87);r.run(300);ck(dots()==want(0x4a052+130*117,false),"et retour au dessin");r.tap(81);r.run(300);ck(x0[0x102]==f0,"menu ferme : lettres rendues");}
  printf("%d echec(s)\n",bad);return bad;}
