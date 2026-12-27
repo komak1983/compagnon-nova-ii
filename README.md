@@ -1,6 +1,7 @@
 # Compagnon Nova II : firmware modifié, éditeur de sons et circuit bending pour le synthé Novation Nova II
 
 **Français** · [English](#english)
+https://ko-fi.com/komakzik
 
 **[Ouvrir l'application](https://komak1983.github.io/compagnon-nova-ii/)** (Chrome ou Edge) · **[Open the app](https://komak1983.github.io/compagnon-nova-ii/)** (Chrome or Edge)
 
